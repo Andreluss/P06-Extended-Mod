@@ -137,11 +137,18 @@ Set `P06LastPackage` in `Directory.Build.props.user` to the previous release (fo
 
 - `P-06X Plugin <version>.zip`, checked to contain every file the previous package had. Only the files listed in the script are packaged, so `user_settings.xml` never is. If the mod needs a new data file, add it to `$dataFiles` in the script.
 - `CHANGELOG-draft.md`, the commits since the last `v*` tag (or since `-Since <ref>`), sorted into groups.
-- `youtube-draft.txt`, the plugin download section for the video description, with placeholders for the links.
+- `youtube-draft.txt`, the plugin download section for the video description, with a placeholder for the link.
 
 If the version differs from the one in the source, the script updates `XCommon.cs` and `AssemblyInfo.cs`; commit that change. Running it again rebuilds the zip but keeps your edited drafts unless you add `-Force`.
 
 The script doesn't upload, tag or push anything. After publishing, tag the released commit (`git tag v2.1`) so the next changelog starts there.
+
+Don't upload a package if the script warns about soundtrack music: Mediafire blocked the first 2.0beta link because of it.
+
+Publishing is described step by step in `.claude/skills/release-p06x/SKILL.md`. Claude Code follows it when you ask it to release a version, and asks you before it uploads or saves anything. It uses two more scripts, which only read from the web:
+
+- `tools/youtube-description.ps1 <version>` shows the new video description as a diff against the live one.
+- `tools/check-links.ps1` checks, signed out, that Mediafire links open and serve the right file.
 
 ### Development notes
 

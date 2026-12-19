@@ -43,6 +43,8 @@ $dataFiles = @(
     'custom_music.ogg', 'custom_music_2.ogg', 'land_concrete.ogg', 'next_area.txt',
     'Particle.png', 'ring.ogg', 'stomp_land.ogg'
 )
+# Not used by the code, so it is left out when the last package doesn't have it.
+$optionalFiles = @('custom_music_2.ogg')
 
 function Invoke-Git {
     $out = & git -C $repo @args
@@ -89,8 +91,9 @@ try {
     # --- Last package -------------------------------------------------------
     if (-not $LastPackage) { $LastPackage = Get-UserProperty 'P06LastPackage' }
     if (-not $LastPackage) { throw 'Pass -LastPackage, or set P06LastPackage in Directory.Build.props.user.' }
-    if (-not (Test-Path -LiteralPath $LastPackage)) { throw "Last package not found: $LastPackage" }
-    $base = (Get-Item -LiteralPath $LastPackage).FullName
+    # Relative paths start at the repo root: PowerShell 5 can't start in a folder with [ ] in its name.
+    $base = [IO.Path]::GetFullPath([IO.Path]::Combine($repo, $LastPackage))
+    if (-not (Test-Path -LiteralPath $base)) { throw "Last package not found: $base" }
     if ([IO.File]::Exists($base)) {
         $unzipped = Join-Path $temp 'last'
         [IO.Compression.ZipFile]::ExtractToDirectory($base, $unzipped)
@@ -153,6 +156,7 @@ try {
         $rel = "$copyDir\Plugins\P06X\$f"
         $source = Join-Path $base $rel
         if (-not [IO.File]::Exists($source)) {
+            if ($optionalFiles -contains $f) { continue }
             $gameDir = Get-UserProperty 'P06GameDir'
             if (-not $gameDir) { $gameDir = $env:P06GameDir }
             if ($gameDir) { $source = Join-Path $gameDir "Plugins\P06X\$f" }
@@ -162,6 +166,11 @@ try {
         $files[$rel] = $source
     }
     $files[$pdfName] = Join-Path $base $pdfName
+
+    # Mediafire blocked the first 2.0beta upload because of the game's soundtrack.
+    $soundtrack = @($files.Keys | Where-Object { $_ -like '*.ogg' } | Where-Object {
+        [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($files[$_])) -match 'Original Sound ?track'
+    } | ForEach-Object { [IO.Path]::GetFileName($_) })
 
     if ([IO.File]::Exists($zipPath)) { [IO.File]::Delete($zipPath) }
     $zip = [IO.Compression.ZipFile]::Open($zipPath, 'Create')
@@ -204,8 +213,7 @@ try {
     $youtube = @(
         "=== Downloads (Plugin Version - should be compatible with ALL versions) ===",
         "P-06X Plugin $Version",
-        'primary: [PASTE MEDIAFIRE LINK]',
-        'alternative download: [PASTE SECOND LINK OR DELETE THIS LINE]',
+        'download: [PASTE MEDIAFIRE LINK]',
         '',
         "What's new in ${Version}:"
     ) + $features + $other + $fixes
@@ -219,6 +227,9 @@ try {
     Write-Host "SHA256: $((Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash)"
     Write-Host "Drafts: CHANGELOG-draft.md, youtube-draft.txt (same folder, changes since $Since)"
     Write-Host 'Nothing was uploaded, tagged or pushed.'
+    if ($soundtrack.Count) {
+        Write-Warning "DO NOT UPLOAD: $($soundtrack -join ', ') is official soundtrack music. Mediafire blocked 2.0beta for this. Use a last package with music you may share."
+    }
 } finally {
     [IO.Directory]::Delete($temp, $true)
 }
