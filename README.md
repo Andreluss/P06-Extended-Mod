@@ -20,6 +20,7 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 - Side dodge. LB and RB do a quick sidestep, with the direction worked out from the camera.
 - Water running. Coming down onto water fast enough keeps the character running across it instead of sinking.
 - Waterslides and waterslide boosters work for every character, not only Sonic.
+- Chain jumps, ropes, vines and orcas work for every character except the snowboard. Characters without an animation for them use the closest one they have.
 
 ### Sonic, Shadow and the snowboard
 

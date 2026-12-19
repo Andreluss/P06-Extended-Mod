@@ -541,6 +541,8 @@ namespace P06X
                     XDebug.Finder<UI>.Instance.Get<float>("MaxActionGauge"));
                 XDebug.Finder<UI>.Instance.Set("ChaosMaturityDisplay",
                     XDebug.Finder<UI>.Instance.Get<float>("MaxActionGauge"));
+                XDebug.Finder<UI>.Instance.Set("ESPMaturityDisplay",
+                    XDebug.Finder<UI>.Instance.Get<float>("MaxActionGauge"));
             }
             if (XDebug.Cfg.Cheats.Immune && XDebug.Finder<PlayerBase>.Instance)
             {

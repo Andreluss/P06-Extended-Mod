@@ -18,9 +18,10 @@ Last updated 2026-12-19, from the whole doc and all 801 YouTube comments and rep
 | LB/RB tilts the character in place and kills momentum | Doc, Jun 2025 | Marked "fixed, coming soon" in the doc |
 | Infinite jumping after a wall jump, then leaving the stage or switching character | Doc, Jul 2025 (2) | Marked "fixed, coming soon" in the doc |
 | After Homing Movement and the boost don't work | YouTube | Boost ported, not released yet; After Homing Movement needs a retest |
-| Characters other than Sonic can't move or home after the Tropical Jungle vines | YouTube | Fixed in 1.8.0b; check whether it was ported |
-| Characters other than Sonic can't chain jump or grab vines; they could in the assembly version | YouTube (2 on the plugin, 3 earlier) | Open, regression |
-| Infinite Gauge doesn't fill Silver's red gauge | YouTube (6) | Open; 1.8.0d had it, check whether it was ported |
+| Characters other than Sonic can't move or home after the Tropical Jungle vines | YouTube | Every character can swing and jump off now; moving and homing right after still needs a check |
+| Characters other than Sonic can't chain jump or grab vines; they could in the assembly version | YouTube (2 on the plugin, 3 earlier) | Fixed, not released yet |
+| Infinite Gauge doesn't fill Silver's red gauge | YouTube (6) | Fixed, not released yet |
+| Mach Speed Sonic can't grind rails, for example after a Tropical Jungle vine | Testing, 2026-12-19 | Open; the game gives him no grinding state |
 | Amy and Blaze ignore the speed multipliers | YouTube (3) | Fixed in 1.8.0c; check whether it was ported |
 | Blaze can't wall jump after her double jump | YouTube | Needs a check in the plugin |
 | Crash on launch or when loading a stage | YouTube (several) | Needs details: game version, loader version, log |
