@@ -1,0 +1,445 @@
+namespace P06X
+{
+    using HarmonyLib;
+    using UnityEngine;
+    using Helpers;
+
+    /// <summary>
+    /// Drift: hold B while steering at speed to slide around a corner, let go to burst out of it.
+    /// The transform always faces the direction of travel, and only the model is turned into the
+    /// corner, so the boost and the ground checks work the same as when running.
+    /// </summary>
+    public partial class XSonicNew
+    {
+        public class DriftState
+        {
+            // Entering. A shorter press is still the kick, and holding B straight is still the slide.
+            public const float HoldTime = 0.12f;
+            public const float MinStartSpeed = 14f;
+            public const float MinSpeed = 9f;
+            public const float MinStartAngle = 18f;
+            public const float MaxStartAngle = 135f;
+
+            // Steering
+            public const float FullSteerAngle = 45f;
+            public const float WideTurnSpeed = 25f;
+            public const float TurnResponse = 9f;
+            public const float SwingThreshold = -0.5f;
+            public const float SwingTime = 0.12f;
+            public const float SpeedLoss = 3f;
+            public const float SpeedGain = 10f;
+
+            // Steering hard brakes the run, so the drift starts with the speed from before the press
+            public const float PressSpeedTime = 0.4f;
+
+            // Charge, by level
+            public static readonly float[] LevelTimes = { 0.6f, 1.4f, 2.4f };
+            public static readonly float[] BurstSpeeds = { 8f, 15f, 24f };
+            public static readonly float[] BurstTimes = { 0.6f, 0.9f, 1.3f };
+            public const float MaxBurstSpeed = 80f;
+
+            // Look
+            public static string AnimState = "Grind";
+            public static string AnimTrigger = "On Grind";
+            public static float BodyYaw = 40f;
+            public static float BodyLean = 14f;
+            public const float CameraFollow = 3.5f;
+            public const float CameraRoll = 4f;
+
+            public bool Active;
+            public bool NeedsRelease;
+            public float PressTime;
+            public float PressSpeed;
+            public int Side;
+            public float Speed;
+            public float TurnRate;
+            public float Steer;
+            public float SwingTimer;
+            public float Charge;
+            public int Level;
+
+            public bool Bursting;
+            public float BurstSpeed;
+            public float BurstEnd;
+
+            public float Yaw;
+            public float Lean;
+            public float Roll;
+            public float FovKick;
+        }
+
+        public DriftState Drift = new DriftState();
+        private XDriftEffects _driftEffects;
+
+        private XDriftEffects DriftEffects =>
+            _driftEffects != null ? _driftEffects : _driftEffects = XDriftEffects.Create(II);
+
+        #region Drift State
+
+        public void StateDriftStart()
+        {
+            // The game treats the slide as an attack on the ground, which fits the drift too
+            II.Set("PlayerState", SonicNew.State.Slide);
+
+            Drift.Active = true;
+            Drift.NeedsRelease = true;
+            Drift.Side = GetSteerAngle() >= 0f ? 1 : -1;
+            Drift.Speed = I.Flt["CurSpeed"];
+            if (Time.time - Drift.PressTime <= DriftState.PressSpeedTime)
+            {
+                Drift.Speed = Mathf.Max(Drift.Speed, Drift.PressSpeed);
+            }
+            Drift.TurnRate = 0f;
+            Drift.Steer = 1f;
+            Drift.SwingTimer = 0f;
+            Drift.Charge = 0f;
+            Drift.Level = 0;
+            StopBurst();
+
+            // Keeps the slide from starting if the drift ends while B is still held
+            I.Boo["UsedSlide"] = true;
+
+            DriftEffects.StartDrift(Drift.Side);
+        }
+
+        public void StateDrift()
+        {
+            II.Set("PlayerState", SonicNew.State.Slide);
+            II.PlayAnimation(DriftState.AnimState, DriftState.AnimTrigger);
+            I.Flt["GrindTilt"] = Mathf.Lerp(I.Flt["GrindTilt"], Drift.Side * Drift.Steer, Time.fixedDeltaTime * 8f);
+
+            Vector3 normal = I.RcH["RaycastHit"].normal;
+            Transform body = II.transform;
+            body.rotation = Quaternion.FromToRotation(body.up, normal) * body.rotation;
+
+            SteerDrift();
+            UpdateDriftSpeed();
+            ChargeDrift();
+
+            I.Flt["CurSpeed"] = Drift.Speed;
+            II._Rigidbody.velocity = Vector3.ProjectOnPlane(body.forward, normal).normalized * Drift.Speed;
+            II.AttackSphere(body.position, 1f, II._Rigidbody.velocity * 1.2f, 1);
+
+            I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(I.Vec["ForwardMeshRotation"], I.Vec["UpMeshRotation"]);
+
+            FollowDriftWithCamera();
+            DriftEffects.UpdateDrift(Drift.Side, Drift.Speed, Drift.Charge);
+
+            if (!II.IsGrounded())
+            {
+                II.StateMachine.ChangeState(II.GetState("StateAir"));
+            }
+            else if (I.Boo["FrontalCollision"] || Drift.Speed < DriftState.MinSpeed)
+            {
+                II.StateMachine.ChangeState(II.GetState("StateGround"));
+            }
+        }
+
+        public void StateDriftEnd()
+        {
+            Drift.Active = false;
+            I.Flt["GrindTilt"] = 0f;
+            DriftEffects.StopDrift();
+
+            // The game starts its trick jump from the slide state itself, and the charge goes into the jump
+            if (XInput.Controls.GetButtonDown("Button A")) ReleaseDrift();
+        }
+
+        private float GetSteerAngle()
+        {
+            Vector3 target = I.Vec["TargetDirection"];
+            return target == Vector3.zero
+                ? 0f
+                : Vector3.SignedAngle(II.transform.forward, target, II.transform.up);
+        }
+
+        private void SteerDrift()
+        {
+            float steer = Mathf.Clamp(GetSteerAngle() / DriftState.FullSteerAngle, -1f, 1f) * Drift.Side;
+
+            // Steering hard the other way swings the drift over, so S-bends keep the charge
+            Drift.SwingTimer = steer < DriftState.SwingThreshold ? Drift.SwingTimer + Time.fixedDeltaTime : 0f;
+            if (Drift.SwingTimer >= DriftState.SwingTime)
+            {
+                Drift.Side = -Drift.Side;
+                Drift.SwingTimer = 0f;
+                steer = -steer;
+                DriftEffects.Swing(Drift.Side);
+            }
+            Drift.Steer = Mathf.Clamp01(steer);
+
+            float turnSpeed = steer >= 0f
+                ? Mathf.Lerp(DriftState.WideTurnSpeed, XDebug.Instance.Drift_TurnSpeed.Value, steer)
+                : DriftState.WideTurnSpeed * Mathf.Clamp01(1f + steer * 2f);
+            Drift.TurnRate = Mathf.Lerp(Drift.TurnRate, turnSpeed * Drift.Side,
+                                        Time.fixedDeltaTime * DriftState.TurnResponse);
+            II.transform.rotation = Quaternion.AngleAxis(Drift.TurnRate * Time.fixedDeltaTime, II.transform.up) *
+                                    II.transform.rotation;
+        }
+
+        private void UpdateDriftSpeed()
+        {
+            XPlayerBase.Boost boost = XPlayerBase.XI.BoostState;
+            if (boost.IsBoosting)
+            {
+                Drift.Speed = boost.CurrentSpeed;
+                return;
+            }
+
+            // Same slope pull as running: faster downhill, slower uphill
+            Drift.Speed += -0.325f * II.transform.forward.y;
+
+            float topSpeed = I.Flt["TopSpeed"];
+            float change = Drift.Speed > topSpeed ? DriftState.SpeedLoss : DriftState.SpeedGain;
+            Drift.Speed = Mathf.MoveTowards(Drift.Speed, topSpeed, Time.fixedDeltaTime * change);
+        }
+
+        private void ChargeDrift()
+        {
+            // Tight turns charge faster than wide ones
+            Drift.Charge += Time.fixedDeltaTime * Mathf.Lerp(0.35f, 1f, Drift.Steer);
+
+            if (Drift.Level < DriftState.LevelTimes.Length && Drift.Charge >= DriftState.LevelTimes[Drift.Level])
+            {
+                Drift.Level++;
+                DriftEffects.LevelUp(Drift.Level);
+            }
+        }
+
+        private void FollowDriftWithCamera()
+        {
+            PlayerCamera camera = XPlayerBase.I.Camera;
+            if (camera == null || camera.Get<PlayerCamera.State>("CameraState") != PlayerCamera.State.Normal) return;
+            if (Mathf.Abs(XInput.Controls.GetAxis("Right Stick X")) > 0.2f) return;
+
+            Vector3 view = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
+            Vector3 travel = Vector3.ProjectOnPlane(II.transform.forward, Vector3.up);
+            if (view.sqrMagnitude < 0.01f || travel.sqrMagnitude < 0.01f) return;
+
+            float angle = Vector3.SignedAngle(view, travel, Vector3.up);
+            camera.transform.RotateAround(II.transform.position, Vector3.up,
+                                          angle * Mathf.Min(1f, Time.fixedDeltaTime * DriftState.CameraFollow));
+        }
+
+        #endregion
+
+        #region Drift Burst
+
+        /// <summary>
+        /// Spends the charge on a burst of speed. Without a full level there is nothing to spend.
+        /// </summary>
+        private void ReleaseDrift()
+        {
+            if (Drift.Level == 0) return;
+
+            int index = Drift.Level - 1;
+            float bonus = DriftState.BurstSpeeds[index] * XDebug.Instance.Drift_BurstPower.Value;
+            Drift.BurstSpeed = Mathf.Max(Drift.Speed, Mathf.Min(Drift.Speed + bonus, DriftState.MaxBurstSpeed));
+            I.Flt["CurSpeed"] = Drift.BurstSpeed;
+
+            II.SonicEffects.PlayJumpDashStartFX(II.transform.forward);
+            DriftEffects.Burst(Drift.Level);
+
+            // A boost sets the speed itself, so the burst raises the boost instead
+            XPlayerBase.Boost boost = XPlayerBase.XI.BoostState;
+            if (boost.IsBoosting)
+            {
+                boost.TargetSpeed = Mathf.Max(boost.TargetSpeed, Drift.BurstSpeed);
+                return;
+            }
+            Drift.BurstEnd = Time.time + DriftState.BurstTimes[index];
+            Drift.Bursting = true;
+            XSingleton<XEffects>.Instance.CreateDodgeFX();
+        }
+
+        private void UpdateBurst()
+        {
+            if (!Drift.Bursting) return;
+
+            bool keepGoing = Time.time < Drift.BurstEnd &&
+                             !XPlayerBase.XI.BoostState.IsBoosting &&
+                             II.Get<SonicNew.State>("PlayerState").IsInList(SonicNew.State.Ground, SonicNew.State.TrickJump) &&
+                             !I.Boo["FrontalCollision"] &&
+                             I.Vec["TargetDirection"] != Vector3.zero &&
+                             Mathf.Abs(GetSteerAngle()) < 100f;
+            if (!keepGoing)
+            {
+                StopBurst();
+                return;
+            }
+            I.Flt["CurSpeed"] = Mathf.Max(I.Flt["CurSpeed"], Drift.BurstSpeed);
+        }
+
+        private void StopBurst()
+        {
+            if (!Drift.Bursting) return;
+            Drift.Bursting = false;
+
+            // The boost and the dodge use the same effect
+            if (!XPlayerBase.XI.BoostState.IsBoosting && !XPlayerBase.XI.VDodge.IsVDodging)
+            {
+                XSingleton<XEffects>.Instance.DestroyDodgeFX();
+            }
+        }
+
+        #endregion
+
+        #region Drift Look
+
+        /// <summary>
+        /// Turns the model into the corner and leans it. Runs after the state has set the rotation.
+        /// </summary>
+        private void UpdateDriftPose()
+        {
+            float strength = Drift.Active ? Mathf.Lerp(0.6f, 1f, Drift.Steer) * Drift.Side : 0f;
+            float rate = Time.fixedDeltaTime * 9f;
+            Drift.Yaw = Mathf.Lerp(Drift.Yaw, strength * DriftState.BodyYaw, rate);
+            Drift.Lean = Mathf.Lerp(Drift.Lean, strength * DriftState.BodyLean, rate);
+
+            // Only for states that set the rotation anew on every step
+            if (!Drift.Active && (Mathf.Abs(Drift.Yaw) < 0.5f ||
+                !II.Get<SonicNew.State>("PlayerState").IsInList(SonicNew.State.Ground, SonicNew.State.Jump)))
+            {
+                Drift.Yaw = Drift.Lean = 0f;
+                return;
+            }
+            I.Qua["GeneralMeshRotation"] *= Quaternion.Euler(0f, 0f, -Drift.Lean) * Quaternion.Euler(0f, Drift.Yaw, 0f);
+        }
+
+        // Runs after the camera has set its own direction (Unity Message)
+        public void LateUpdate()
+        {
+            if (XInstance != this || XPlayerBase.I == null || XPlayerBase.I.Camera == null) return;
+
+            PlayerCamera camera = XPlayerBase.I.Camera;
+            bool isNormal = camera.Get<PlayerCamera.State>("CameraState") == PlayerCamera.State.Normal;
+            bool wasKicking = Drift.FovKick != 0f;
+
+            float fovKick = !isNormal ? 0f : Drift.Active ? 2f + Drift.Level * 2f : Drift.Bursting ? 14f : 0f;
+            Drift.FovKick = Mathf.Lerp(Drift.FovKick, fovKick, Time.deltaTime * (Drift.Bursting ? 10f : 4f));
+            if (!isNormal || (fovKick == 0f && Drift.FovKick < 0.05f)) Drift.FovKick = 0f;
+            if (wasKicking || Drift.FovKick != 0f) SetCameraFov(camera, Drift.FovKick);
+
+            float roll = isNormal && Drift.Active ? -Drift.Side * DriftState.CameraRoll : 0f;
+            Drift.Roll = Mathf.Lerp(Drift.Roll, roll, Time.deltaTime * 5f);
+            if (isNormal && Mathf.Abs(Drift.Roll) > 0.02f && Time.timeScale > 0f)
+            {
+                Vector3 angles = camera.transform.eulerAngles;
+                camera.transform.eulerAngles = new Vector3(angles.x, angles.y, Drift.Roll);
+            }
+        }
+
+        private static void SetCameraFov(PlayerCamera camera, float kick)
+        {
+            float fov = camera.InvokeFunc<float>("FovY") + kick;
+            foreach (string field in new[] { "Camera", "SkyboxCamera", "OutlineCamera" })
+            {
+                Camera target = camera.Get<Camera>(field);
+                if (target != null) target.fieldOfView = fov;
+            }
+        }
+
+        private void ResetDriftCamera()
+        {
+            if (Drift.FovKick != 0f && XPlayerBase.I != null && XPlayerBase.I.Camera != null)
+            {
+                SetCameraFov(XPlayerBase.I.Camera, 0f);
+            }
+        }
+
+        #endregion
+
+        #region Drift Input
+
+        private bool CanDrift()
+        {
+            if (!XDebug.Instance.Moveset_Drift.Value || Drift.Active || Drift.NeedsRelease) return false;
+            if (Time.time - Drift.PressTime < DriftState.HoldTime) return false;
+            if (!II.Get<SonicNew.State>("PlayerState").IsInList(SonicNew.State.Ground, SonicNew.State.Slide)) return false;
+            if (XPlayerBase.XI.WaterSlideState.active || XPlayerBase.XI.VDodge.IsVDodging) return false;
+            if (I.Boo["LockControls"] || I.Boo["IsSinking"] || I.Boo["UsingBlueGem"]) return false;
+            if (!II.IsGrounded() || I.Flt["CurSpeed"] < DriftState.MinStartSpeed) return false;
+
+            float angle = Mathf.Abs(GetSteerAngle());
+            return angle >= DriftState.MinStartAngle && angle <= DriftState.MaxStartAngle;
+        }
+
+        private void HandleDriftInput()
+        {
+            if (!XPlayerBase.CheckGameState()) return;
+
+            bool isHolding = XInput.Controls.GetButton(XInput.REWIRED_B);
+
+            if (Drift.Active && !isHolding)
+            {
+                ReleaseDrift();
+                II.StateMachine.ChangeState(II.GetState("StateGround"));
+            }
+
+            if (!isHolding)
+            {
+                Drift.NeedsRelease = false;
+                Drift.PressTime = Time.time;
+                Drift.PressSpeed = I.Flt["CurSpeed"];
+            }
+            else if (CanDrift())
+            {
+                II.StateMachine.ChangeState(StateDrift);
+            }
+        }
+
+        #endregion
+
+        #region Drift Patches
+
+        /// <summary>
+        /// The slide's blue glow suits the first level, but would hide the colours of the higher ones.
+        /// </summary>
+        [HarmonyPatch(typeof(SonicEffects), "Update")]
+        public class Drift_SonicEffects
+        {
+            public static void Postfix(SonicEffects __instance)
+            {
+                if (XInstance == null || I == null || __instance != II.SonicEffects) return;
+                if (!XInstance.Drift.Active || XInstance.Drift.Level < 2) return;
+
+                foreach (ParticleSystem[] group in new[] { __instance.SlideParticles, __instance.kickAttackParticles })
+                {
+                    foreach (ParticleSystem particles in group)
+                    {
+                        ParticleSystem.EmissionModule emission = particles.emission;
+                        emission.enabled = false;
+                    }
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(SonicNew), "FixedUpdate")]
+        public class Drift_FixedUpdate
+        {
+            public static void Postfix(SonicNew __instance)
+            {
+                if (XInstance == null || I == null || __instance != II || XPlayerBase.XI == null) return;
+                XInstance.UpdateBurst();
+                XInstance.UpdateDriftPose();
+            }
+        }
+
+        /// <summary>
+        /// The drift does its own steering, so the normal turning only updates the stick direction.
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerBase), "RotatePlayer")]
+        public class Drift_RotatePlayer
+        {
+            [HarmonyPriority(Priority.First)]
+            public static void Prefix(PlayerBase __instance, ref bool Override, ref float OverrideValue)
+            {
+                if (XInstance == null || I == null || __instance != II || !XInstance.Drift.Active) return;
+                Override = true;
+                OverrideValue = 0f;
+            }
+        }
+
+        #endregion
+    }
+}

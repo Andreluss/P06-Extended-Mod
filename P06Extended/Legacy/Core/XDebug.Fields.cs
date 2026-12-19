@@ -167,6 +167,12 @@ namespace P06X
 
         public XValue<bool> Moveset_Boost;
 
+        public XValue<bool> Moveset_Drift;
+
+        public XValue<float> Drift_TurnSpeed;
+
+        public XValue<float> Drift_BurstPower;
+
         public XValue<bool> Cheat_ChainJumpZeroDelay;
 
         public XValue<bool> Other_UltraFPSFix;

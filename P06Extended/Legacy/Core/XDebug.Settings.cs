@@ -185,6 +185,18 @@ namespace P06X
             {
                 this.Log("Boost :X " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_Drift = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Drift_TurnSpeed = new XValue<float>(delegate (float value)
+            {
+                this.Log("Drift turns up to " + value.ToString("0") + " degrees per second", 1.5f, 14f);
+            }, 180f);
+            this.Drift_BurstPower = new XValue<float>(delegate (float value)
+            {
+                this.Log("Drift burst power: " + value.ToString("0.0"), 1.5f, 16f);
+            }, 1f);
             this.Moveset_AHMovement = new XValue<bool>(delegate (bool on)
             {
                 this.Log("After Homing Movement " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

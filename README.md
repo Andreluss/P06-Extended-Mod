@@ -28,6 +28,7 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 
 ### Sonic
 
+- Drift. Hold B while steering at speed to slide around the corner, and let go for a burst of speed. The longer and tighter the drift, the stronger the burst, and the sparks turn from blue to orange to pink as it charges. Steering hard the other way swings the drift over and keeps the charge. Jumping out puts the burst into the jump, and drifting while boosting makes the boost faster. Tapping B still kicks, and holding it while running straight still slides.
 - Stomp. Press B in the air, or after a spring, jump panel, rainbow ring, pole or rope, to slam down. If you hold the stick when you land, the impact turns into a spin dash. Landing on an enemy bounces you back up, and otherwise Sonic does a short get-up.
 - After-homing movement. The game normally stops Sonic in mid-air after a homing attack; with this on he keeps his forward speed, up to a configurable cap.
 - A new effect for the side dodge.
@@ -85,7 +86,7 @@ P06Extended/
   Extensions.cs               Reflection extension methods (Get, Set, InvokeFunc...)
   PlayerBase/                 XPlayerBase and its patches
     States/                   WallJump, VDodge (side dodge), WaterRun, WaterSlide, Boost
-  SonicNew/                   XSonicNew, patches, Stomp and GetUpX states
+  SonicNew/                   XSonicNew, patches, Drift, Stomp and GetUpX states
   SonicFast/                  XSonicFast, patches, Stomp and SecondJump states
   Shadow/                     XShadow, patches, Stomp and GetUpX states
   XKnuckles.cs                Knuckles patches
@@ -143,6 +144,7 @@ The mod targets P-06 version 1.45 and runs on MelonLoader v0.5.5, which comes wi
 | A, while clinging to a wall | Wall jump |
 | LB / RB | Side dodge |
 | LT + RT (or LT + Left Ctrl) | Boost (Sonic, Shadow, snowboard) |
+| Hold B while steering at speed | Drift, let go to burst (Sonic) |
 | B, in the air | Stomp (Sonic, Mach Speed Sonic, Shadow) |
 | A, in the air (Mach Speed Sonic) | Second jump |
 

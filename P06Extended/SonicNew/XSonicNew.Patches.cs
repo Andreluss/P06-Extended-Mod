@@ -22,6 +22,9 @@
         // -------------- Clean up references when being destroyed (Unity Message) --------------
         public void OnDestroy()
         {
+            // The camera outlives a character switch, so undo the drift zoom in any case
+            ResetDriftCamera();
+
             // Switching to the same character creates the new component before the old one
             // is destroyed, so only clear the references if they still point to this one.
             if (XInstance != this) return;
@@ -87,6 +90,8 @@
                 {
                     __instance.StateMachine.ChangeState(XInstance.StateStomp);
                 }
+
+                XInstance.HandleDriftInput();
             }
         }
     }

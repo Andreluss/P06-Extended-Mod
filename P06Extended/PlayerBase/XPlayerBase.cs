@@ -33,7 +33,7 @@
         // ------------------------------- Helpers -------------------------------
 
 
-        private static bool CheckGameState()
+        internal static bool CheckGameState()
         {
             return GameManager.Instance.GameState != GameManager.State.Paused &&
                    I.I.Get<StageManager>("StageManager")
