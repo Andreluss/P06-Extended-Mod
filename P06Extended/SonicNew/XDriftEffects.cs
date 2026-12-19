@@ -30,6 +30,7 @@ namespace P06X
 
         private bool _isDrifting;
         private int _level;
+        private float _handSparks;
         private Color _color;
 
         public static XDriftEffects Create(SonicNew sonic)
@@ -152,6 +153,24 @@ namespace P06X
             emission.rateOverTime = SparkRates[_level] * Mathf.Clamp(speed / 25f, 0.5f, 1.5f);
 
             _skidSource.pitch = 0.9f + Mathf.Clamp01(charge / 2.4f) * 0.35f;
+        }
+
+        // Called on every frame, so the number of sparks depends on the frame time
+        public void DragHand(Vector3 position)
+        {
+            _handSparks += Time.deltaTime * (30f + _level * 35f);
+            while (_handSparks >= 1f)
+            {
+                _handSparks -= 1f;
+                ParticleSystem.EmitParams spark = new ParticleSystem.EmitParams
+                {
+                    position = position,
+                    velocity = -_sonic.transform.forward * Random.Range(2f, 6f) +
+                               _sonic.transform.up * Random.Range(1f, 3.5f) + Random.insideUnitSphere,
+                    startSize = Random.Range(0.02f, 0.06f)
+                };
+                _sparks.Emit(spark, 1);
+            }
         }
 
         public void Swing(int side)

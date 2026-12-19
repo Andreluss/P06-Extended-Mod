@@ -28,7 +28,7 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 
 ### Sonic
 
-- Drift. Hold B while steering at speed to slide around the corner, and let go for a burst of speed. The longer and tighter the drift, the stronger the burst, and the sparks turn from blue to orange to pink as it charges. Steering hard the other way swings the drift over and keeps the charge. Jumping out puts the burst into the jump, and drifting while boosting makes the boost faster. Tapping B still kicks, and holding it while running straight still slides.
+- Drift. Hold B while steering at speed to slide around the corner, and let go for a burst of speed. The longer and tighter the drift, the stronger the burst, and the sparks turn from blue to orange to pink as it charges. Steering hard the other way swings the drift over and keeps the charge. Jumping out puts the burst into the jump, and drifting while boosting makes the boost faster. Tapping B still kicks, and holding it while running straight still slides. The pose can be changed by hand while the game runs: "Edit drift pose" in the menu creates `Plugins\P06X\drift_pose.txt`.
 - Stomp. Press B in the air, or after a spring, jump panel, rainbow ring, pole or rope, to slam down. If you hold the stick when you land, the impact turns into a spin dash. Landing on an enemy bounces you back up, and otherwise Sonic does a short get-up.
 - After-homing movement. The game normally stops Sonic in mid-air after a homing attack; with this on he keeps his forward speed, up to a configurable cap.
 - A new effect for the side dodge.

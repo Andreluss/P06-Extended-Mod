@@ -39,10 +39,17 @@ namespace P06X
             public const float MaxBurstSpeed = 80f;
 
             // Look
-            public static string AnimState = "Grind";
-            public static string AnimTrigger = "On Grind";
-            public static float BodyYaw = 40f;
-            public static float BodyLean = 14f;
+            public const string AnimState = "Grind";
+            public const string AnimTrigger = "On Grind";
+            public const string RunState = "Movement (Blend Tree)";
+            public const float BlendInTime = 0.14f;
+            public const float BlendOutTime = 0.2f;
+            public const float BodyYaw = 40f;
+            public const float BodyLean = 14f;
+
+            // A slightly loose spring, so the body swings past the pose a little and settles
+            public const float BodySpring = 170f;
+            public const float BodyDamping = 15f;
             public const float CameraFollow = 3.5f;
             public const float CameraRoll = 4f;
 
@@ -62,8 +69,14 @@ namespace P06X
             public float BurstSpeed;
             public float BurstEnd;
 
+            public string BlendState;
+            public float BlendEnd;
+            public bool FadeTilt;
+
             public float Yaw;
+            public float YawSpeed;
             public float Lean;
+            public float LeanSpeed;
             public float Roll;
             public float FovKick;
         }
@@ -73,6 +86,9 @@ namespace P06X
 
         private XDriftEffects DriftEffects =>
             _driftEffects != null ? _driftEffects : _driftEffects = XDriftEffects.Create(II);
+
+        private XDriftPose _driftPose;
+        private XDriftPose DriftPose => _driftPose ?? (_driftPose = new XDriftPose(II.Animator));
 
         #region Drift State
 
@@ -99,6 +115,7 @@ namespace P06X
             // Keeps the slide from starting if the drift ends while B is still held
             I.Boo["UsedSlide"] = true;
 
+            BlendAnimation(DriftState.AnimState, DriftState.BlendInTime);
             DriftEffects.StartDrift(Drift.Side);
         }
 
@@ -131,18 +148,35 @@ namespace P06X
             }
             else if (I.Boo["FrontalCollision"] || Drift.Speed < DriftState.MinSpeed)
             {
-                II.StateMachine.ChangeState(II.GetState("StateGround"));
+                ReturnToRunning();
             }
         }
 
         public void StateDriftEnd()
         {
             Drift.Active = false;
-            I.Flt["GrindTilt"] = 0f;
+            Drift.FadeTilt = true;
             DriftEffects.StopDrift();
 
             // The game starts its trick jump from the slide state itself, and the charge goes into the jump
             if (XInput.Controls.GetButtonDown("Button A")) ReleaseDrift();
+        }
+
+        private void ReturnToRunning()
+        {
+            II.StateMachine.ChangeState(II.GetState("StateGround"));
+            BlendAnimation(DriftState.RunState, DriftState.BlendOutTime);
+        }
+
+        /// <summary>
+        /// The game's own transitions cut straight to the new animation, so blend to it here.
+        /// </summary>
+        private void BlendAnimation(string state, float time)
+        {
+            if (!II.Animator.HasState(0, Animator.StringToHash(state))) return;
+            II.Animator.CrossFadeInFixedTime(state, time, 0);
+            Drift.BlendState = state;
+            Drift.BlendEnd = Time.time + time + 0.05f;
         }
 
         private float GetSteerAngle()
@@ -291,25 +325,60 @@ namespace P06X
         /// </summary>
         private void UpdateDriftPose()
         {
+            FadeGrindTilt();
+
             float strength = Drift.Active ? Mathf.Lerp(0.6f, 1f, Drift.Steer) * Drift.Side : 0f;
-            float rate = Time.fixedDeltaTime * 9f;
-            Drift.Yaw = Mathf.Lerp(Drift.Yaw, strength * DriftState.BodyYaw, rate);
-            Drift.Lean = Mathf.Lerp(Drift.Lean, strength * DriftState.BodyLean, rate);
+            Spring(ref Drift.Yaw, ref Drift.YawSpeed, strength * DriftState.BodyYaw);
+            Spring(ref Drift.Lean, ref Drift.LeanSpeed, strength * DriftState.BodyLean);
 
             // Only for states that set the rotation anew on every step
-            if (!Drift.Active && (Mathf.Abs(Drift.Yaw) < 0.5f ||
+            if (!Drift.Active && ((Mathf.Abs(Drift.Yaw) < 0.5f && Mathf.Abs(Drift.YawSpeed) < 5f) ||
                 !II.Get<SonicNew.State>("PlayerState").IsInList(SonicNew.State.Ground, SonicNew.State.Jump)))
             {
-                Drift.Yaw = Drift.Lean = 0f;
+                Drift.Yaw = Drift.Lean = Drift.YawSpeed = Drift.LeanSpeed = 0f;
                 return;
             }
             I.Qua["GeneralMeshRotation"] *= Quaternion.Euler(0f, 0f, -Drift.Lean) * Quaternion.Euler(0f, Drift.Yaw, 0f);
         }
 
-        // Runs after the camera has set its own direction (Unity Message)
+        // The tilt is still visible while the drift blends out, so it can't just be reset
+        private void FadeGrindTilt()
+        {
+            if (!Drift.FadeTilt) return;
+            Drift.FadeTilt = !Drift.Active && I.Flt["GrindTilt"] != 0f &&
+                             II.Get<SonicNew.State>("PlayerState") != SonicNew.State.Grinding;
+            if (Drift.FadeTilt) I.Flt["GrindTilt"] = Mathf.MoveTowards(I.Flt["GrindTilt"], 0f, Time.fixedDeltaTime * 3f);
+        }
+
+        private static void Spring(ref float value, ref float speed, float target)
+        {
+            speed += ((target - value) * DriftState.BodySpring - speed * DriftState.BodyDamping) * Time.fixedDeltaTime;
+            value += speed * Time.fixedDeltaTime;
+        }
+
+        // Before the animator runs (Unity Message)
+        public void Update()
+        {
+            _driftPose?.Restore();
+        }
+
+        private void AdjustDriftPose()
+        {
+            // Nothing to fade out before the first drift
+            if (!Drift.Active && _driftPose == null) return;
+
+            Vector3 hand;
+            if (DriftPose.Apply(Drift.Active, Drift.Side, II.transform.forward, I.RcH["RaycastHit"], out hand) && Drift.Active)
+            {
+                DriftEffects.DragHand(hand);
+            }
+        }
+
+        // Runs after the animator, and after the camera has set its own direction (Unity Message)
         public void LateUpdate()
         {
             if (XInstance != this || XPlayerBase.I == null || XPlayerBase.I.Camera == null) return;
+            AdjustDriftPose();
 
             PlayerCamera camera = XPlayerBase.I.Camera;
             bool isNormal = camera.Get<PlayerCamera.State>("CameraState") == PlayerCamera.State.Normal;
@@ -373,7 +442,7 @@ namespace P06X
             if (Drift.Active && !isHolding)
             {
                 ReleaseDrift();
-                II.StateMachine.ChangeState(II.GetState("StateGround"));
+                ReturnToRunning();
             }
 
             if (!isHolding)
@@ -391,6 +460,19 @@ namespace P06X
         #endregion
 
         #region Drift Patches
+
+        /// <summary>
+        /// Asking for an animation that is still being blended in would cut the blend short.
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerBase), nameof(PlayerBase.PlayAnimation))]
+        public class Drift_PlayAnimation
+        {
+            public static bool Prefix(PlayerBase __instance, string AnimState)
+            {
+                if (XInstance == null || I == null || __instance != II) return true;
+                return Time.time >= XInstance.Drift.BlendEnd || AnimState != XInstance.Drift.BlendState;
+            }
+        }
 
         /// <summary>
         /// The slide's blue glow suits the first level, but would hide the colours of the higher ones.
