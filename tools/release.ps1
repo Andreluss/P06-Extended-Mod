@@ -216,7 +216,7 @@ try {
         'download: [PASTE MEDIAFIRE LINK]',
         '',
         "What's new in ${Version}:"
-    ) + $features + $other + $fixes
+    ) + $features + $other + $fixes + @('', 'Music: NCS (NoCopyrightSounds)')
     # YouTube rejects descriptions that contain angle brackets.
     $youtube = $youtube | ForEach-Object { $_ -replace '[<>]', '' }
     Write-Draft (Join-Path $outDir 'youtube-draft.txt') $youtube
