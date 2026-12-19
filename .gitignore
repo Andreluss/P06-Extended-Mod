@@ -9,3 +9,6 @@
 
 # Local game path (see Directory.Build.props.user.example)
 Directory.Build.props.user
+
+# Output of tools/release.ps1
+/release/

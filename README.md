@@ -125,6 +125,24 @@ You need Visual Studio 2022 or the Build Tools with the .NET Framework 4.7.2 tar
 
 The build closes the game if it is running, copies `P06Extended.dll` into the game's `Plugins` folder and starts the game again. To build without touching the game, add `-p:PreBuildEvent= -p:PostBuildEvent=`.
 
+### Making a release
+
+`tools/release.ps1` builds Release and prepares everything for publishing:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\release.ps1 2.1
+```
+
+Set `P06LastPackage` in `Directory.Build.props.user` to the previous release (folder or zip) first, or pass `-LastPackage`. The install PDF and the data files are copied from it. The results go to `release\<version>\`, which git ignores:
+
+- `P-06X Plugin <version>.zip`, checked to contain every file the previous package had. Only the files listed in the script are packaged, so `user_settings.xml` never is. If the mod needs a new data file, add it to `$dataFiles` in the script.
+- `CHANGELOG-draft.md`, the commits since the last `v*` tag (or since `-Since <ref>`), sorted into groups.
+- `youtube-draft.txt`, the plugin download section for the video description, with placeholders for the links.
+
+If the version differs from the one in the source, the script updates `XCommon.cs` and `AssemblyInfo.cs`; commit that change. Running it again rebuilds the zip but keeps your edited drafts unless you add `-Force`.
+
+The script doesn't upload, tag or push anything. After publishing, tag the released commit (`git tag v2.1`) so the next changelog starts there.
+
 ### Development notes
 
 - To read the game methods the mod patches, decompile `Sonic the Hedgehog_Data\Managed\Assembly-CSharp.dll` with ILSpy, for example `ilspycmd -p -o <output folder> Assembly-CSharp.dll`. Keep the output out of this repo.
