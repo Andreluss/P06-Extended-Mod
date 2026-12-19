@@ -273,6 +273,7 @@ namespace P06X
 
             II.SonicEffects.PlayJumpDashStartFX(II.transform.forward);
             DriftEffects.Burst(Drift.Level);
+            DriftPose.Launch(Drift.Level);
 
             // A boost sets the speed itself, so the burst raises the boost instead
             XPlayerBase.Boost boost = XPlayerBase.XI.BoostState;
@@ -366,6 +367,8 @@ namespace P06X
         {
             // Nothing to fade out before the first drift
             if (!Drift.Active && _driftPose == null) return;
+
+            if (Drift.Active) DriftPose.SetCharge(Drift.Charge, Drift.Level);
 
             Vector3 hand;
             if (DriftPose.Apply(Drift.Active, Drift.Side, II.transform.forward, I.RcH["RaycastHit"], out hand) && Drift.Active)

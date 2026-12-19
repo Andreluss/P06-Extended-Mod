@@ -7,14 +7,14 @@ namespace P06X
     using UnityEngine;
 
     /// <summary>
-    /// Adjusts Sonic's bones on top of the drift animation: the inside hand drags on the ground and
-    /// the head looks into the corner. Extra rotations can be tuned by hand in drift_pose.txt, which
+    /// Adjusts Sonic's bones on top of the drift animation: the feet stand on the ground, the inside hand
+    /// drags on it, the head looks into the corner and the body moves with the charge. Extra rotations can be tuned by hand in drift_pose.txt, which
     /// is read again whenever it changes.
     /// </summary>
     public class XDriftPose
     {
         private const float BlendTime = 0.16f;
-        private const float FingerHeight = 0.025f;
+        private const float FingerHeight = 0.052f;
         private const float HandReach = 0.12f;
         private const float ArmStretch = 0.985f;
         private const float MaxReachLean = 32f;
@@ -22,6 +22,24 @@ namespace P06X
         private const float LookAhead = 25f;
         private const float MaxLookTurn = 60f;
         private const float FileCheckTime = 0.5f;
+
+        // The shoes, measured from the ankle in meters. The X axis of the foot bones points up.
+        private const float SoleDepth = 0.142f;
+        private const float HeelLength = 0.08f;
+        private const float ToeLength = 0.16f;
+        private const float HalfShoeWidth = 0.06f;
+        private const float FootEdge = 9f;
+        private static readonly Quaternion FlatToe = Quaternion.Euler(0f, 270f, 0f);
+
+        // Movement while charging
+        private const float FullCharge = 2.4f;
+        private const float ChargeCrouch = 0.045f;
+        private const float FreeArmRaise = 14f;
+        private const float LaunchTime = 0.45f;
+        private static readonly string[] Quills =
+        {
+            "TopHair", "MiddleHair", "HighRightHair", "HighLeftHair", "LowRightHair", "LowLeftHair"
+        };
 
         private const string Template =
             "# Drift pose: extra rotation for each bone, in degrees.\n" +
@@ -46,6 +64,14 @@ namespace P06X
         private float _weight;
         private float _side;
         private float _lean;
+        private float _charge;
+        private int _level;
+        private float _pulse;
+        private float _pulseSpeed;
+        private float _launchStart = float.NegativeInfinity;
+        private float _launchPower;
+        private Transform _hips;
+        private Vector3? _hipsPosition;
 
         public XDriftPose(Animator animator)
         {
@@ -55,6 +81,7 @@ namespace P06X
                 Debug.LogWarning("[XDriftPose] Sonic's skeleton not found, the drift keeps the plain animation.");
                 return;
             }
+            _hips = hips;
             foreach (Transform bone in hips.GetComponentsInChildren<Transform>(true))
             {
                 if (!_bones.ContainsKey(bone.name)) _bones.Add(bone.name, bone);
@@ -76,6 +103,24 @@ namespace P06X
                 if (bone.Key != null) bone.Key.localRotation = bone.Value;
             }
             _animated.Clear();
+            if (_hipsPosition.HasValue && _hips != null) _hips.localPosition = _hipsPosition.Value;
+            _hipsPosition = null;
+        }
+
+        public void SetCharge(float charge, int level)
+        {
+            _charge = Mathf.Clamp01(charge / FullCharge);
+            if (level > _level) _pulseSpeed += 14f;
+            _level = level;
+        }
+
+        /// <summary>
+        /// Throws the body forward when the charge is released.
+        /// </summary>
+        public void Launch(int level)
+        {
+            _launchStart = Time.time;
+            _launchPower = 0.5f + level * 0.17f;
         }
 
         /// <summary>
@@ -86,6 +131,7 @@ namespace P06X
             contact = Vector3.zero;
             _weight = Mathf.MoveTowards(_weight, isDrifting ? 1f : 0f, Time.deltaTime / BlendTime);
             if (_bones.Count == 0) return false;
+            LeanIntoLaunch();
             if (_weight <= 0f)
             {
                 _side = _lean = 0f;
@@ -102,6 +148,10 @@ namespace P06X
 
             string arm = isRight ? "Right" : "Left";
             int inside = isRight ? 1 : -1;
+            MoveWithCharge(isRight ? "Left" : "Right", inside, travel, ground.normal, weight);
+            float footWeight = Mathf.SmoothStep(0f, 1f, _weight);
+            PlantFoot("Left", inside, travel, ground, footWeight);
+            PlantFoot("Right", inside, travel, ground, footWeight);
             LeanToReach(arm, inside, travel, ground, weight);
             LookIntoCorner(inside, travel, ground.normal, weight);
             return DragHand(arm, inside, travel, ground, weight, out contact) && weight > 0.9f;
@@ -128,6 +178,96 @@ namespace P06X
             if (bone == null) return;
             bone.localRotation *= Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(angles), weight);
             CopyToTwin(name);
+        }
+
+        private void Turn(string name, Vector3 angles)
+        {
+            Transform bone = Bone(name);
+            if (bone != null) bone.localRotation *= Quaternion.Euler(angles);
+        }
+
+        // Smooth noise from -1 to 1, different for every seed
+        private static float Noise(float speed, float seed)
+        {
+            return Mathf.PerlinNoise(Time.time * speed, seed) * 2f - 1f;
+        }
+
+        private void MoveWithCharge(string freeArm, int side, Vector3 travel, Vector3 up, float weight)
+        {
+            // Every new level kicks a loose spring
+            _pulseSpeed += (-_pulse * 260f - _pulseSpeed * 14f) * Mathf.Min(Time.deltaTime, 0.03f);
+            _pulse += _pulseSpeed * Mathf.Min(Time.deltaTime, 0.03f);
+
+            float shake = (0.4f + _level * 0.55f) * weight;
+            float bounce = Mathf.Sin(Time.time * 11f);
+
+            float height = -ChargeCrouch * _charge + 0.006f * bounce + 0.06f * _pulse;
+            if (!_hipsPosition.HasValue) _hipsPosition = _hips.localPosition;
+            _hips.position += up * height * weight;
+
+            Turn("Spine1", new Vector3(Noise(13f, 1f) * shake, (-7f * _charge + 2f * bounce + 16f * _pulse) * weight, Noise(13f, 2f) * shake));
+            Turn("Head", new Vector3(Noise(11f, 3f) * shake, (5f * _charge - 1.5f * bounce) * weight, Noise(11f, 4f) * shake));
+
+            foreach (string quill in Quills)
+            {
+                float seed = 10f + quill.Length + quill[0];
+                Turn(quill, new Vector3(Noise(6f, seed) * 3f, (Noise(9f, seed + 7f) * 6f + 14f * _pulse) * weight, 0f) * weight);
+            }
+
+            Transform arm = Bone(freeArm + "Arm");
+            if (arm != null)
+            {
+                float raise = FreeArmRaise + 7f * Noise(1.6f, 5f) + 2f * shake * Noise(12f, 6f) + 30f * _pulse;
+                arm.rotation = Quaternion.AngleAxis(-side * raise * weight, travel) * arm.rotation;
+            }
+        }
+
+        private void LeanIntoLaunch()
+        {
+            float time = (Time.time - _launchStart) / LaunchTime;
+            if (time >= 1f) return;
+
+            // Quickly forward, then slowly back up
+            float lean = (time < 0.25f ? Mathf.SmoothStep(0f, 1f, time / 0.25f) : Mathf.SmoothStep(1f, 0f, (time - 0.25f) / 0.75f)) * _launchPower;
+            Turn("Spine", new Vector3(0f, -13f * lean, 0f));
+            Turn("Spine1", new Vector3(0f, -11f * lean, 0f));
+            Turn("Head", new Vector3(0f, 20f * lean, 0f));
+        }
+
+        /// <summary>
+        /// The animation is made for a thin rail, so on the ground the shoes would go through the floor.
+        /// </summary>
+        private void PlantFoot(string leg, int side, Vector3 travel, RaycastHit ground, float weight)
+        {
+            Transform upper = Bone(leg + "UpLeg"), lower = Bone(leg + "Leg"), foot = Bone(leg + "Foot"), toe = Bone(leg + "ToeBase");
+            if (upper == null || lower == null || foot == null || toe == null) return;
+
+            Vector3 up = ground.normal;
+            Quaternion flat = Quaternion.FromToRotation(foot.right, up) * foot.rotation;
+            flat = Quaternion.AngleAxis(-side * FootEdge, travel) * flat;
+
+            // Height of the ankle that puts the lowest corner of the sole on the ground
+            Vector3 toToe = foot.InverseTransformDirection(toe.position - foot.position);
+            float toeDistance = new Vector2(toToe.y, toToe.z).magnitude;
+            Vector3 front = new Vector3(0f, toToe.y, toToe.z).normalized, across = Vector3.Cross(Vector3.right, front);
+            float lowest = 0f;
+            foreach (float length in new[] { -HeelLength, toeDistance + ToeLength })
+            {
+                foreach (float width in new[] { -HalfShoeWidth, HalfShoeWidth })
+                {
+                    Vector3 corner = flat * (front * length + across * width - Vector3.right * SoleDepth);
+                    lowest = Mathf.Min(lowest, Vector3.Dot(corner, up));
+                }
+            }
+            Vector3 target = foot.position - up * (Vector3.Dot(foot.position - ground.point, up) + lowest);
+
+            Quaternion upperBefore = upper.localRotation, lowerBefore = lower.localRotation, footBefore = foot.rotation;
+            SolveLimb(upper, lower, foot, target);
+            upper.localRotation = Quaternion.Slerp(upperBefore, upper.localRotation, weight);
+            lower.localRotation = Quaternion.Slerp(lowerBefore, lower.localRotation, weight);
+            CopyToTwin(leg + "Leg");
+            foot.rotation = Quaternion.Slerp(footBefore, flat, weight);
+            toe.localRotation = Quaternion.Slerp(toe.localRotation, FlatToe, weight);
         }
 
         private void LookIntoCorner(int side, Vector3 travel, Vector3 up, float weight)
@@ -207,7 +347,7 @@ namespace P06X
             if (across.magnitude > maxAcross) target += across.normalized * (maxAcross - across.magnitude);
 
             Quaternion upperBefore = upper.localRotation, lowerBefore = lower.localRotation, handBefore = hand.rotation;
-            SolveArm(upper, lower, hand, target);
+            SolveLimb(upper, lower, hand, target);
             upper.localRotation = Quaternion.Slerp(upperBefore, upper.localRotation, weight);
             lower.localRotation = Quaternion.Slerp(lowerBefore, lower.localRotation, weight);
             hand.rotation = handBefore;
@@ -217,7 +357,7 @@ namespace P06X
             return Vector3.Dot(contact - ground.point, up) < FingerHeight * 3f;
         }
 
-        private static void SolveArm(Transform upper, Transform lower, Transform hand, Vector3 target)
+        private static void SolveLimb(Transform upper, Transform lower, Transform hand, Vector3 target)
         {
             Vector3 toElbow = upper.position - lower.position, toHand = hand.position - lower.position;
             float a = toElbow.magnitude, b = toHand.magnitude;
