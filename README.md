@@ -21,6 +21,10 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 - Water running. Coming down onto water fast enough keeps the character running across it instead of sinking.
 - Waterslides and waterslide boosters work for every character, not only Sonic.
 
+### Sonic, Shadow and the snowboard
+
+- Boost. Hold LT and RT to accelerate to the boost speed, breaking objects and hitting enemies on the way. Boosting again within 1.5 seconds needs only RT, and goes up a speed level if you are still fast enough. Sonic can boost only with no gem selected, because RT uses the gem.
+
 ### Sonic
 
 - Stomp. Press B in the air, or after a spring, jump panel, rainbow ring, pole or rope, to slam down. If you hold the stick when you land, the impact turns into a spin dash. Landing on an enemy bounces you back up, and otherwise Sonic does a short get-up.
@@ -48,7 +52,7 @@ Press F12 in game to open the menu. It has these sections:
 - Quick settings: ultra smooth FPS, custom music, a global speed multiplier, a speedometer, and switches for water running, wall jump, climb all walls and after-homing movement.
 - Cheats: invincibility, infinite gauge, rings and lives, maxed-out gems, buttons that give each gem and story item, water immunity, faster chain jumps, and teleporting to a level section by name.
 - Advanced speed control: separate multipliers for ground, air, spin dash, flying, climbing, homing and after-homing rotation.
-- Other: the old camera controls, an experimental fixed-timestep fix, and a warning if your P-06 version doesn't match the one the mod was built for.
+- Other: a switch that leaves LB and RB to the camera and moves the side dodge to LT + LB/RB, an experimental fixed-timestep fix for Mach Speed Sonic's steering, and a warning if your P-06 version doesn't match the one the mod was built for.
 - Saving: save and load every setting above, by hand or automatically.
 
 ## How it works
@@ -137,6 +141,7 @@ The mod targets P-06 version 1.45 and runs on MelonLoader v0.5.5, which comes wi
 | F12 | Open or close the mod menu |
 | A, while clinging to a wall | Wall jump |
 | LB / RB | Side dodge |
+| LT + RT (or LT + Left Ctrl) | Boost (Sonic, Shadow, snowboard) |
 | B, in the air | Stomp (Sonic, Mach Speed Sonic, Shadow) |
 | A, in the air (Mach Speed Sonic) | Second jump |
 
@@ -144,7 +149,7 @@ Buttons refer to the game's default controller layout.
 
 ## Status
 
-The mod works, and the port from the assembly version is still going. Next on the list are bug fixes and porting the remaining features. The boost, for example, already has its menu settings, but the move itself hasn't been ported yet.
+The mod works, and the port from the assembly version is still going. Next on the list are bug fixes and porting the remaining features.
 
 ## License
 

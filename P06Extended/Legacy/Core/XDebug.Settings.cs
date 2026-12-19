@@ -211,11 +211,11 @@ namespace P06X
             {
                 if (on)
                 {
-                    this.Log("Using LB/RB as <color=#fc9b14>camera controls</color>.\nTo dodge, press the LStick and then LB/RB.", 3f, 12.5f);
+                    this.Log("Using LB/RB as <color=#fc9b14>camera controls</color>.\nTo dodge, hold LT and press LB/RB.", 3f, 12.5f);
                     return;
                 }
                 this.Log("Using LB/RB as <color=#fc9b14>dodge controls</color> (default).", 2f, 12.5f);
-            }, true);
+            }, false);
             this.Other_UltraFPSFix = new XValue<bool>(delegate (bool on)
             {
                 this.Log("UltraFPS Fix " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

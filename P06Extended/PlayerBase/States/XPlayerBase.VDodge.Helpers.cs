@@ -25,6 +25,10 @@ namespace P06X
             if (XI.VDodge.IsVDodging || Time.time <= XI.VDodge.EndTime) return false;
             if (I.Boo["LockControls"]) return false;
 
+            // LB/RB can be set to only turn the camera, and then the dodge needs LT as well
+            bool isHoldingTrigger = XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER);
+            if (XDebug.Instance.Other_OgCameraControls.Value && !isHoldingTrigger) return false;
+
             // Optionally ensure the player is on the ground. 
             //if (I.I.GetState() != "Ground") return false;
 
@@ -34,12 +38,14 @@ namespace P06X
             {
                 direction = ((dot >= 0f) ? 1 : (-1));
                 buttonName = XInput.REWIRED_RIGHT_BUMPER;
+                if (isHoldingTrigger) XDebug.Instance.JustUsedLeftTrigger = true;
                 return true;
             }
             else if (XInput.Controls.GetButtonDown(XInput.REWIRED_LEFT_BUMPER))
             {
                 direction = ((dot >= 0f) ? (-1) : 1);
                 buttonName = XInput.REWIRED_LEFT_BUMPER;
+                if (isHoldingTrigger) XDebug.Instance.JustUsedLeftTrigger = true;
                 return true;
             }
             return false;

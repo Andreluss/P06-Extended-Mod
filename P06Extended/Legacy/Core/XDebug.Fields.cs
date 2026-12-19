@@ -22,20 +22,6 @@ namespace P06X
 {
     public partial class XDebug
     {
-        public class XPlayerBase
-        {
-            public float X_BStopTime = 0;
-            public float X_BReboostTime = 0.5f;
-        };
-        XPlayerBase xPlayerBase = new XPlayerBase();
-        //[todo] [investigate] should be created on playerbase awake postfix or smth
-
-        public bool X_CanPlayerStartBoosting()
-        {
-            bool trig = GetRInput().GetButton("Left Trigger");
-            return trig && Time.time - xPlayerBase.X_BStopTime <= xPlayerBase.X_BReboostTime;
-        }
-
         private UI _HUD;
 
         private PlayerBase _player;

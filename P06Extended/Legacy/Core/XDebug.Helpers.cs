@@ -136,11 +136,6 @@ namespace P06X
             this.BoxExtra.Font = fontOverride;
         }
 
-        public bool BlockTriggerActions()
-        {
-            return XDebug.Finder<PlayerBase>.Instance != null && X_CanPlayerStartBoosting();
-        }
-
         private Rewired.Player GetRInput()
         {
             return Singleton<RInput>.Instance.Get<Rewired.Player>("P");

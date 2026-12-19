@@ -105,7 +105,7 @@ namespace P06X
             xuisection5.AddItem(new XUIFloatAdjuster("Turn speed", XSingleton<XDebug>.Instance.Boost_RotSpeed, -1f, 1f, 1, 0f, float.PositiveInfinity));
             xuisection5.AddItem(new XUIFloatAdjuster("Acceleration time", XSingleton<XDebug>.Instance.Boost_AccelTime, -0.1f, 0.25f, 2, 0.01f, float.PositiveInfinity));
             xuisection5.AddItem(new XUIFloatAdjuster("Level Up Threshold", XSingleton<XDebug>.Instance.Boost_NextLevelThreshold, -2f, 3f, 1, 0f, float.PositiveInfinity));
-            this.Menu.AddSection(new XUISection("Other")).AddItem(new XUIToggleButton("Old Camera Controls", XSingleton<XDebug>.Instance.Other_OgCameraControls)).AddItem(new XUIToggleButton("FDT Fix (Beta)", XSingleton<XDebug>.Instance.Other_UltraFPSFix))
+            this.Menu.AddSection(new XUISection("Other")).AddItem(new XUIToggleButton("LB/RB Camera", XSingleton<XDebug>.Instance.Other_OgCameraControls)).AddItem(new XUIToggleButton("FDT Fix (Beta)", XSingleton<XDebug>.Instance.Other_UltraFPSFix))
                 .AddItem(new XUIToggleButton("Version check", XSingleton<XDebug>.Instance.Other_CheckP06Version));
             XUISection xuisection6 = this.Menu.AddSection(new XUISection("Saving"));
             xuisection6.AddItem(new XUIFunctionButton("Save Settings", delegate
