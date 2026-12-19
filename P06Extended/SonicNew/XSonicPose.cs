@@ -11,7 +11,7 @@ namespace P06X
     /// drags on it, the head looks into the corner and the body moves with the charge. Extra rotations can be tuned by hand in drift_pose.txt, which
     /// is read again whenever it changes.
     /// </summary>
-    public class XDriftPose
+    public partial class XSonicPose
     {
         private const float BlendTime = 0.16f;
         private const float FingerHeight = 0.052f;
@@ -56,6 +56,12 @@ namespace P06X
 
         public static string FilePath => XCommon.ModFilesPath + "drift_pose.txt";
 
+        /// <summary>
+        /// Where the shoes touch the ground in a drift.
+        /// </summary>
+        public Vector3 LeftSole { get; private set; }
+        public Vector3 RightSole { get; private set; }
+
         private readonly Dictionary<string, Transform> _bones = new Dictionary<string, Transform>();
         private readonly Dictionary<Transform, Quaternion> _animated = new Dictionary<Transform, Quaternion>();
         private readonly Dictionary<string, Vector3> _offsets = new Dictionary<string, Vector3>();
@@ -73,12 +79,12 @@ namespace P06X
         private Transform _hips;
         private Vector3? _hipsPosition;
 
-        public XDriftPose(Animator animator)
+        public XSonicPose(Animator animator)
         {
             Transform hips = animator.transform.Find("Root/Reference/Hips");
             if (hips == null)
             {
-                Debug.LogWarning("[XDriftPose] Sonic's skeleton not found, the drift keeps the plain animation.");
+                Debug.LogWarning("[XSonicPose] Sonic's skeleton not found, the drift and the boost keep the plain animations.");
                 return;
             }
             _hips = hips;
@@ -115,12 +121,12 @@ namespace P06X
         }
 
         /// <summary>
-        /// Throws the body forward when the charge is released.
+        /// Throws the body forward for a moment, or back if the power is negative.
         /// </summary>
-        public void Launch(int level)
+        public void Launch(float power)
         {
             _launchStart = Time.time;
-            _launchPower = 0.5f + level * 0.17f;
+            _launchPower = power;
         }
 
         /// <summary>
@@ -208,17 +214,22 @@ namespace P06X
             Turn("Spine1", new Vector3(Noise(13f, 1f) * shake, (-7f * _charge + 2f * bounce + 16f * _pulse) * weight, Noise(13f, 2f) * shake));
             Turn("Head", new Vector3(Noise(11f, 3f) * shake, (5f * _charge - 1.5f * bounce) * weight, Noise(11f, 4f) * shake));
 
-            foreach (string quill in Quills)
-            {
-                float seed = 10f + quill.Length + quill[0];
-                Turn(quill, new Vector3(Noise(6f, seed) * 3f, (Noise(9f, seed + 7f) * 6f + 14f * _pulse) * weight, 0f) * weight);
-            }
+            FlutterQuills(3f, 6f, 14f * _pulse, weight);
 
             Transform arm = Bone(freeArm + "Arm");
             if (arm != null)
             {
                 float raise = FreeArmRaise + 7f * Noise(1.6f, 5f) + 2f * shake * Noise(12f, 6f) + 30f * _pulse;
                 arm.rotation = Quaternion.AngleAxis(-side * raise * weight, travel) * arm.rotation;
+            }
+        }
+
+        private void FlutterQuills(float sideways, float upwards, float lift, float weight)
+        {
+            foreach (string quill in Quills)
+            {
+                float seed = 10f + quill.Length + quill[0];
+                Turn(quill, new Vector3(Noise(6f, seed) * sideways, Noise(9f, seed + 7f) * upwards + lift, 0f) * weight);
             }
         }
 
@@ -244,12 +255,15 @@ namespace P06X
 
             Vector3 up = ground.normal;
             Quaternion flat = Quaternion.FromToRotation(foot.right, up) * foot.rotation;
-            flat = Quaternion.AngleAxis(-side * FootEdge, travel) * flat;
-
-            // Height of the ankle that puts the lowest corner of the sole on the ground
             Vector3 toToe = foot.InverseTransformDirection(toe.position - foot.position);
             float toeDistance = new Vector2(toToe.y, toToe.z).magnitude;
             Vector3 front = new Vector3(0f, toToe.y, toToe.z).normalized, across = Vector3.Cross(Vector3.right, front);
+
+            // Tip the shoe only over its side, so a foot that points across the drift keeps its toes down
+            Vector3 footFront = flat * front;
+            flat = Quaternion.AngleAxis(-side * FootEdge * Vector3.Dot(footFront, travel), footFront) * flat;
+
+            // Height of the ankle that puts the lowest corner of the sole on the ground
             float lowest = 0f;
             foreach (float length in new[] { -HeelLength, toeDistance + ToeLength })
             {
@@ -268,6 +282,10 @@ namespace P06X
             CopyToTwin(leg + "Leg");
             foot.rotation = Quaternion.Slerp(footBefore, flat, weight);
             toe.localRotation = Quaternion.Slerp(toe.localRotation, FlatToe, weight);
+
+            Vector3 sole = foot.position - up * Vector3.Dot(foot.position - ground.point, up);
+            if (leg == "Left") LeftSole = sole;
+            else RightSole = sole;
         }
 
         private void LookIntoCorner(int side, Vector3 travel, Vector3 up, float weight)

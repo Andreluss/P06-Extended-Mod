@@ -111,7 +111,7 @@ namespace P06X
             driftSection.AddItem(new XUIFloatAdjuster("Drift burst power", XSingleton<XDebug>.Instance.Drift_BurstPower, -0.1f, 0.1f, 1, 0f, float.PositiveInfinity));
             driftSection.AddItem(new XUIFunctionButton("Edit drift pose", delegate
             {
-                XDriftPose.CreateFile();
+                XSonicPose.CreateFile();
                 XSingleton<XDebug>.Instance.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
             }));
             this.Menu.AddSection(new XUISection("Other")).AddItem(new XUIToggleButton("LB/RB Camera", XSingleton<XDebug>.Instance.Other_OgCameraControls)).AddItem(new XUIToggleButton("FDT Fix (Beta)", XSingleton<XDebug>.Instance.Other_UltraFPSFix))

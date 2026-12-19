@@ -31,6 +31,7 @@ namespace P06X
         private bool _isDrifting;
         private int _level;
         private float _handSparks;
+        private bool _isFollowingFeet;
         private Color _color;
 
         public static XDriftEffects Create(SonicNew sonic)
@@ -132,6 +133,7 @@ namespace P06X
         public void StartDrift(int side)
         {
             _isDrifting = true;
+            _isFollowingFeet = false;
             SetLevel(0);
             foreach (TrailRenderer streak in _streaks)
             {
@@ -147,12 +149,26 @@ namespace P06X
         {
             // Sparks fly backwards and to the outside of the corner
             _sparks.transform.localRotation = Quaternion.Euler(-22f, 180f + side * 35f, 0f);
-            _sparks.transform.localPosition = new Vector3(-side * FootSpread, 0.03f, 0f);
 
             ParticleSystem.EmissionModule emission = _sparks.emission;
             emission.rateOverTime = SparkRates[_level] * Mathf.Clamp(speed / 25f, 0.5f, 1.5f);
 
             _skidSource.pitch = 0.9f + Mathf.Clamp01(charge / 2.4f) * 0.35f;
+        }
+
+        /// <summary>
+        /// Puts the skid marks under the shoes, and the sparks at the outside one.
+        /// </summary>
+        public void FollowFeet(Vector3 left, Vector3 right, int side)
+        {
+            Vector3 up = _sonic.transform.up * 0.02f;
+            _streaks[0].transform.position = left + up;
+            _streaks[1].transform.position = right + up;
+            _sparks.transform.position = (side > 0 ? left : right) + up;
+
+            if (_isFollowingFeet) return;
+            _isFollowingFeet = true;
+            foreach (TrailRenderer streak in _streaks) streak.Clear();
         }
 
         // Called on every frame, so the number of sparks depends on the frame time

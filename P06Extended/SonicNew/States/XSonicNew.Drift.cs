@@ -87,8 +87,8 @@ namespace P06X
         private XDriftEffects DriftEffects =>
             _driftEffects != null ? _driftEffects : _driftEffects = XDriftEffects.Create(II);
 
-        private XDriftPose _driftPose;
-        private XDriftPose DriftPose => _driftPose ?? (_driftPose = new XDriftPose(II.Animator));
+        private XSonicPose _pose;
+        private XSonicPose Pose => _pose ?? (_pose = new XSonicPose(II.Animator));
 
         #region Drift State
 
@@ -273,7 +273,7 @@ namespace P06X
 
             II.SonicEffects.PlayJumpDashStartFX(II.transform.forward);
             DriftEffects.Burst(Drift.Level);
-            DriftPose.Launch(Drift.Level);
+            Pose.Launch(0.5f + Drift.Level * 0.17f);
 
             // A boost sets the speed itself, so the burst raises the boost instead
             XPlayerBase.Boost boost = XPlayerBase.XI.BoostState;
@@ -360,35 +360,37 @@ namespace P06X
         // Before the animator runs (Unity Message)
         public void Update()
         {
-            _driftPose?.Restore();
+            _pose?.Restore();
         }
 
         private void AdjustDriftPose()
         {
             // Nothing to fade out before the first drift
-            if (!Drift.Active && _driftPose == null) return;
+            if (!Drift.Active && _pose == null) return;
 
-            if (Drift.Active) DriftPose.SetCharge(Drift.Charge, Drift.Level);
+            if (Drift.Active) Pose.SetCharge(Drift.Charge, Drift.Level);
 
             Vector3 hand;
-            if (DriftPose.Apply(Drift.Active, Drift.Side, II.transform.forward, I.RcH["RaycastHit"], out hand) && Drift.Active)
+            if (Pose.Apply(Drift.Active, Drift.Side, II.transform.forward, I.RcH["RaycastHit"], out hand) && Drift.Active)
             {
                 DriftEffects.DragHand(hand);
             }
+            if (Drift.Active) DriftEffects.FollowFeet(Pose.LeftSole, Pose.RightSole, Drift.Side);
         }
 
         // Runs after the animator, and after the camera has set its own direction (Unity Message)
         public void LateUpdate()
         {
             if (XInstance != this || XPlayerBase.I == null || XPlayerBase.I.Camera == null) return;
+            AdjustBoostPose();
             AdjustDriftPose();
 
             PlayerCamera camera = XPlayerBase.I.Camera;
             bool isNormal = camera.Get<PlayerCamera.State>("CameraState") == PlayerCamera.State.Normal;
             bool wasKicking = Drift.FovKick != 0f;
 
-            float fovKick = !isNormal ? 0f : Drift.Active ? 2f + Drift.Level * 2f : Drift.Bursting ? 14f : 0f;
-            Drift.FovKick = Mathf.Lerp(Drift.FovKick, fovKick, Time.deltaTime * (Drift.Bursting ? 10f : 4f));
+            float fovKick = !isNormal ? 0f : Drift.Active ? 2f + Drift.Level * 2f : Drift.Bursting ? 14f : Boosting.IsActive ? Boosting.FovKick : 0f;
+            Drift.FovKick = Mathf.Lerp(Drift.FovKick, fovKick, Time.deltaTime * (Drift.Bursting || fovKick == BoostLook.PunchFov ? 10f : 4f));
             if (!isNormal || (fovKick == 0f && Drift.FovKick < 0.05f)) Drift.FovKick = 0f;
             if (wasKicking || Drift.FovKick != 0f) SetCameraFov(camera, Drift.FovKick);
 
@@ -507,6 +509,7 @@ namespace P06X
                 if (XInstance == null || I == null || __instance != II || XPlayerBase.XI == null) return;
                 XInstance.UpdateBurst();
                 XInstance.UpdateDriftPose();
+                XInstance.UpdateBoostLook();
             }
         }
 

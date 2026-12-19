@@ -24,7 +24,7 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 
 ### Sonic, Shadow and the snowboard
 
-- Boost. Hold LT and RT to accelerate to the boost speed, breaking objects and hitting enemies on the way. Boosting again within 1.5 seconds needs only RT, and goes up a speed level if you are still fast enough. Sonic can boost only with no gem selected, because RT uses the gem.
+- Boost. Hold LT and RT to accelerate to the boost speed, breaking objects and hitting enemies on the way. Boosting again within 1.5 seconds needs only RT, and goes up a speed level if you are still fast enough. Sonic sweeps his arms back, banks into turns and dives forward in the air. Sonic can boost only with no gem selected, because RT uses the gem.
 
 ### Sonic
 
