@@ -22,8 +22,8 @@ namespace P06X
         public static bool CanVDodge(ref int direction, ref string buttonName)
         {
             if (!CheckGameState()) return false;
-            if (XI.VDodge.IsVDodging || Time.time <= XI.VDodge.EndTime) return false;
-            if (I.Boo["LockControls"]) return false;
+            // The next dodge may begin while the last one runs out
+            if (XI.VDodge.IsVDodging ? !XI.VDodge.Stopped : I.Boo["LockControls"]) return false;
 
             // LB/RB can be set to only turn the camera, and then the dodge needs LT as well
             bool isHoldingTrigger = XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER);

@@ -60,6 +60,13 @@
                     I.I.StateMachine.ChangeState(XI.StateVDodge);
                 }
 
+                else if (XI.VDodge.IsVDodging && XI.VDodge.Stopped && I.I.IsGrounded() &&
+                         XInput.Controls.GetButtonDown(XInput.REWIRED_A))
+                {
+                    I.I.StateMachine.ChangeState(I.I.GetState("StateJump"));
+                }
+                XI.SwingOutDodge();
+
                 XI.HandleSpinDashInput();
 
                 if (CanWaterRun())
