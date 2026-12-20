@@ -5,7 +5,8 @@ namespace P06X
     using Helpers;
 
     /// <summary>
-    /// Drift: hold B while steering at speed to slide around a corner, let go to burst out of it.
+    /// Drift: hold B while steering at speed to slide around a corner without losing speed.
+    /// With the exit burst turned up in the menu, letting go also gives a burst.
     /// The transform always faces the direction of travel, and only the model is turned into the
     /// corner, so the boost and the ground checks work the same as when running.
     /// </summary>
@@ -26,8 +27,6 @@ namespace P06X
             public const float TurnResponse = 9f;
             public const float SwingThreshold = -0.5f;
             public const float SwingTime = 0.12f;
-            public const float SpeedLoss = 3f;
-            public const float SpeedGain = 10f;
 
             // Steering hard brakes the run, so the drift starts with the speed from before the press
             public const float PressSpeedTime = 0.4f;
@@ -222,10 +221,6 @@ namespace P06X
 
             // Same slope pull as running: faster downhill, slower uphill
             Drift.Speed += -0.325f * II.transform.forward.y;
-
-            float topSpeed = I.Flt["TopSpeed"];
-            float change = Drift.Speed > topSpeed ? DriftState.SpeedLoss : DriftState.SpeedGain;
-            Drift.Speed = Mathf.MoveTowards(Drift.Speed, topSpeed, Time.fixedDeltaTime * change);
         }
 
         private void ChargeDrift()
@@ -260,11 +255,12 @@ namespace P06X
         #region Drift Burst
 
         /// <summary>
-        /// Spends the charge on a burst of speed. Without a full level there is nothing to spend.
+        /// Leaves the drift with the speed it had. Spends the charge on a burst if the menu allows one.
         /// </summary>
         private void ReleaseDrift()
         {
-            if (Drift.Level == 0) return;
+            I.Flt["CurSpeed"] = Drift.Speed;
+            if (Drift.Level == 0 || XDebug.Instance.Drift_BurstPower.Value <= 0f) return;
 
             int index = Drift.Level - 1;
             float bonus = DriftState.BurstSpeeds[index] * XDebug.Instance.Drift_BurstPower.Value;

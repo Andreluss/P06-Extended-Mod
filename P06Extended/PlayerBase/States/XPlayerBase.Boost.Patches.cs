@@ -58,7 +58,7 @@
         }
 
         /// <summary>
-        /// Shadow's chaos moves are on Right Trigger too, so ignore it there while the boost can start.
+        /// Both triggers together reset the camera, so keep Shadow's Right Trigger moves out of it.
         /// </summary>
         [HarmonyPatch(typeof(Shadow), "Update")]
         public class Boost_ShadowTriggerActions
@@ -74,7 +74,8 @@
 
             public static bool GetButtonDownUnlessBoosting(Rewired.Player controls, string button)
             {
-                if (button == XInput.REWIRED_RIGHT_TRIGGER && CanStartBoosting()) return false;
+                if (button == XInput.REWIRED_RIGHT_TRIGGER && IsLeftTriggerBoost() &&
+                    controls.GetButton(XInput.REWIRED_LEFT_TRIGGER)) return false;
                 return controls.GetButtonDown(button);
             }
         }

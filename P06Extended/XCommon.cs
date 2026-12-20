@@ -7,7 +7,7 @@ namespace P06X
     public class XCommon
     {
         public static bool Dbg = false;
-        public static string Version = "2.1";
+        public static string Version = "3.0";
         public static string ModFilesPath = Application.dataPath + "/../Plugins/P06X/";
 
         public static void TeleportToSection(string section)

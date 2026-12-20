@@ -1,34 +1,17 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Xml.Serialization;
-using UnityEngine;
-using System.Linq;
-using System.Globalization;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using UnityEngine.Networking;
-using System.Security.Cryptography;
-using UnityEngine.SceneManagement;
-using System.Reflection;
-using P06X.Helpers;
 using TMPro;
-using System.Xml.Schema;
-using Harmony;
-using System.Linq.Expressions;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace P06X
 {
     public class XUIMenu
     {
-        public List<XUISection> Sections
-        {
-            get
-            {
-                return this.sections;
-            }
-        }
+        private const string Hint = "Point at an option to see what it does.";
+
+        public List<XUISection> Sections => this.sections;
 
         public XUISection AddSection(XUISection section)
         {
@@ -43,35 +26,90 @@ namespace P06X
             {
                 UnityEngine.Object.DontDestroyOnLoad(new GameObject("EventSystem").AddComponent<EventSystem>().gameObject.AddComponent<StandaloneInputModule>());
             }
-            this.gameObject = DefaultControls.CreateScrollView(default(DefaultControls.Resources));
-            this.gameObject.transform.SetParent(XSingleton<XDebug>.Instance.XCanvas.transform, false);
-            RectTransform component = this.gameObject.GetComponent<RectTransform>();
-            ScrollRect component2 = this.gameObject.GetComponent<ScrollRect>();
-            component.pivot = XUIConfig.menu_pivot;
-            component.anchorMin = XUIConfig.menu_anchor_min;
-            component.anchorMax = XUIConfig.menu_anchor_max;
-            component.sizeDelta = XUIConfig.menu_size;
-            component.anchoredPosition = XUIConfig.menu_pos;
-            component2.scrollSensitivity = 40f;
-            component2.movementType = ScrollRect.MovementType.Clamped;
-            component2.horizontal = false;
-            component2.verticalScrollbar.handleRect.sizeDelta = new Vector2(10f, 1f);
-            this.container = this.gameObject.transform.GetChild(0).GetChild(0).gameObject;
-            RectTransform component3 = this.container.GetComponent<RectTransform>();
-            component3.anchorMin = new Vector2(0f, 0f);
-            component3.anchorMax = new Vector2(1f, 1f);
-            ContentSizeFitter contentSizeFitter = this.container.AddComponent<ContentSizeFitter>();
-            VerticalLayoutGroup verticalLayoutGroup = this.container.AddComponent<VerticalLayoutGroup>();
-            contentSizeFitter.verticalFit = ContentSizeFitter.FitMode.MinSize;
-            verticalLayoutGroup.childControlWidth = false;
-            verticalLayoutGroup.padding = new RectOffset(XUIConfig.menu_padding, XUIConfig.menu_padding, XUIConfig.menu_padding, XUIConfig.menu_padding);
-            verticalLayoutGroup.spacing = XUIConfig.menu_spacing;
-            this.sections = new List<XUISection>();
-            Image component4 = this.gameObject.transform.GetChild(2).GetComponent<Image>();
-            component4.enabled = false;
-            component4.transform.GetChild(0).GetChild(0).GetComponent<Image>()
-                .color = Color.white;
-            XSingleton<XDebug>.Instance.XCanvas.gameObject.AddComponent<XUIMenu.XMenuController>().Init(this, toggleKey);
+
+            RectTransform panel = XUIStyle.Box(XSingleton<XDebug>.Instance.XCanvas.transform, "P-06X menu", XUIStyle.Panel);
+            panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.zero;
+            panel.anchoredPosition = XUIConfig.menu_pos;
+            panel.sizeDelta = XUIConfig.menu_size;
+            this.gameObject = panel.gameObject;
+
+            RectTransform header = this.Strip("header", 1f, XUIConfig.header_height);
+            XUIStyle.Fill(XUIStyle.Label(header, title, 24f, TextAlignmentOptions.MidlineLeft, XUIStyle.Text), 0f, 0f, 0.65f, 1f, 14f, 6f);
+            XUIStyle.Fill(XUIStyle.Label(header, toggleKey + " to close", 13f, TextAlignmentOptions.MidlineRight, XUIStyle.Dim), 0.6f, 0f, 1f, 1f, 14f, 6f);
+            RectTransform line = XUIStyle.Box(header, "line", XUIStyle.Accent);
+            line.anchorMin = Vector2.zero;
+            line.anchorMax = new Vector2(1f, 0f);
+            line.anchoredPosition = Vector2.zero;
+            line.sizeDelta = new Vector2(0f, 2f);
+
+            RectTransform footer = this.Strip("footer", 0f, XUIConfig.footer_height);
+            this.description = XUIStyle.Fill(XUIStyle.Label(footer, Hint, 13.5f, TextAlignmentOptions.MidlineLeft, XUIStyle.Dim), 0f, 0f, 1f, 1f, 14f, 5f);
+            this.description.enableWordWrapping = true;
+            XUIHover.Show = text => this.description.text = string.IsNullOrEmpty(text) ? Hint : text;
+
+            this.container = this.BuildScroll();
+            XSingleton<XDebug>.Instance.XCanvas.gameObject.AddComponent<XMenuController>().Init(this, toggleKey);
+        }
+
+        // A bar over the whole width, at the top (1) or the bottom (0) of the menu
+        private RectTransform Strip(string name, float side, float height)
+        {
+            RectTransform strip = XUIStyle.Box(this.gameObject.transform, name, XUIStyle.Bar);
+            strip.anchorMin = new Vector2(0f, side);
+            strip.anchorMax = new Vector2(1f, side);
+            strip.pivot = new Vector2(0.5f, side);
+            strip.anchoredPosition = Vector2.zero;
+            strip.sizeDelta = new Vector2(0f, height);
+            return strip;
+        }
+
+        private GameObject BuildScroll()
+        {
+            GameObject view = DefaultControls.CreateScrollView(default(DefaultControls.Resources));
+            view.transform.SetParent(this.gameObject.transform, false);
+            RectTransform rect = view.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(0f, XUIConfig.footer_height);
+            rect.offsetMax = new Vector2(0f, -XUIConfig.header_height);
+            view.GetComponent<Image>().enabled = false;
+
+            ScrollRect scroll = view.GetComponent<ScrollRect>();
+            scroll.scrollSensitivity = 40f;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.horizontal = false;
+            UnityEngine.Object.Destroy(scroll.horizontalScrollbar.gameObject);
+            scroll.horizontalScrollbar = null;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+
+            Scrollbar bar = scroll.verticalScrollbar;
+            RectTransform barRect = bar.GetComponent<RectTransform>();
+            barRect.anchorMin = new Vector2(1f, 0f);
+            barRect.anchorMax = Vector2.one;
+            barRect.sizeDelta = new Vector2(XUIConfig.scrollbar_width, 0f);
+            barRect.anchoredPosition = new Vector2(-2f, 0f);
+            bar.GetComponent<Image>().color = XUIStyle.Row;
+            bar.handleRect.parent.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
+            bar.handleRect.sizeDelta = Vector2.zero;
+            bar.navigation = new Navigation { mode = Navigation.Mode.None };
+            XUIStyle.Paint(bar, XUIStyle.Accent);
+
+            GameObject content = scroll.content.gameObject;
+            content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            VerticalLayoutGroup layout = content.AddComponent<VerticalLayoutGroup>();
+            layout.childForceExpandHeight = false;
+            layout.padding = new RectOffset(XUIConfig.menu_padding, XUIConfig.menu_padding + (int)XUIConfig.scrollbar_width, XUIConfig.menu_padding, XUIConfig.menu_padding);
+            layout.spacing = XUIConfig.menu_spacing;
+            return content;
+        }
+
+        /// <summary>Puts every option back to the value it has in a fresh install.</summary>
+        public void ResetToDefault()
+        {
+            foreach (XUISection section in this.sections)
+            {
+                foreach (XUIItem item in section.Items) item.ResetToDefault();
+            }
         }
 
         public event Action OnClose;
@@ -80,7 +118,9 @@ namespace P06X
 
         private readonly GameObject container;
 
-        private readonly List<XUISection> sections;
+        private readonly TextMeshProUGUI description;
+
+        private readonly List<XUISection> sections = new List<XUISection>();
 
         public readonly GameObject gameObject;
 
@@ -88,19 +128,26 @@ namespace P06X
         {
             private void Update()
             {
-                if (Input.GetKeyDown(this.KeyToggle))
+                if (Input.GetKeyDown(this.KeyToggle)) this.Toggle();
+            }
+
+            public void Toggle()
+            {
+                bool open = !this.menu.gameObject.activeSelf;
+                if (open)
                 {
-                    Cursor.visible = !this.menu.gameObject.activeSelf;
-                    this.menu.gameObject.SetActive(!this.menu.gameObject.activeSelf);
-                    if (this.menu.gameObject.activeSelf && this.menu.OnOpen != null)
-                    {
-                        this.menu.OnOpen();
-                    }
-                    if (!this.menu.gameObject.activeSelf && this.menu.OnClose != null)
-                    {
-                        this.menu.OnClose();
-                    }
+                    this.lockBefore = Cursor.lockState;
+                    Cursor.lockState = CursorLockMode.None;
                 }
+                else
+                {
+                    Cursor.lockState = this.lockBefore;
+                    if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                }
+                Cursor.visible = open;
+                this.menu.gameObject.SetActive(open);
+                if (open && this.menu.OnOpen != null) this.menu.OnOpen();
+                if (!open && this.menu.OnClose != null) this.menu.OnClose();
             }
 
             public void Init(XUIMenu menu, KeyCode KeyToggle)
@@ -109,6 +156,8 @@ namespace P06X
                 this.KeyToggle = KeyToggle;
                 menu.gameObject.SetActive(false);
             }
+
+            private CursorLockMode lockBefore;
 
             public XUIMenu menu;
 

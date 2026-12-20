@@ -7,14 +7,17 @@
     {
         public class Boost
         {
-            // After a boost ends, it can be restarted without Left Trigger for this long
-            public const float ReboostTime = 1.5f;
-
             public bool IsBoosting;
             public float StartSpeed;
             public float TargetSpeed;
             public float StartTime;
-            public float StopTime = float.NegativeInfinity;
+
+            // Pressing both triggers resets the camera. Nobody presses them at exactly the same time, so the boost
+            // waits for a moment, and the second trigger still takes back a boost that has only just begun.
+            public const float PressDelay = 0.05f;
+            public const float TakeBackTime = 0.25f;
+            public float PressTime = -1f;
+            public bool Blocked;
 
             public float CurrentSpeed => Mathf.Lerp(
                 StartSpeed, TargetSpeed,
@@ -24,24 +27,19 @@
         public Boost BoostState = new Boost();
 
         /// <summary>
-        /// Left Trigger arms the boost, so Right Trigger alone keeps its vanilla actions.
+        /// Whether Left Trigger is the boost button now. Otherwise it resets the camera, as in vanilla.
         /// </summary>
-        public static bool CanStartBoosting()
+        public static bool IsLeftTriggerBoost()
         {
-            return XI != null && XDebug.Instance.Moveset_Boost.Value &&
-                   (XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER) ||
-                    Time.time - XI.BoostState.StopTime <= Boost.ReboostTime);
+            if (XI == null || I == null || !XDebug.Instance.Moveset_Boost.Value) return false;
+            if (I.I is SonicNew) return I.I.Get<SonicNew.Gem>("ActiveGem") == SonicNew.Gem.None;
+            return I.I is Shadow || I.I is SnowBoard;
         }
 
         private static bool IsHoldingBoost()
         {
-            if (!XDebug.Instance.Moveset_Boost.Value) return false;
-
-            // Right Trigger uses the gem when Sonic has one selected
-            if (I.I is SonicNew && I.I.Get<SonicNew.Gem>("ActiveGem") != SonicNew.Gem.None) return false;
-
-            if (!Input.GetKey(KeyCode.LeftControl) &&
-                !XInput.Controls.GetButton(XInput.REWIRED_RIGHT_TRIGGER)) return false;
+            if (!IsLeftTriggerBoost() || !XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER)) return false;
+            if (XI.BoostState.Blocked || Time.time - XI.BoostState.PressTime < Boost.PressDelay) return false;
 
             return !I.Boo["LockControls"] || I.I.GetPrefab("snow_board") || XI.WaterSlideState.active ||
                    I.I.GetState().IsInList("Grinding", "DashPanel", "Path", "WaterSlide");
@@ -52,6 +50,7 @@
         /// </summary>
         private void HandleBoost()
         {
+            CheckCameraReset();
             bool isHolding = IsHoldingBoost();
 
             if (BoostState.IsBoosting)
@@ -59,9 +58,33 @@
                 if (isHolding) ContinueBoost();
                 else StopBoost();
             }
-            else if (isHolding && CanStartBoosting())
+            else if (isHolding)
             {
                 StartBoost();
+            }
+        }
+
+        private void CheckCameraReset()
+        {
+            if (!XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER))
+            {
+                BoostState.PressTime = -1f;
+                BoostState.Blocked = false;
+                return;
+            }
+            if (BoostState.PressTime < 0f) BoostState.PressTime = Time.time;
+            if (!XInput.Controls.GetButton(XInput.REWIRED_RIGHT_TRIGGER) || BoostState.Blocked) return;
+
+            if (!BoostState.IsBoosting)
+            {
+                BoostState.Blocked = true;
+            }
+            else if (Time.time - BoostState.StartTime < Boost.TakeBackTime)
+            {
+                BoostState.Blocked = true;
+                BoostState.TargetSpeed = BoostState.StartSpeed;
+                ContinueBoost();
+                StopBoost();
             }
         }
 
@@ -81,7 +104,11 @@
                 ? baseSpeed
                 : baseSpeed + Mathf.Ceil(overBase / levelSpeed) * levelSpeed;
 
-            if (XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER)) settings.JustUsedLeftTrigger = true;
+            // Pressing again and again stops at the limit. Speed from a slope or a dash panel is kept, but a boost adds nothing to it.
+            float limit = settings.Boost_MaxSpeed.Value;
+            if (limit > 0f) BoostState.TargetSpeed = Mathf.Max(BoostState.StartSpeed, Mathf.Min(BoostState.TargetSpeed, limit));
+
+            settings.JustUsedLeftTrigger = true;
 
             XSingleton<XEffects>.Instance.CreateDodgeFX();
         }
@@ -120,7 +147,6 @@
         private void StopBoost()
         {
             BoostState.IsBoosting = false;
-            BoostState.StopTime = Time.time;
 
             // The snowboard moves by its own Speed vector, so hand the boosted velocity over to it
             if (I.I is SnowBoard)
@@ -140,7 +166,9 @@
         private void SetForwardSpeed(float speed)
         {
             I.I._Rigidbody.velocity += transform.forward * (speed - GetForwardSpeed());
-            I.Flt["CurSpeed"] = I.I._Rigidbody.velocity.magnitude;
+
+            // CurSpeed is the running speed. The speed of a fall doesn't belong in it, or falling would make the player faster.
+            I.Flt["CurSpeed"] = I.I is SnowBoard ? I.I._Rigidbody.velocity.magnitude : speed;
         }
     }
 }

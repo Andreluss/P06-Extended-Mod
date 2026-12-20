@@ -130,6 +130,7 @@
     <Compile Include="Legacy\UI\XModMenu.cs" />
     <Compile Include="Legacy\Core\XSingleton.cs" />
     <Compile Include="Legacy\UI\XUIConfig.cs" />
+    <Compile Include="Legacy\UI\XUIStyle.cs" />
     <Compile Include="Legacy\UI\XUIFloatAdjuster.cs" />
     <Compile Include="Legacy\UI\XUIFunctionButton.cs" />
     <Compile Include="Legacy\UI\XUIItem.cs" />
@@ -146,7 +147,9 @@
     <Compile Include="PlayerBase\States\XPlayerBase.WaterRun.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.Helpers.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.AirSpeed.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.SpinDash.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.Patches.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WallJump.Helpers.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WallJump.cs" />

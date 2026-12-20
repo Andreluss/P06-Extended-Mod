@@ -83,8 +83,8 @@
             }
         }
 
-        // Left Trigger also arms the boost and the LT dodge, so reset the camera when it is
-        // released, and only if it wasn't used for one of those.
+        // Left Trigger is the boost button, so both triggers together reset the camera. Where it can't
+        // boost, it still resets the camera alone, on release and only if it wasn't used for a dodge.
         [HarmonyPatch(typeof(PlayerCamera), "UpdateCameraForward")]
         public class PlayerCamera_UpdateCameraForward
         {
@@ -99,6 +99,12 @@
 
             public static bool ShouldResetCamera(Rewired.Player controls, string button)
             {
+                if (XPlayerBase.IsLeftTriggerBoost())
+                {
+                    string other = XInput.REWIRED_RIGHT_TRIGGER;
+                    return controls.GetButton(button) && controls.GetButton(other) &&
+                           (controls.GetButtonDown(button) || controls.GetButtonDown(other));
+                }
                 return controls.GetButtonUp(button) && !XDebug.Instance.JustUsedLeftTrigger;
             }
         }

@@ -1,139 +1,117 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
-using System.Xml.Serialization;
-using UnityEngine;
-using System.Linq;
-using System.Globalization;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using UnityEngine.Networking;
-using System.Security.Cryptography;
-using UnityEngine.SceneManagement;
-using System.Reflection;
-using P06X.Helpers;
-using TMPro;
-using System.Xml.Schema;
-using Harmony;
-using System.Linq.Expressions;
+﻿using UnityEngine;
 
 namespace P06X
 {
+    using SpeedType = XDebug.CustomSpeedMultiplier.LUASpeedType;
+
+    /// <summary>
+    /// What is in the mod menu. The names are also the names in user_settings.xml; use Title to show another one.
+    /// </summary>
     public class XModMenu : Singleton<XModMenu>
     {
+        private const float NoLimit = float.PositiveInfinity;
+
         private void Awake()
         {
-            this.Menu = new XUIMenu("P-06X " + XDebug.P06X_VERSION, KeyCode.F12);
+            this.Menu = new XUIMenu("P-06<color=#4DA8FF>X</color>  " + XDebug.P06X_VERSION, KeyCode.F12);
             this.Canvas = this.Menu.gameObject.transform.parent.GetComponent<Canvas>();
-            if (XDebug.DBG)
-            {
-                XUISection xuisection = this.Menu.AddSection(new XUISection("Debug"));
-                for (int i = 0; i < XSingleton<XDebug>.Instance.dbg_toggles.Length; i++)
+            XDebug x = XSingleton<XDebug>.Instance;
+
+            this.Menu.AddSection(new XUISection("Moves", true))
+                .AddItem(new XUIToggleButton("Boost", x.Moveset_Boost)
+                    .Describe("Hold LT to boost. LT and RT together reset the camera."))
+                .AddItem(new XUIToggleButton("Drift", x.Moveset_Drift)
+                    .Describe("Hold B while steering at speed to slide around the corner."))
+                .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
+                    .Describe("Hold Y on the ground, then let go. Blaze and Omega use RT, Elise uses X."))
+                .AddItem(new XUIToggleButton("Wall Jump", x.Moveset_WallJumping)
+                    .Describe("Jump at a wall to hold on to it, then press A to jump off."))
+                .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
+                    .Describe("Run across water as long as you are fast enough."))
+                .AddItem(new XUIToggleButton("Climb All Walls", x.Moveset_ClimbAll)
+                    .Describe("Knuckles can climb every wall, not only the marked ones."))
+                .AddItem(new XUIToggleButton("Keep Speed in the Air", x.Moveset_KeepAirSpeed)
+                    .Describe("Jumps and dashes keep your speed, and after a homing attack you get back the speed you had before it."))
+                .AddItem(new XUIToggleButton("After Homing Movement", x.Moveset_AHMovement)
+                    .Describe("Lets you move right after a homing attack. The game normally stops you there."))
+                .AddItem(new XUIFloatAdjuster("AHM Max Speed", x.Moveset_AHMovementMaxSpeed, -1f, 1f, 1, 0f, NoLimit)
+                    .Title("After Homing Speed").Describe("The fastest you can move during the short hop after a homing attack."));
+
+            this.Menu.AddSection(new XUISection("Boost"))
+                .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
+                    .Describe("The speed of the first boost, in metres per second."))
+                .AddItem(new XUIFloatAdjuster("Speed Limit", x.Boost_MaxSpeed, -2f, 2f, 0, 0f, NoLimit)
+                    .Describe("Boosting again and again stops at this speed. 0 turns the limit off."))
+                .AddItem(new XUIFloatAdjuster("Delta Speed", x.Boost_NextLevelDeltaSpeed, -1f, 1f, 0, 0f, NoLimit)
+                    .Title("Speed per Level").Describe("How much faster each further boost is than the one before."))
+                .AddItem(new XUIFloatAdjuster("Level Up Threshold", x.Boost_NextLevelThreshold, -1f, 1f, 1, 0f, NoLimit)
+                    .Describe("How close to the current level's speed you must be for the next boost to be faster."))
+                .AddItem(new XUIFloatAdjuster("Turn speed", x.Boost_RotSpeed, -0.5f, 0.5f, 1, 0f, NoLimit)
+                    .Title("Turn Speed").Describe("How quickly you can steer while boosting."))
+                .AddItem(new XUIFloatAdjuster("Acceleration time", x.Boost_AccelTime, -0.05f, 0.05f, 2, 0.01f, NoLimit)
+                    .Title("Acceleration Time").Describe("Seconds until the boost reaches its full speed."));
+
+            this.Menu.AddSection(new XUISection("Drift"))
+                .AddItem(new XUIFloatAdjuster("Drift turn speed", x.Drift_TurnSpeed, -10f, 10f, 0, 30f, NoLimit)
+                    .Title("Turn Speed").Describe("The sharpest turn while drifting, in degrees per second."))
+                .AddItem(new XUIFloatAdjuster("Drift exit burst", x.Drift_BurstPower, -0.1f, 0.1f, 1, 0f, NoLimit)
+                    .Title("Exit Burst").Describe("Extra speed when you let go of the drift. 0 keeps the speed you have."))
+                .AddItem(new XUIFunctionButton("Edit drift pose", delegate
                 {
-                    xuisection.AddItem(new XUIToggleButton("dbg_toggle_" + i.ToString(), XSingleton<XDebug>.Instance.dbg_toggles[i]));
-                }
-                for (int j = 0; j < XSingleton<XDebug>.Instance.dbg_floats.Length; j++)
+                    XSonicPose.CreateFile();
+                    x.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
+                }).Title("Edit Drift Pose").Describe("Creates drift_pose.txt in Plugins\\P06X. Changes in it show while you drift."));
+
+            // The global multiplier has to stay above the others: it sets all of them, also while the settings are loaded
+            this.Menu.AddSection(new XUISection("Speed"))
+                .AddItem(Multiplier("Global Speed Multiplier", x.EverySpeedMultiplier).Title("Everything")
+                    .Describe("Sets all the multipliers below at once. 1 is the normal speed."))
+                .AddItem(Multiplier("Ground", x.SM[SpeedType.Ground]).Describe("Running speed."))
+                .AddItem(Multiplier("Air", x.SM[SpeedType.Air]).Describe("Speed while jumping and falling."))
+                .AddItem(Multiplier("Spindash", x.SM[SpeedType.Spindash]).Title("Spin Dash").Describe("Spin dash speed."))
+                .AddItem(Multiplier("Flying", x.SM[SpeedType.Flying]).Describe("Flying and gliding speed."))
+                .AddItem(Multiplier("Climbing", x.SM[SpeedType.Climb]).Describe("Climbing speed."))
+                .AddItem(Multiplier("Homing", x.SM[SpeedType.Homing]).Title("Jump Dash").Describe("Speed of the dash in the air."))
+                .AddItem(Multiplier("H. Attack", x.SMHomingAttackFasterBy).Title("Homing Attack").Describe("How fast the homing attack reaches its target."))
+                .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing").Describe("How quickly you can turn after a homing attack."));
+
+            this.Menu.AddSection(new XUISection("Cheats"))
+                .AddItem(new XUIToggleButton("Always Invincible", x.Invincible).Describe("Nothing hurts you."))
+                .AddItem(new XUIToggleButton("Infinite Gauge", x.InfiniteGauge).Describe("The action gauge never runs out."))
+                .AddItem(new XUIToggleButton("Infinite Rings", x.InfiniteRings).Describe("You never run out of rings."))
+                .AddItem(new XUIToggleButton("Infinite Lives", x.InfiniteLives).Describe("You never run out of lives."))
+                .AddItem(new XUIToggleButton("Water immunity", x.Cheat_IgnoreWaterDeath).Title("Water Immunity").Describe("Deep water doesn't kill you."))
+                .AddItem(new XUIToggleButton("Faster Chain Jump", x.Cheat_ChainJumpZeroDelay).Describe("Jump from a chain jump pad at any time, without waiting."))
+                .AddItem(new XUIToggleButton("Maxed Out Gems", x.MaxedOutGems).Describe("All of Sonic's gems are at their highest level. Switch it on inside a stage."))
+                .AddItem(new XUIFunctionButton("Get All Gems", () => XDebug.Cheats.GetAllGems()).Describe("Gives Sonic every gem."))
+                .AddItem(new XUIFunctionButton("Get Light Memory Shard", () => XDebug.Cheats.GetLightMemoryShard()).Describe("Gives you the Light Memory Shard."))
+                .AddItem(new XUIFunctionButton("Get Lotus of Resilience", () => XDebug.Cheats.GetLotus()).Describe("Gives you the Lotus of Resilience."))
+                .AddItem(new XUIFunctionButton("Get Flame of Control", () => XDebug.Cheats.GetFlame()).Describe("Gives you the Flame of Control."))
+                .AddItem(new XUIFunctionButton("Get Sigil of Awakening", () => XDebug.Cheats.GetSigil()).Describe("Gives you the Sigil of Awakening."))
+                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
+                .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."));
+
+            this.Menu.AddSection(new XUISection("Display and Controls"))
+                .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
+                .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
+                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS."))
+                .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("LB and RB turn the camera. The side dodge moves to LT + LB or RB."))
+                .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
+                .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
+
+            this.Menu.AddSection(new XUISection("Settings"))
+                .AddItem(new XUIToggleButton("Load automatically", x.Saving_AutoLoad).Title("Load Automatically").Describe("Loads your settings when the game starts."))
+                .AddItem(new XUIToggleButton("Save automatically", x.Saving_AutoSave).Title("Save Automatically").Describe("Saves your settings when you close this menu."))
+                .AddItem(new XUIFunctionButton("Save Settings", () => x.SaveSettings()).Describe("Saves everything in this menu now."))
+                .AddItem(new XUIFunctionButton("Load Settings", () => x.LoadSettings()).Describe("Goes back to the last saved settings."))
+                .AddItem(new XUIFunctionButton("Reset to Defaults", delegate
                 {
-                    xuisection.AddItem(new XUIFloatAdjuster("dbg_slider_" + j.ToString(), XSingleton<XDebug>.Instance.dbg_floats[j], -0.1f, 0.5f, 3));
-                }
-            }
-            XUISection xuisection2 = this.Menu.AddSection(new XUISection("Quick Settings"));
-            xuisection2.AddItem(new XUIToggleButton("Ultra Smooth FPS", XSingleton<XDebug>.Instance.UltraSmoothFPS));
-            xuisection2.AddItem(new XUIToggleButton("Custom Music", XSingleton<XDebug>.Instance.PlayCustomMusic));
-            xuisection2.AddItem(new XUIFloatAdjuster("Global Speed Multiplier", XSingleton<XDebug>.Instance.EverySpeedMultiplier, -0.1f, 0.2f, 3));
-            xuisection2.AddItem(new XUIToggleButton("Free Water Sliding", XSingleton<XDebug>.Instance.Moveset_FreeWaterSliding));
-            xuisection2.AddItem(new XUIToggleButton("Wall Jump", XSingleton<XDebug>.Instance.Moveset_WallJumping));
-            xuisection2.AddItem(new XUIToggleButton("Climb All Walls", XSingleton<XDebug>.Instance.Moveset_ClimbAll));
-            xuisection2.AddItem(new XUIToggleButton("Boost", XSingleton<XDebug>.Instance.Moveset_Boost));
-            xuisection2.AddItem(new XUIToggleButton("Drift", XSingleton<XDebug>.Instance.Moveset_Drift));
-            xuisection2.AddItem(new XUIToggleButton("Speedometer", XSingleton<XDebug>.Instance.Extra_DisplaySpeedo));
-            if (XDebug.COMMENT)
-            {
-                xuisection2.AddItem(new XUIToggleButton("<color=#4a4a4a>A</color>fter <color=#4a4a4a>H</color>oming <color=#4a4a4a>M</color>ovement", XSingleton<XDebug>.Instance.Moveset_AHMovement));
-                xuisection2.AddItem(new XUIFloatAdjuster("<color=#4a4a4a>AHM</color> Max Speed", XSingleton<XDebug>.Instance.Moveset_AHMovementMaxSpeed, -1f, 2f, 1, 0f, float.PositiveInfinity));
-            }
-            else
-            {
-                xuisection2.AddItem(new XUIToggleButton("After Homing Movement", XSingleton<XDebug>.Instance.Moveset_AHMovement));
-                xuisection2.AddItem(new XUIFloatAdjuster("AHM Max Speed", XSingleton<XDebug>.Instance.Moveset_AHMovementMaxSpeed, -1f, 2f, 1, 0f, float.PositiveInfinity));
-            }
-            XUISection xuisection3 = this.Menu.AddSection(new XUISection("Cheats"));
-            xuisection3.AddItem(new XUIToggleButton("Always Invincible", XSingleton<XDebug>.Instance.Invincible));
-            xuisection3.AddItem(new XUIToggleButton("Infinite Gauge", XSingleton<XDebug>.Instance.InfiniteGauge));
-            xuisection3.AddItem(new XUIToggleButton("Maxed Out Gems", XSingleton<XDebug>.Instance.MaxedOutGems));
-            xuisection3.AddItem(new XUIFunctionButton("Get All Gems", delegate
-            {
-                XDebug.Cheats.GetAllGems();
-            }));
-            xuisection3.AddItem(new XUIFunctionButton("Get Light Memory Shard", delegate
-            {
-                XDebug.Cheats.GetLightMemoryShard();
-            }));
-            xuisection3.AddItem(new XUIFunctionButton("Get Lotus of Resilience", delegate
-            {
-                XDebug.Cheats.GetLotus();
-            }));
-            xuisection3.AddItem(new XUIFunctionButton("Get Flame of Control", delegate
-            {
-                XDebug.Cheats.GetFlame();
-            }));
-            xuisection3.AddItem(new XUIFunctionButton("Get Sigil of Awakening", delegate
-            {
-                XDebug.Cheats.GetSigil();
-            }));
-            xuisection3.AddItem(new XUIToggleButton("Infinite Rings", XSingleton<XDebug>.Instance.InfiniteRings));
-            xuisection3.AddItem(new XUIToggleButton("Infinite Lives", XSingleton<XDebug>.Instance.InfiniteLives));
-            xuisection3.AddItem(new XUIStringInput("Teleport location", XSingleton<XDebug>.Instance.TeleportLocation, null, TMP_InputField.CharacterValidation.None));
-            xuisection3.AddItem(new XUIFunctionButton("TELEPORT", delegate
-            {
-                XSingleton<XDebug>.Instance.TeleportToSection(XSingleton<XDebug>.Instance.TeleportLocation.Value);
-            }));
-            xuisection3.AddItem(new XUIToggleButton("Water immunity", XSingleton<XDebug>.Instance.Cheat_IgnoreWaterDeath));
-            xuisection3.AddItem(new XUIToggleButton("Faster Chain Jump", XSingleton<XDebug>.Instance.Cheat_ChainJumpZeroDelay));
-            XUISection xuisection4 = this.Menu.AddSection(new XUISection("Advanced Speed Control"));
-            xuisection4.AddItem(new XUIFloatAdjuster("Ground", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Ground], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("Air", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Air], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("Spindash", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Spindash], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("Flying", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Flying], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("Climbing", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Climb], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("Homing", XSingleton<XDebug>.Instance.SM[XDebug.CustomSpeedMultiplier.LUASpeedType.Homing], -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("H. Attack", XSingleton<XDebug>.Instance.SMHomingAttackFasterBy, -0.05f, 0.1f, 3));
-            xuisection4.AddItem(new XUIFloatAdjuster("After H. Rotation", XSingleton<XDebug>.Instance.SMAfterHomingRotation, -0.05f, 0.1f, 3));
-            XUISection xuisection5 = this.Menu.AddSection(new XUISection("Boost"));
-            xuisection5.AddItem(new XUIFloatAdjuster("Base Speed", XSingleton<XDebug>.Instance.Boost_BaseSpeed, -10f, 10f, 0, 0f, float.PositiveInfinity));
-            xuisection5.AddItem(new XUIFloatAdjuster("Delta Speed", XSingleton<XDebug>.Instance.Boost_NextLevelDeltaSpeed, -10f, 10f, 0, 0f, float.PositiveInfinity));
-            xuisection5.AddItem(new XUIFloatAdjuster("Turn speed", XSingleton<XDebug>.Instance.Boost_RotSpeed, -1f, 1f, 1, 0f, float.PositiveInfinity));
-            xuisection5.AddItem(new XUIFloatAdjuster("Acceleration time", XSingleton<XDebug>.Instance.Boost_AccelTime, -0.1f, 0.25f, 2, 0.01f, float.PositiveInfinity));
-            xuisection5.AddItem(new XUIFloatAdjuster("Level Up Threshold", XSingleton<XDebug>.Instance.Boost_NextLevelThreshold, -2f, 3f, 1, 0f, float.PositiveInfinity));
-            XUISection driftSection = this.Menu.AddSection(new XUISection("Drift"));
-            driftSection.AddItem(new XUIFloatAdjuster("Drift turn speed", XSingleton<XDebug>.Instance.Drift_TurnSpeed, -10f, 10f, 0, 30f, float.PositiveInfinity));
-            driftSection.AddItem(new XUIFloatAdjuster("Drift burst power", XSingleton<XDebug>.Instance.Drift_BurstPower, -0.1f, 0.1f, 1, 0f, float.PositiveInfinity));
-            driftSection.AddItem(new XUIFunctionButton("Edit drift pose", delegate
-            {
-                XSonicPose.CreateFile();
-                XSingleton<XDebug>.Instance.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
-            }));
-            this.Menu.AddSection(new XUISection("Other")).AddItem(new XUIToggleButton("LB/RB Camera", XSingleton<XDebug>.Instance.Other_OgCameraControls)).AddItem(new XUIToggleButton("FDT Fix (Beta)", XSingleton<XDebug>.Instance.Other_UltraFPSFix))
-                .AddItem(new XUIToggleButton("Version check", XSingleton<XDebug>.Instance.Other_CheckP06Version));
-            XUISection xuisection6 = this.Menu.AddSection(new XUISection("Saving"));
-            xuisection6.AddItem(new XUIFunctionButton("Save Settings", delegate
-            {
-                XSingleton<XDebug>.Instance.SaveSettings();
-            }));
-            xuisection6.AddItem(new XUIFunctionButton("Load Settings", delegate
-            {
-                XSingleton<XDebug>.Instance.LoadSettings();
-            }));
-            xuisection6.AddItem(new XUIToggleButton("Load automatically", XSingleton<XDebug>.Instance.Saving_AutoLoad));
-            xuisection6.AddItem(new XUIToggleButton("Save automatically", XSingleton<XDebug>.Instance.Saving_AutoSave));
+                    this.Menu.ResetToDefault();
+                    x.Log("All options are back to <color=#00ee00>default</color>", 2f, 16f);
+                }).Describe("Puts every option back to how it is in a fresh install."));
         }
 
-
-
-        private void Update()
-        {
-        }
+        private static XUIItem Multiplier(string name, XValue<float> value) => new XUIFloatAdjuster(name, value, -0.05f, 0.05f, 2, 0f, NoLimit);
 
         public Canvas Canvas;
 

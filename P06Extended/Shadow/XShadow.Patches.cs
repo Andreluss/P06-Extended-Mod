@@ -84,7 +84,8 @@
             {
                 if (XDebug.Instance.Moveset_AHMovement.Value)
                 {
-                    I.Flt["CurSpeed"] = Mathf.Min(CurSpeed, XDebug.Instance.Moveset_AHMovementMaxSpeed.Value);
+                    I.Flt["CurSpeed"] = XPlayerBase.AirSpeed.AfterHoming(__instance, CurSpeed,
+                                                                          XDebug.Instance.Moveset_AHMovementMaxSpeed.Value);
                 }
             }
         }

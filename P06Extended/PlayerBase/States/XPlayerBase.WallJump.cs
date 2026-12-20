@@ -26,6 +26,7 @@
             public bool IsWaiting;
             public Vector3 Normal;
             public bool OtherCharacter;
+            public Vector3 Slipped; // the wall the player slid off without jumping: it isn't grabbed again until they land
         }
 
         public WallJumpState WallJump = new WallJumpState();
@@ -37,6 +38,7 @@
 
             WallJump.Time = Time.time;
             WallJump.IsWaiting = true;
+            WallJump.Slipped = Vector3.zero;
             WallJump.Normal = I.RcH["FrontalHit"].normal;
             I.I.transform.up = Vector3.up;
             I.I.transform.forward = I.RcH["FrontalHit"].normal;
@@ -78,6 +80,7 @@
                 {
                     I.I.transform.position += WallJump.Normal * WallJumpState.NormalOffset;
                 }
+                WallJump.Slipped = WallJump.Normal;
                 I.I.StateMachine.ChangeState(I.I.GetState("StateAir"));
                 return;
             }

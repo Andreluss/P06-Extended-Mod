@@ -171,7 +171,7 @@ namespace P06X
             }, false);
             this.Moveset_FreeWaterSliding = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Free Water Sliding" + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Free Water Sliding " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Moveset_WallJumping = new XValue<bool>(delegate (bool on)
             {
@@ -183,7 +183,11 @@ namespace P06X
             }, true);
             this.Moveset_Boost = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Boost :X " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Boost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_SpinDash = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Spin Dash for everyone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Moveset_Drift = new XValue<bool>(delegate (bool on)
             {
@@ -195,8 +199,12 @@ namespace P06X
             }, 180f);
             this.Drift_BurstPower = new XValue<float>(delegate (float value)
             {
-                this.Log("Drift burst power: " + value.ToString("0.0"), 1.5f, 16f);
-            }, 1f);
+                this.Log("Drift exit burst: " + value.ToString("0.0"), 1.5f, 16f);
+            }, 0f);
+            this.Moveset_KeepAirSpeed = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Keep Speed in the Air " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_AHMovement = new XValue<bool>(delegate (bool on)
             {
                 this.Log("After Homing Movement " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
@@ -276,11 +284,15 @@ namespace P06X
             this.Boost_BaseSpeed = new XValue<float>(delegate (float spd)
             {
                 this.Log(string.Format("<color=#ff9500>Base Boost Speed</color>: {0}", spd.ToString("0.00")), 1.5f, 16f);
-            }, 40f);
+            }, 38f);
+            this.Boost_MaxSpeed = new XValue<float>(delegate (float spd)
+            {
+                this.Log(spd > 0f ? string.Format("<color=#ff9500>Boost speed limit</color>: {0}", spd.ToString("0")) : "Boost speed limit <color=#ee0000>off</color>", 1.5f, 16f);
+            }, 54f);
             this.Boost_NextLevelDeltaSpeed = new XValue<float>(delegate (float spd)
             {
                 this.Log(string.Format("Boost levels will increase speed by: {0}", spd.ToString("0.00")), 1.5f, 14f);
-            }, 20f);
+            }, 8f);
             this.Boost_RotSpeed = new XValue<float>(delegate (float spd)
             {
                 this.Log(string.Format("Rotation speed when boosting: {0}", spd.ToString("0.00")), 1.5f, 14f);
@@ -339,7 +351,9 @@ namespace P06X
                         XUIStringInput xuistringInput;
                         if ((xuitoggleButton = xuiitem as XUIToggleButton) != null)
                         {
-                            xuitoggleButton.BindedXValue.Value = (bool)settingsDict[xuiitem.Name];
+                            // Switching a cheat off undoes it, so only touch what is different
+                            bool on = (bool)settingsDict[xuiitem.Name];
+                            if (xuitoggleButton.BindedXValue.Value != on) xuitoggleButton.BindedXValue.Value = on;
                         }
                         else if ((xuifloatAdjuster = xuiitem as XUIFloatAdjuster) != null)
                         {

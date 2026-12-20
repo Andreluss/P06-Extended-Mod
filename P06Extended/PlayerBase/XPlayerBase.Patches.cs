@@ -60,6 +60,8 @@
                     I.I.StateMachine.ChangeState(XI.StateVDodge);
                 }
 
+                XI.HandleSpinDashInput();
+
                 if (CanWaterRun())
                 {
                     I.I.StateMachine.ChangeState(XI.StateWaterRun);

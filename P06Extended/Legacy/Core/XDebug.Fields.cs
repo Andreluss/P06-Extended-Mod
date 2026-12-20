@@ -30,7 +30,7 @@ namespace P06X
 
         private List<LineRenderer> LRs;
 
-        public static bool DBG = true;
+        public static bool DBG = false;
 
         public static bool EXP = true;
 
@@ -169,6 +169,8 @@ namespace P06X
 
         public XValue<bool> Moveset_Drift;
 
+        public XValue<bool> Moveset_SpinDash;
+
         public XValue<float> Drift_TurnSpeed;
 
         public XValue<float> Drift_BurstPower;
@@ -180,6 +182,8 @@ namespace P06X
         private float PrevDPadX;
 
         public XValue<float> Boost_BaseSpeed;
+
+        public XValue<float> Boost_MaxSpeed;
 
         public XValue<float> Boost_NextLevelDeltaSpeed;
 
@@ -194,6 +198,8 @@ namespace P06X
         private XLogBox BoxExtra;
 
         public XValue<bool> Moveset_AHMovement;
+
+        public XValue<bool> Moveset_KeepAirSpeed;
 
         public XValue<float> Moveset_AHMovementMaxSpeed;
 
