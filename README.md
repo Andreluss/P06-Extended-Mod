@@ -21,16 +21,19 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 - Water running. Coming down onto water fast enough keeps the character running across it instead of sinking.
 - Waterslides and waterslide boosters work for every character, not only Sonic.
 - Chain jumps, ropes, vines and orcas work for every character except the snowboard. Characters without an animation for them use the closest one they have.
+- Spin dash for Tails, Knuckles, Rouge, Silver, Amy, Blaze, Omega and Elise. Hold the button to charge and let go to roll, like Sonic. Everyone rolls at 1.8 times their own running speed, so the differences between the characters stay. Mach Speed Sonic and the snowboard are always moving and don't have it.
 
 ### Sonic, Shadow and the snowboard
 
-- Boost. Hold LT and RT to accelerate to the boost speed, breaking objects and hitting enemies on the way. Boosting again within 1.5 seconds needs only RT, and goes up a speed level if you are still fast enough. Sonic sweeps his arms back, banks into turns and dives forward in the air. Sonic can boost only with no gem selected, because RT uses the gem.
+- Boost. Hold LT to accelerate to the boost speed, breaking objects and hitting enemies on the way. Boosting again goes up a speed level if you are still fast enough. Pressing LT and RT together resets the camera, which LT alone does in the original game. Sonic sweeps his arms back, banks into turns and dives forward in the air. Sonic can boost only with no gem selected; with a gem, LT resets the camera as usual.
+- The boost has three speeds, 38, 46 and 54 m/s (Sonic runs at 25), and pressing again and again stops at the last one. The speeds and the limit can be changed in the menu.
 
 ### Sonic
 
-- Drift. Hold B while steering at speed to slide around the corner, and let go for a burst of speed. The longer and tighter the drift, the stronger the burst, and the sparks turn from blue to orange to pink as it charges. Steering hard the other way swings the drift over and keeps the charge. Jumping out puts the burst into the jump, and drifting while boosting makes the boost faster. Tapping B still kicks, and holding it while running straight still slides. The pose can be changed by hand while the game runs: "Edit drift pose" in the menu creates `Plugins\P06X\drift_pose.txt`.
+- Drift. Hold B while steering at speed to slide around the corner without losing speed, and let go to run on at the speed you had. The sparks turn from blue to orange to pink the longer and tighter the drift is. Steering hard the other way swings the drift over. "Drift exit burst" in the menu adds a burst of speed on letting go, which grows with the sparks' colour; it is off by default. Tapping B still kicks, and holding it while running straight still slides. The pose can be changed by hand while the game runs: "Edit drift pose" in the menu creates `Plugins\P06X\drift_pose.txt`.
 - Stomp. Press B in the air, or after a spring, jump panel, rainbow ring, pole or rope, to slam down. If you hold the stick when you land, the impact turns into a spin dash. Landing on an enemy bounces you back up, and otherwise Sonic does a short get-up.
-- After-homing movement. The game normally stops Sonic in mid-air after a homing attack; with this on he keeps his forward speed, up to a configurable cap.
+- After-homing movement. The game normally stops Sonic in mid-air after a homing attack; with this on he can move during the short hop, up to a configurable cap.
+- Keep speed in the air. A jump dash no longer slows you down when you are already faster than it, and speed above the normal maximum fades slowly instead of at once. After a homing attack Sonic gets back the speed he had when he pressed the button: walking stays walking, running stays running. Shadow has it too. It can be turned off in the menu.
 - A new effect for the side dodge.
 
 ### Mach Speed Sonic
@@ -49,13 +52,14 @@ This is the plugin version. It loads through MelonLoader and changes the game on
 
 ### Mod menu
 
-Press F12 in game to open the menu. It has these sections:
+Press F12 in game to open the menu. Click a heading to open or close its section, and point at an option to see what it does:
 
-- Quick settings: ultra smooth FPS, custom music, a global speed multiplier, a speedometer, and switches for water running, wall jump, climb all walls and after-homing movement.
+- Moves: a switch for each move.
+- Boost and Drift: speeds, levels, the speed limit and steering.
+- Speed: separate multipliers for ground, air, spin dash, flying, climbing, jump dash and homing attack, or one for all of them.
 - Cheats: invincibility, infinite gauge, rings and lives, maxed-out gems, buttons that give each gem and story item, water immunity, faster chain jumps, and teleporting to a level section by name.
-- Advanced speed control: separate multipliers for ground, air, spin dash, flying, climbing, homing and after-homing rotation.
-- Other: a switch that leaves LB and RB to the camera and moves the side dodge to LT + LB/RB, an experimental fixed-timestep fix for Mach Speed Sonic's steering, and a warning if your P-06 version doesn't match the one the mod was built for.
-- Saving: save and load every setting above, by hand or automatically.
+- Display and Controls: a speedometer, ultra smooth FPS, custom music, a switch that leaves LB and RB to the camera and moves the side dodge to LT + LB/RB, an experimental fixed-timestep fix for Mach Speed Sonic's steering, and a warning if your P-06 version doesn't match the one the mod was built for.
+- Settings: save and load every setting above, by hand or automatically, or reset them all to their defaults.
 
 ## How it works
 
@@ -85,7 +89,7 @@ P06Extended/
   Helpers.cs                  Typed reflection wrappers, XInput (Rewired) button names
   Extensions.cs               Reflection extension methods (Get, Set, InvokeFunc...)
   PlayerBase/                 XPlayerBase and its patches
-    States/                   WallJump, VDodge (side dodge), WaterRun, WaterSlide, Boost
+    States/                   WallJump, VDodge (side dodge), WaterRun, WaterSlide, Boost, SpinDash, AirSpeed
   SonicNew/                   XSonicNew, patches, Drift, Stomp and GetUpX states
   SonicFast/                  XSonicFast, patches, Stomp and SecondJump states
   Shadow/                     XShadow, patches, Stomp and GetUpX states
@@ -143,8 +147,10 @@ The mod targets P-06 version 1.45 and runs on MelonLoader v0.5.5, which comes wi
 | F12 | Open or close the mod menu |
 | A, while clinging to a wall | Wall jump |
 | LB / RB | Side dodge |
-| LT + RT (or LT + Left Ctrl) | Boost (Sonic, Shadow, snowboard) |
-| Hold B while steering at speed | Drift, let go to burst (Sonic) |
+| LT (Left Shift) | Boost (Sonic, Shadow, snowboard) |
+| Hold Y on the ground, then let go | Spin dash (Tails, Knuckles, Rouge, Silver, Amy; Blaze and Omega use RT, Elise uses X) |
+| LT + RT (both Shifts) | Reset the camera |
+| Hold B while steering at speed | Drift without losing speed (Sonic) |
 | B, in the air | Stomp (Sonic, Mach Speed Sonic, Shadow) |
 | A, in the air (Mach Speed Sonic) | Second jump |
 

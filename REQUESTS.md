@@ -46,7 +46,7 @@ Last updated 2026-12-19, from the whole doc and all 801 YouTube comments and rep
 | Boost that uses the gauge | YouTube | Open |
 | Change the character switch buttons on a controller | YouTube | Open |
 | Turn the HUD off | YouTube | Open |
-| Spin dash, or something like it, for every character | YouTube (2, 25 likes) | Open |
+| Spin dash, or something like it, for every character | YouTube (2, 25 likes) | Done for eight characters, not released yet |
 | Shorter homing attack cooldown | YouTube | Open |
 | Speed setting for Shadow's vehicles | YouTube | Open |
 | Short hop | YouTube | Open |
