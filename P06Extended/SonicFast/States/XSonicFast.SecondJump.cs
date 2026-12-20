@@ -51,7 +51,7 @@ namespace P06X
             I.Vec["AirMotionVelocity"] *= SecondJump.speedMult;
             II._Rigidbody.velocity *= SecondJump.speedMult;
 
-            XEffects.Instance.CreateSecondJumpFX();
+            XEffects.Instance.CreateSecondJumpFX(II.transform);
         }
 
         public void StateSecondJump()

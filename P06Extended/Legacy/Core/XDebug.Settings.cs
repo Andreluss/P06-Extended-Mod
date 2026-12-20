@@ -189,6 +189,10 @@ namespace P06X
             {
                 this.Log("Spin Dash for everyone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_DoubleJump = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_Drift = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

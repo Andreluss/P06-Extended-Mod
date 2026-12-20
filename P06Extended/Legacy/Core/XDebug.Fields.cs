@@ -171,6 +171,8 @@ namespace P06X
 
         public XValue<bool> Moveset_SpinDash;
 
+        public XValue<bool> Moveset_DoubleJump;
+
         public XValue<float> Drift_TurnSpeed;
 
         public XValue<float> Drift_BurstPower;

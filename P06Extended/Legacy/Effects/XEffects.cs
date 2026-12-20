@@ -516,13 +516,12 @@ namespace P06X
             yield break;
         }
 
-        public void CreateSecondJumpFX()
+        public void CreateSecondJumpFX(Transform transform)
         {
             if (this.SecondJumpFXPrefab == null)
             {
                 this.SecondJumpFXPrefab = Resources.Load<GameObject>("defaultprefabs/effect/player/amy/DoubleJumpFX");
             }
-            Transform transform = XDebug.Finder<SonicFast>.Instance.transform;
             GameObject gameObject;
             if (XDebug.Cfg.MachSpeedSecondJump.HueShift < 0f)
             {

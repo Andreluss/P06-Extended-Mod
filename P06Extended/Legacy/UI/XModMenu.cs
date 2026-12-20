@@ -24,6 +24,8 @@ namespace P06X
                     .Describe("Hold B while steering at speed to slide around the corner."))
                 .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
                     .Describe("Hold Y on the ground, then let go. Blaze and Omega use RT, Elise uses X."))
+                .AddItem(new XUIToggleButton("Double Jump", x.Moveset_DoubleJump)
+                    .Describe("Sonic: in the air, let go of the stick and press A for a second hop. With the stick it is a jump dash."))
                 .AddItem(new XUIToggleButton("Wall Jump", x.Moveset_WallJumping)
                     .Describe("Jump at a wall to hold on to it, then press A to jump off."))
                 .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
