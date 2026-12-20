@@ -28,7 +28,7 @@ namespace P06X
                     .Describe("Slides around sharp corners without losing speed. The sparks change colour as the drift charges.")
                     .Hint("Press {A} to jump out of a drift."))
                 .AddItem(new XUIToggleButton("Side Dodge", x.Moveset_Dodge)
-                    .HowTo("Everyone", "{LB} or {RB}")
+                    .HowTo("Everyone except the snowboard", "{LB} or {RB}")
                     .Describe("A quick step to the side that keeps your speed.")
                     .Hint("With LB/RB Camera switched on, hold {LT} and press {LB} or {RB}."))
                 .AddItem(new XUIToggleButton("Stomp", x.Moveset_Stomp)

@@ -105,7 +105,11 @@
                     return controls.GetButton(button) && controls.GetButton(other) &&
                            (controls.GetButtonDown(button) || controls.GetButtonDown(other));
                 }
-                return controls.GetButtonUp(button) && !XDebug.Instance.JustUsedLeftTrigger;
+                // LT only waits for its release when the mod also uses it as a modifier; otherwise reset on press, as in the normal game
+                XDebug x = XDebug.Instance;
+                bool modifier = x.Other_CharacterSwitch.Value || (x.Moveset_Dodge.Value && x.Other_OgCameraControls.Value);
+                if (!modifier) return controls.GetButtonDown(button);
+                return controls.GetButtonUp(button) && !x.JustUsedLeftTrigger;
             }
         }
     }

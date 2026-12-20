@@ -86,11 +86,13 @@ namespace P06X
             Shader shader = Shader.Find("Legacy Shaders/Particles/Additive") ??
                             Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply");
 
-            BuildStreaks(new Material(shader) { mainTexture = StreakTexture });
+            Material streakMaterial = new Material(shader) { mainTexture = StreakTexture };
+            BuildStreaks(streakMaterial);
             Material ringMaterial = new Material(shader) { mainTexture = RingTexture };
             for (int i = 0; i < RingCount; i++) _rings.Add(BuildRing(ringMaterial));
             Material ghostMaterial = new Material(shader);
             for (int i = 0; i < GhostCount; i++) _ghosts.Add(BuildGhost(ghostMaterial));
+            _materials.Add(streakMaterial); _materials.Add(ringMaterial); _materials.Add(ghostMaterial);
 
             _light = new GameObject("X_MoveLight").AddComponent<Light>();
             _light.transform.SetParent(transform, false);
@@ -100,8 +102,11 @@ namespace P06X
             _light.intensity = 0f;
         }
 
+        private readonly List<Material> _materials = new List<Material>();
+
         private void OnDestroy()
         {
+            foreach (Material material in _materials) if (material != null) Destroy(material);
             foreach (Ghost ghost in _ghosts)
             {
                 foreach (Mesh mesh in ghost.Meshes) Destroy(mesh);

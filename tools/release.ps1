@@ -24,7 +24,14 @@ param(
     [string]$Since,
 
     # Overwrite the two drafts if they already exist (the zip is always rebuilt).
-    [switch]$Force
+    [switch]$Force,
+
+    # The bonus levels mod (P06XLevels.dll and the level folders). Default: P06LevelsDir in
+    # Directory.Build.props.user, or a P06X-levels folder next to one of the repo's parents.
+    [string]$LevelsDir,
+
+    # Music that may be shared (NCS), packaged as custom_music.ogg. Default: P06MusicFile.
+    [string]$Music
 )
 
 $ErrorActionPreference = 'Stop'
@@ -166,6 +173,34 @@ try {
         $files[$rel] = $source
     }
     $files[$pdfName] = Join-Path $base $pdfName
+
+    # Shareable music replaces the game's soundtrack.
+    if (-not $Music) { $Music = Get-UserProperty 'P06MusicFile' }
+    if ($Music) {
+        if (-not [IO.File]::Exists($Music)) { throw "Music file not found: $Music" }
+        $files["$copyDir\Plugins\P06X\custom_music.ogg"] = $Music
+    }
+    foreach ($f in $optionalFiles) {
+        $rel = "$copyDir\Plugins\P06X\$f"
+        if ($files.Contains($rel) -and [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($files[$rel])) -match 'Original Sound ?track') {
+            $files.Remove($rel); Write-Warning "$f left out: it is official soundtrack music."
+        }
+    }
+
+    # The bonus levels (Hidden Palace, Emerald Isles) are a second mod in the Mods folder.
+    if (-not $LevelsDir) { $LevelsDir = Get-UserProperty 'P06LevelsDir' }
+    if (-not $LevelsDir) {
+        $dir = $repo
+        while ($dir -and -not [IO.Directory]::Exists((Join-Path $dir 'P06X-levels'))) { $dir = [IO.Path]::GetDirectoryName($dir) }
+        if ($dir) { $LevelsDir = Join-Path $dir 'P06X-levels' }
+    }
+    if (-not $LevelsDir -or -not [IO.File]::Exists((Join-Path $LevelsDir 'P06XLevels.dll'))) { throw "Levels mod not found (set -LevelsDir or P06LevelsDir)." }
+    $files["$copyDir\Mods\P06XLevels.dll"] = Join-Path $LevelsDir 'P06XLevels.dll'
+    foreach ($level in @('palace', 'islands')) {
+        $out = Join-Path $LevelsDir "$level\out"
+        if (-not [IO.Directory]::Exists($out)) { throw "Level not built: $out" }
+        foreach ($rel in Get-RelativeFiles $out) { $files["$copyDir\Mods\P06X-Levels\$level\$rel"] = Join-Path $out $rel }
+    }
 
     # Mediafire blocked the first 2.0beta upload because of the game's soundtrack.
     $soundtrack = @($files.Keys | Where-Object { $_ -like '*.ogg' } | Where-Object {

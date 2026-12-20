@@ -32,6 +32,13 @@ namespace P06X
             CustomSpeedMultiplier.InitializeOriginalLUA();
             this.InitializeXValues();
         }
+        private System.Collections.IEnumerator ShowLoadedLater()
+        {
+            yield return null;
+            yield return null;
+            this.Log("P-06X " + XCommon.Version + " loaded", 3f);
+        }
+
         private void Start()
         {
             this.RealFixedDeltaTime = Time.fixedDeltaTime;
@@ -66,14 +73,16 @@ namespace P06X
             XSingleton<XFiles>.Instance.Load();
             Debug.Log(Singleton<XModMenu>.Instance.name);
             Dictionary<string, object> settingsDict = this.GetSettingsDict();
-            if (settingsDict != null && settingsDict["Load automatically"] != null && (bool)settingsDict["Load automatically"])
+            object auto;
+            if (settingsDict != null && settingsDict.TryGetValue("Load automatically", out auto) && auto is bool && (bool)auto)
             {
                 this.LoadSettings();
             }
             else
             {
-                // Hide the log box so initializing the XValues does not print anything
+                // Hide the log box so initializing the XValues does not print anything, then show the welcome again
                 this.Box_EndTime = Time.time;
+                this.StartCoroutine(this.ShowLoadedLater());
             }
             Singleton<XModMenu>.Instance.Menu.OnClose += delegate
             {

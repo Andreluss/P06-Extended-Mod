@@ -22,6 +22,8 @@ namespace P06X
         public static bool CanVDodge(ref int direction, ref string buttonName)
         {
             if (!XDebug.Instance.Moveset_Dodge.Value || !CheckGameState()) return false;
+            // The snowboard has no path state or air motion to dodge with
+            if (I.I.GetPrefab("snow_board")) return false;
             // The next dodge may begin while the last one runs out
             if (XI.VDodge.IsVDodging ? !XI.VDodge.Stopped : I.Boo["LockControls"]) return false;
 

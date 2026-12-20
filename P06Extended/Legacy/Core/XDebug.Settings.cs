@@ -383,6 +383,8 @@ namespace P06X
                 return;
             }
             this.Dump(settingsDict);
+            // 2.x called "LB/RB Camera" "Old Camera Controls"
+            if (!settingsDict.ContainsKey("LB/RB Camera") && settingsDict.ContainsKey("Old Camera Controls")) settingsDict["LB/RB Camera"] = settingsDict["Old Camera Controls"];
             foreach (XUISection xuisection in Singleton<XModMenu>.Instance.Menu.Sections)
             {
                 if (settingsDict.ContainsKey("[is_collapsed]" + xuisection.gameObject.name))
