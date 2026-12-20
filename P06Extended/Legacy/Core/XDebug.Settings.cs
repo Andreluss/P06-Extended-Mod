@@ -189,6 +189,43 @@ namespace P06X
             {
                 this.Log("Spin Dash for everyone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_SpeedPanels = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Faster Speed Panels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_Dodge = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Side Dodge " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_Stomp = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Stomp " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_MachSecondJump = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Mach Speed Second Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_SharedObjects = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Vines and Ropes for Everyone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Extra_MoveEffects = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Move Effects " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Other_CharacterSwitch = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Character Switch " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Other_Hotkeys = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Hotkeys " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Other_FocusOnly = new XValue<bool>(delegate (bool on)
+            {
+                SetFocusOnly(on);
+                this.Log("Input in the background " + (on ? "<color=#ee0000>disabled</color>" : "<color=#00ee00>enabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_DoubleJump = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
@@ -330,6 +367,12 @@ namespace P06X
         }
 
 
+
+        // The input system starts after the mod, so this is set again with every scene
+        private static void SetFocusOnly(bool on)
+        {
+            if (Rewired.ReInput.isReady) Rewired.ReInput.configuration.ignoreInputWhenAppNotInFocus = on;
+        }
 
         public void LoadSettings()
         {

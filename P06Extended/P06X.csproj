@@ -125,6 +125,8 @@
     <Compile Include="Legacy\Core\XDebug.Cheats.cs" />
     <Compile Include="Legacy\Core\XDebug.Cfg.cs" />
     <Compile Include="Legacy\Effects\XEffects.cs" />
+    <Compile Include="Legacy\UI\XUIHelp.cs" />
+    <Compile Include="Legacy\Effects\XMoveEffects.cs" />
     <Compile Include="Legacy\Core\XFiles.cs" />
     <Compile Include="Legacy\UI\XLogBox.cs" />
     <Compile Include="Legacy\UI\XModMenu.cs" />
@@ -146,6 +148,7 @@
     <Compile Include="PlayerBase\States\XPlayerBase.WaterSlide.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WaterRun.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.Helpers.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.SpeedPanels.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.AirSpeed.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.cs" />

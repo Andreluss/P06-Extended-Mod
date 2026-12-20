@@ -173,6 +173,24 @@ namespace P06X
 
         public XValue<bool> Moveset_DoubleJump;
 
+        public XValue<bool> Moveset_SpeedPanels;
+
+        public XValue<bool> Moveset_Dodge;
+
+        public XValue<bool> Moveset_Stomp;
+
+        public XValue<bool> Moveset_MachSecondJump;
+
+        public XValue<bool> Moveset_SharedObjects;
+
+        public XValue<bool> Extra_MoveEffects;
+
+        public XValue<bool> Other_CharacterSwitch;
+
+        public XValue<bool> Other_Hotkeys;
+
+        public XValue<bool> Other_FocusOnly;
+
         public XValue<float> Drift_TurnSpeed;
 
         public XValue<float> Drift_BurstPower;

@@ -8,8 +8,9 @@ namespace P06X
         public static Vector2 menu_pos = new Vector2(20f, 20f);
         public static Vector2 menu_size = new Vector2(400f, 620f);
 
+        public static Vector2 help_size = new Vector2(430f, 620f);
+
         public static float header_height = 46f;
-        public static float footer_height = 50f;
         public static float item_height = 30f;
         public static float title_item_height = 34f;
 

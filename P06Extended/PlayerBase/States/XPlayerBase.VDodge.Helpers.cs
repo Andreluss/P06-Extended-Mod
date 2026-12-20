@@ -21,7 +21,7 @@ namespace P06X
 
         public static bool CanVDodge(ref int direction, ref string buttonName)
         {
-            if (!CheckGameState()) return false;
+            if (!XDebug.Instance.Moveset_Dodge.Value || !CheckGameState()) return false;
             // The next dodge may begin while the last one runs out
             if (XI.VDodge.IsVDodging ? !XI.VDodge.Stopped : I.Boo["LockControls"]) return false;
 

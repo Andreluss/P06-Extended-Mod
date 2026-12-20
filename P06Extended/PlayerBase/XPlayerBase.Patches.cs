@@ -15,6 +15,7 @@
             {
                 XI = __instance.gameObject.AddComponent<XPlayerBase>();
                 I = new IPlayerBase(__instance);
+                XMoveEffects.Of(__instance);
                 Debug.Log("XPlayerBase attached");
             }
         }

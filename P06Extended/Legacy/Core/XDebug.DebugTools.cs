@@ -44,6 +44,7 @@ namespace P06X
         {
             private void Update()
             {
+                if (!XSingleton<XDebug>.Instance.Other_Hotkeys.Value) return;
                 this.Value = this.BindToVariable();
                 bool flag = false;
                 if (Input.GetKey(this.Plus))

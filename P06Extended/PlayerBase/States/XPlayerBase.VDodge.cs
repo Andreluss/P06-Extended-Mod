@@ -110,7 +110,7 @@ namespace P06X
             I.Boo["LockControls"] = false;
             I.Flt["CurSpeed"] = VDodge.PreDodgeCurSpeed;
             I.I._Rigidbody.velocity = I.Vec["AirMotionVelocity"];
-            XSingleton<XEffects>.Instance.DestroyDodgeFX();
+            if (!BoostState.IsBoosting) XSingleton<XEffects>.Instance.DestroyDodgeFX();
         }
 
         /// <summary>

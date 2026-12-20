@@ -15,7 +15,7 @@ namespace P06X
             new Color(1f, 0.5f, 0.05f),
             new Color(1f, 0.15f, 0.85f)
         };
-        private static readonly float[] SparkRates = { 60f, 140f, 280f, 420f };
+        private static readonly float[] SparkRates = { 90f, 190f, 340f, 480f };
 
         private const float GroundOffset = -0.22f;
         private const float FootSpread = 0.16f;
@@ -76,7 +76,7 @@ namespace P06X
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 12f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.11f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
             main.gravityModifier = 1.5f;
             main.maxParticles = 1000;
 
@@ -110,7 +110,7 @@ namespace P06X
             streak.alignment = LineAlignment.TransformZ;
             streak.time = 0.55f;
             streak.minVertexDistance = 0.15f;
-            streak.widthCurve = AnimationCurve.Linear(0f, 0.11f, 1f, 0f);
+            streak.widthCurve = AnimationCurve.Linear(0f, 0.15f, 1f, 0f);
             streak.material = material;
             streak.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             streak.emitting = false;

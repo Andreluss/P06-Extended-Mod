@@ -25,7 +25,7 @@ namespace P06X
 
         private static bool CanSecondJump(SonicFast sonicFast)
         {
-            return I.CheckGameState() && XI.SecondJumpState.Ready && I.Stt["PlayerState"].IsIn(SonicFast.State.Jump,
+            return XDebug.Instance.Moveset_MachSecondJump.Value && I.CheckGameState() && XI.SecondJumpState.Ready && I.Stt["PlayerState"].IsIn(SonicFast.State.Jump,
                                                                                                SonicFast.State.Air,
                                                                                                SonicFast.State.BoundAttack,
                                                                                                SonicFast.State.WallSlam)

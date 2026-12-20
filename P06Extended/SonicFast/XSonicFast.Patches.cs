@@ -36,7 +36,7 @@
         {
             private static bool CanStomp(SonicFast __instance)
             {
-                if (!XInput.Controls.GetButtonDown(XInput.REWIRED_B)) return false;
+                if (!XDebug.Instance.Moveset_Stomp.Value || !XInput.Controls.GetButtonDown(XInput.REWIRED_B)) return false;
 
                 bool cond1 = Singleton<GameManager>.Instance.GameState != GameManager.State.Paused &&
                              Singleton<GameManager>.Instance.GameState != GameManager.State.Result &&

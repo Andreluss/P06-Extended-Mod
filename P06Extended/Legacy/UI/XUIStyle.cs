@@ -125,19 +125,19 @@ namespace P06X
     }
 
     /// <summary>
-    /// Lights up the row under the mouse and shows its description at the bottom of the menu.
+    /// Lights up the row under the mouse and shows it in the help panel.
     /// </summary>
     public class XUIHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        public static System.Action<string> Show;
+        public static System.Action<XUIItem> Show;
 
         public Image Background;
-        public string Description;
+        public XUIItem Item;
 
         public void OnPointerEnter(PointerEventData e)
         {
             Background.color = XUIStyle.RowHover;
-            if (Show != null) Show(Description);
+            if (Show != null) Show(Item);
         }
 
         public void OnPointerExit(PointerEventData e) => Leave();

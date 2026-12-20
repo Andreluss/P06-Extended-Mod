@@ -24,9 +24,10 @@ namespace P06X
     {
         public void DestroyDodgeFX()
         {
-            ParticleSystem.EmissionModule emission = this.DodgeFX.GetComponent<ParticleSystem>().emission;
+            ParticleSystem particles = this.DodgeFX != null ? this.DodgeFX.GetComponent<ParticleSystem>() : null;
+            if (particles == null) return;
+            ParticleSystem.EmissionModule emission = particles.emission;
             emission.rateOverTimeMultiplier = 0f;
-            emission.burstCount = emission.burstCount;
         }
 
         public void CreateDodgeFX()
@@ -104,8 +105,12 @@ namespace P06X
                 component.trailMaterial = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply"));
                 component.trailMaterial.mainTexture = XSingleton<XFiles>.Instance.Particle;
             }
-            this.DodgeFX.GetComponent<ParticleSystem>().Emit(XEffects.DodgeParams.Burst);
-            this.DodgeFX.GetComponent<ParticleSystem>().emissionRate = XEffects.DodgeParams.Rate;
+            // Characters without the usual model get no streaks
+            ParticleSystem particles = this.DodgeFX.GetComponent<ParticleSystem>();
+            if (particles == null) return;
+            particles.Emit(XEffects.DodgeParams.Burst);
+            ParticleSystem.EmissionModule rate = particles.emission;
+            rate.rateOverTime = XEffects.DodgeParams.Rate;
         }
 
         public void DestroyStompFX(bool quickMode = false)
@@ -273,7 +278,7 @@ namespace P06X
             main2.loop = false;
             main2.startColor = XEffects.StompTornadoParams.Color * XEffects.StompTornadoParams.Glow;
             component2.Play();
-            // TODO: should this be destroyed later?
+            UnityEngine.Object.Destroy(component2.gameObject, 2.5f);
         }
 
         public void CreateStompCrashFX(RaycastHit whereHit)
@@ -311,6 +316,7 @@ namespace P06X
                 UnityEngine.Object.Destroy(this.StompCrashFXPrefab.GetComponent<AudioSource>());
             }
             this.StompCrashFX = UnityEngine.Object.Instantiate<GameObject>(this.StompCrashFXPrefab, whereHit.point + whereHit.normal * XEffects.StompCrashParams.Offset, Quaternion.FromToRotation(Vector3.up, whereHit.normal) * XEffects.StompCrashParams.Rotation);
+            UnityEngine.Object.Destroy(this.StompCrashFX, 2.5f);
             ParticleSystem[] componentsInChildren2 = this.StompCrashFX.GetComponentsInChildren<ParticleSystem>();
             for (int j = 0; j < componentsInChildren2.Length; j++)
             {
@@ -357,6 +363,7 @@ namespace P06X
                 UnityEngine.Object.Destroy(this.StompCrashShadowFXPrefab.GetComponent<AudioSource>());
             }
             this.StompCrashShadowFX = UnityEngine.Object.Instantiate<GameObject>(this.StompCrashShadowFXPrefab, whereHit.point + whereHit.normal * XEffects.StompCrashParams.Offset, Quaternion.FromToRotation(Vector3.up, whereHit.normal) * XEffects.StompCrashParams.Rotation);
+            UnityEngine.Object.Destroy(this.StompCrashShadowFX, 2.5f);
             ParticleSystem[] componentsInChildren2 = this.StompCrashShadowFX.GetComponentsInChildren<ParticleSystem>();
             for (int j = 0; j < componentsInChildren2.Length; j++)
             {
@@ -443,7 +450,7 @@ namespace P06X
             main2.startColor = this.DGBCOL2;
             main2.startColor = new Color(2.75f, 0f, 0f, 0.3f);
             component2.Play();
-            // TODO: should this be destroyed later?
+            UnityEngine.Object.Destroy(component2.gameObject, 2.5f);
         }
 
         public void CreateStompShadowFX()
@@ -547,6 +554,9 @@ namespace P06X
             componentsInChildren[0].enableEmission = false;
             componentsInChildren[1].enableEmission = false;
             UnityEngine.Object.Destroy(gameObject, 2.5f);
+
+            PlayerBase player = transform.GetComponent<PlayerBase>();
+            if (player != null) XMoveEffects.Of(player).PlaySecondJump();
         }
 
         private GameObject DodgeFX;

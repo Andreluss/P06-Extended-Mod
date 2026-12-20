@@ -24,6 +24,12 @@ namespace P06X
     {
         private void HandleInput()
         {
+            if (this.Other_Hotkeys.Value) this.HandleHotkeys();
+            this.HandleCharacterSwitch();
+        }
+
+        private void HandleHotkeys()
+        {
             if (Input.GetKey(KeyCode.LeftControl))
             {
                 if (Input.GetKey(KeyCode.F1) && Time.time - this._ringsPrevClick > 0.125f)
@@ -122,7 +128,7 @@ namespace P06X
                     this.Log("log seems to be working", 1.5f, 18f);
                 }
             }
-            if (Input.GetKeyDown(KeyCode.F))
+            if (XDebug.DBG && Input.GetKeyDown(KeyCode.F))
             {
                 this.LogExtra("sgflkdsjf dfk sjdlkfj sdf fd sdjlkjlkjl kjsdf kjlk jwlekjr", 1.5f, 0f);
             }
@@ -140,11 +146,14 @@ namespace P06X
                     this.Log("cause on deafult spindash spd is clamped to 2 * MaxSpeed...", 2.5f, 14f);
                 }, 4.75f);
             }
-            // Char Switch
+        }
+
+        private void HandleCharacterSwitch()
+        {
             if (Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetButton("Left Trigger"))
             {
                 bool flag = false;
-                if (this.PrevDPadX == 0f && Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X") != 0f)
+                if (this.Other_CharacterSwitch.Value && this.PrevDPadX == 0f && Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X") != 0f)
                 {
                     this.CurrentCharIdx = 0;
                     for (int i = 0; i < this.Characters.Length; i++)
@@ -169,7 +178,11 @@ namespace P06X
                 this.JustUsedLeftTrigger = false;
             }
             this.PrevDPadX = Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X");
-            if (Input.GetKeyDown(KeyCode.Alpha1))
+            if (!this.Other_CharacterSwitch.Value)
+            {
+                // the number keys do nothing
+            }
+            else if (Input.GetKeyDown(KeyCode.Alpha1))
             {
                 this.XSwitchTo("sonic_new", 0, XDebug.Finder<PlayerBase>.Instance);
                 this.CurrentCharIdx = 0;

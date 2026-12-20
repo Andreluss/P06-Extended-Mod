@@ -63,6 +63,7 @@ namespace P06X
 
                     II.StateMachine.ChangeState(II.GetState("StateSpinDash"));
                     XSingleton<XEffects>.Instance.DestroyStompFX(true);
+                    XMoveEffects.Of(II).PlayLanding(I.RcH["RaycastHit"].point, I.RcH["RaycastHit"].normal);
                     Stomp.Destroyed = true;
                 }
                 else

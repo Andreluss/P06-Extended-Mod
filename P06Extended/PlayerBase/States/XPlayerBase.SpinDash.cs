@@ -217,7 +217,7 @@ namespace P06X
         private readonly List<ParticleSystem> _charging = new List<ParticleSystem>();
         private readonly List<ParticleSystem> _rolling = new List<ParticleSystem>();
 
-        private static readonly Dictionary<Type, Color> Colors = new Dictionary<Type, Color>
+        internal static readonly Dictionary<Type, Color> Colors = new Dictionary<Type, Color>
         {
             { typeof(Tails), new Color(1f, 0.72f, 0.2f) },
             { typeof(Knuckles), new Color(1f, 0.25f, 0.2f) },
@@ -297,10 +297,34 @@ namespace P06X
 
             // The colours over time are blue and would turn a warm colour black, so only their fading is kept
             ParticleSystem.ColorOverLifetimeModule fade = system.colorOverLifetime;
-            if (!fade.enabled || fade.color.mode != ParticleSystemGradientMode.Gradient) return;
+            if (fade.enabled) fade.color = WithoutColor(fade.color);
+
+            ParticleSystem.TrailModule trails = system.trails;
+            if (!trails.enabled) return;
+            trails.colorOverLifetime = WithoutColor(trails.colorOverLifetime);
+            trails.colorOverTrail = WithoutColor(trails.colorOverTrail);
+            trails.inheritParticleColor = true;
+        }
+
+        private static ParticleSystem.MinMaxGradient WithoutColor(ParticleSystem.MinMaxGradient old)
+        {
+            switch (old.mode)
+            {
+                case ParticleSystemGradientMode.Gradient: return WithoutColor(old.gradient);
+                case ParticleSystemGradientMode.TwoGradients:
+                    return new ParticleSystem.MinMaxGradient(WithoutColor(old.gradientMin), WithoutColor(old.gradientMax));
+                case ParticleSystemGradientMode.Color: return new Color(1f, 1f, 1f, old.color.a);
+                case ParticleSystemGradientMode.TwoColors:
+                    return new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, old.colorMin.a), new Color(1f, 1f, 1f, old.colorMax.a));
+                default: return old;
+            }
+        }
+
+        private static Gradient WithoutColor(Gradient old)
+        {
             Gradient gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, fade.color.gradient.alphaKeys);
-            fade.color = gradient;
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, old.alphaKeys);
+            return gradient;
         }
 
         private void Emit(bool charging, bool rolling)

@@ -9,8 +9,6 @@ namespace P06X
 {
     public class XUIMenu
     {
-        private const string Hint = "Point at an option to see what it does.";
-
         public List<XUISection> Sections => this.sections;
 
         public XUISection AddSection(XUISection section)
@@ -42,14 +40,22 @@ namespace P06X
             line.anchoredPosition = Vector2.zero;
             line.sizeDelta = new Vector2(0f, 2f);
 
-            RectTransform footer = this.Strip("footer", 0f, XUIConfig.footer_height);
-            this.description = XUIStyle.Fill(XUIStyle.Label(footer, Hint, 13.5f, TextAlignmentOptions.MidlineLeft, XUIStyle.Dim), 0f, 0f, 1f, 1f, 14f, 5f);
-            this.description.enableWordWrapping = true;
-            XUIHover.Show = text => this.description.text = string.IsNullOrEmpty(text) ? Hint : text;
+            this.help = new XUIHelp(this);
+            XUIHover.Show = this.ShowHelp;
 
             this.container = this.BuildScroll();
             XSingleton<XDebug>.Instance.XCanvas.gameObject.AddComponent<XMenuController>().Init(this, toggleKey);
         }
+
+        /// <summary>Shows the help for one option, or for all the moves when there is none.</summary>
+        public void ShowHelp(XUIItem item)
+        {
+            this.helpItem = item;
+            this.help.Show(item);
+        }
+
+        // After a click, so the help shows the new state
+        private void RefreshHelp() => this.help.Show(this.helpItem);
 
         // A bar over the whole width, at the top (1) or the bottom (0) of the menu
         private RectTransform Strip(string name, float side, float height)
@@ -70,7 +76,7 @@ namespace P06X
             RectTransform rect = view.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(0f, XUIConfig.footer_height);
+            rect.offsetMin = Vector2.zero;
             rect.offsetMax = new Vector2(0f, -XUIConfig.header_height);
             view.GetComponent<Image>().enabled = false;
 
@@ -118,7 +124,9 @@ namespace P06X
 
         private readonly GameObject container;
 
-        private readonly TextMeshProUGUI description;
+        private readonly XUIHelp help;
+
+        private XUIItem helpItem;
 
         private readonly List<XUISection> sections = new List<XUISection>();
 
@@ -129,6 +137,8 @@ namespace P06X
             private void Update()
             {
                 if (Input.GetKeyDown(this.KeyToggle)) this.Toggle();
+                if (Input.GetMouseButtonUp(0) && this.menu.gameObject.activeSelf) this.refreshAt = Time.frameCount + 1;
+                if (this.refreshAt == Time.frameCount) this.menu.RefreshHelp();
             }
 
             public void Toggle()
@@ -146,6 +156,7 @@ namespace P06X
                 }
                 Cursor.visible = open;
                 this.menu.gameObject.SetActive(open);
+                if (open) this.menu.ShowHelp(null);
                 if (open && this.menu.OnOpen != null) this.menu.OnOpen();
                 if (!open && this.menu.OnClose != null) this.menu.OnClose();
             }
@@ -156,6 +167,8 @@ namespace P06X
                 this.KeyToggle = KeyToggle;
                 menu.gameObject.SetActive(false);
             }
+
+            private int refreshAt;
 
             private CursorLockMode lockBefore;
 

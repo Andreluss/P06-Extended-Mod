@@ -20,7 +20,7 @@ namespace P06X
 
             public const float StartPower = 1.1f;
             public const float StopPower = -0.5f;
-            public const float TrailAlpha = 0.5f;
+            public const float TrailAlpha = 0.16f;   // the streaks of XMoveEffects are the main part
 
             // Parts of the jump dash aura. The other parts flash too brightly to have them on all the time.
             public const string Bubble = "so_homing01";
@@ -127,7 +127,18 @@ namespace P06X
         {
             public static void Postfix(SonicEffects __instance)
             {
-                if (XInstance == null || I == null || __instance != II.SonicEffects || !IsBoostActive) return;
+                if (XInstance == null || I == null || __instance != II.SonicEffects) return;
+
+                // The drift counts as a slide for the game, but has sparks of its own
+                if (XInstance.Drift.Active)
+                {
+                    foreach (ParticleSystem particles in __instance.SlideParticles)
+                    {
+                        ParticleSystem.EmissionModule emission = particles.emission;
+                        emission.enabled = false;
+                    }
+                }
+                if (!IsBoostActive) return;
 
                 __instance.Set("TrailAlpha", Mathf.Max(__instance.Get<float>("TrailAlpha"), BoostLook.TrailAlpha));
 

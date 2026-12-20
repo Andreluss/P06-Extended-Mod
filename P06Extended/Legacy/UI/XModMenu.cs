@@ -17,27 +17,58 @@ namespace P06X
             this.Canvas = this.Menu.gameObject.transform.parent.GetComponent<Canvas>();
             XDebug x = XSingleton<XDebug>.Instance;
 
-            this.Menu.AddSection(new XUISection("Moves", true))
+            this.moves = new XUISection("Moves", true);
+            this.Menu.AddSection(this.moves)
                 .AddItem(new XUIToggleButton("Boost", x.Moveset_Boost)
-                    .Describe("Hold LT to boost. LT and RT together reset the camera."))
+                    .HowTo("Sonic, Shadow, snowboard", "Hold {LT}. Let go and press again for the next, faster level.")
+                    .Describe("A burst of speed that breaks through enemies. It also works in the air, on rails and on speed panels.")
+                    .Hint("Sonic can only boost with no gem selected. {LT} and {RT} together reset the camera."))
                 .AddItem(new XUIToggleButton("Drift", x.Moveset_Drift)
-                    .Describe("Hold B while steering at speed to slide around the corner."))
-                .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
-                    .Describe("Hold Y on the ground, then let go. Blaze and Omega use RT, Elise uses X."))
+                    .HowTo("Sonic", "Hold {B} while running fast and steer into the corner.")
+                    .Describe("Slides around sharp corners without losing speed. The sparks change colour as the drift charges.")
+                    .Hint("Press {A} to jump out of a drift."))
+                .AddItem(new XUIToggleButton("Side Dodge", x.Moveset_Dodge)
+                    .HowTo("Everyone", "{LB} or {RB}")
+                    .Describe("A quick step to the side that keeps your speed.")
+                    .Hint("With LB/RB Camera switched on, hold {LT} and press {LB} or {RB}."))
+                .AddItem(new XUIToggleButton("Stomp", x.Moveset_Stomp)
+                    .HowTo("Sonic, Shadow, Mach Speed Sonic", "{B} in the air")
+                    .Describe("Dives straight down. Hold a direction while landing to go on rolling.")
+                    .Hint("Sonic's bounce of the normal game is still on {X}."))
                 .AddItem(new XUIToggleButton("Double Jump", x.Moveset_DoubleJump)
-                    .Describe("Sonic: in the air, let go of the stick and press A for a second hop. With the stick it is a jump dash."))
+                    .HowTo("Sonic", "In the air, let go of the stick and press {A}.")
+                    .Describe("A second, lower hop.")
+                    .Hint("With the stick pushed, or with a target in front of you, {A} is still the jump dash and the homing attack."))
+                .AddItem(new XUIToggleButton("Mach Speed Second Jump", x.Moveset_MachSecondJump)
+                    .HowTo("Mach Speed Sonic", "{A} in the air")
+                    .Describe("A second jump in the mach speed sections."))
                 .AddItem(new XUIToggleButton("Wall Jump", x.Moveset_WallJumping)
-                    .Describe("Jump at a wall to hold on to it, then press A to jump off."))
-                .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
-                    .Describe("Run across water as long as you are fast enough."))
+                    .HowTo("Everyone except Knuckles and Rouge", "Jump at a wall, then press {A}.")
+                    .Describe("Holds on to a wall for a moment and jumps off it."))
+                .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
+                    .HowTo("Tails, Knuckles, Rouge, Silver, Amy; Blaze, Omega; Elise", "Hold {Y} on the ground and let go. Blaze and Omega use {RT}, Elise uses {X}.")
+                    .Describe("Charges up and rolls off at high speed, like Sonic's own spin dash.")
+                    .Hint("{A} jumps out of it, the same button again stops it."))
                 .AddItem(new XUIToggleButton("Climb All Walls", x.Moveset_ClimbAll)
+                    .HowTo("Knuckles", "Jump or glide at any wall.")
                     .Describe("Knuckles can climb every wall, not only the marked ones."))
+                .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
+                    .HowTo("Everyone", "Jump or drop onto the water while running fast.")
+                    .Describe("Run across water as long as you are fast enough."))
+                .AddItem(new XUIToggleButton("Vines and Ropes for Everyone", x.Moveset_SharedObjects)
+                    .Describe("Every character can use the ropes, the vines and the orca, which the normal game keeps for some of them."))
+                .AddItem(new XUIToggleButton("Faster Speed Panels", x.Moveset_SpeedPanels)
+                    .Describe("Speed panels always add speed. In the normal game they slow you down when you are already faster."))
                 .AddItem(new XUIToggleButton("Keep Speed in the Air", x.Moveset_KeepAirSpeed)
                     .Describe("Jumps and dashes keep your speed, and after a homing attack you get back the speed you had before it."))
                 .AddItem(new XUIToggleButton("After Homing Movement", x.Moveset_AHMovement)
                     .Describe("Lets you move right after a homing attack. The game normally stops you there."))
                 .AddItem(new XUIFloatAdjuster("AHM Max Speed", x.Moveset_AHMovementMaxSpeed, -1f, 1f, 1, 0f, NoLimit)
-                    .Title("After Homing Speed").Describe("The fastest you can move during the short hop after a homing attack."));
+                    .Title("After Homing Speed").Describe("The fastest you can move during the short hop after a homing attack."))
+                .AddItem(new XUIFunctionButton("All Moves Off", () => this.SwitchMoves(false))
+                    .Describe("Switches off everything in this section, so the characters move as in the normal game."))
+                .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
+                    .Describe("Switches on everything in this section."));
 
             this.Menu.AddSection(new XUISection("Boost"))
                 .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
@@ -94,10 +125,18 @@ namespace P06X
                 .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."));
 
             this.Menu.AddSection(new XUISection("Display and Controls"))
+                .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
                 .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
                 .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
                 .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS."))
-                .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("LB and RB turn the camera. The side dodge moves to LT + LB or RB."))
+                .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}."))
+                .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
+                    .HowTo("In any stage", "Hold {LT} and press left or right on the D-pad, or press 1 to 0, - and = on the keyboard.")
+                    .Describe("Changes the character while you play."))
+                .AddItem(new XUIToggleButton("Hotkeys", x.Other_Hotkeys)
+                    .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off."))
+                .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
+                    .Describe("The game doesn't react to keys and buttons while you use another window."))
                 .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
                 .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
 
@@ -112,6 +151,36 @@ namespace P06X
                     x.Log("All options are back to <color=#00ee00>default</color>", 2f, 16f);
                 }).Describe("Puts every option back to how it is in a fresh install."));
         }
+
+        // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
+        private const string Hotkeys =
+            "Keys for the options of this menu:\n\n" +
+            "<b>F1</b>  Ultra Smooth FPS\n" +
+            "<b>F2</b> / <b>F3</b>  all speeds down / up\n" +
+            "<b>F10</b> / <b>F11</b>  custom / normal music\n" +
+            "<b>Ctrl + F1</b>  50 rings, hold for more\n" +
+            "<b>Ctrl + F2</b>  100 lives\n" +
+            "<b>Ctrl + F3</b>  invincible\n" +
+            "<b>Ctrl + F4</b>  infinite gauge\n" +
+            "<b>Ctrl + F5</b>  teleport to the stage in next_area.txt\n" +
+            "<b>Ctrl + F6</b>  next gem level\n" +
+            "<b>Ctrl + F7</b> / <b>F8</b>  max gems / get all gems\n" +
+            "<b>Ctrl + F9</b> / <b>F10</b>  load / save settings\n" +
+            "<b>Right Ctrl</b>  slow motion while held\n" +
+            "<b>Insert</b>, <b>Delete</b>, <b>Num 0</b>  fast forward while held\n" +
+            "<b>Num 1</b> to <b>9</b>  single speed multipliers";
+
+        private void SwitchMoves(bool on)
+        {
+            foreach (XUIItem item in this.moves.Items)
+            {
+                XUIToggleButton toggle = item as XUIToggleButton;
+                if (toggle != null && toggle.State != on) toggle.BindedXValue.Value = on;
+            }
+            XSingleton<XDebug>.Instance.Log("All moves " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 2f, 16f);
+        }
+
+        private XUISection moves;
 
         private static XUIItem Multiplier(string name, XValue<float> value) => new XUIFloatAdjuster(name, value, -0.05f, 0.05f, 2, 0f, NoLimit);
 

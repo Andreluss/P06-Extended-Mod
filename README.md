@@ -142,19 +142,9 @@ The mod targets P-06 version 1.45 and runs on MelonLoader v0.5.5, which comes wi
 
 ## Controls
 
-| Input | Action |
-|-------|--------|
-| F12 | Open or close the mod menu |
-| A, while clinging to a wall | Wall jump |
-| LB / RB | Side dodge |
-| LT (Left Shift) | Boost (Sonic, Shadow, snowboard) |
-| Hold Y on the ground, then let go | Spin dash (Tails, Knuckles, Rouge, Silver, Amy; Blaze and Omega use RT, Elise uses X) |
-| LT + RT (both Shifts) | Reset the camera |
-| Hold B while steering at speed | Drift without losing speed (Sonic) |
-| B, in the air | Stomp (Sonic, Mach Speed Sonic, Shadow) |
-| A, in the air (Mach Speed Sonic) | Second jump |
+Press F12 in the game. The mod menu lists every move with who can do it and which buttons it uses, including your own keyboard keys, and explains each option while the mouse is on it. Every move can be switched off there, one by one or all at once with "All Moves Off".
 
-Buttons refer to the game's default controller layout.
+The texts are in `Legacy/UI/XModMenu.cs`, next to the options they belong to. That is the only place where the controls are written down, so a new move needs its `HowTo` there and nothing here.
 
 ## Status
 

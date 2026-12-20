@@ -155,7 +155,7 @@
                 I.Vec["Speed"] = I.I._Rigidbody.velocity;
             }
 
-            XSingleton<XEffects>.Instance.DestroyDodgeFX();
+            if (!VDodge.IsVDodging) XSingleton<XEffects>.Instance.DestroyDodgeFX();
         }
 
         private float GetForwardSpeed()

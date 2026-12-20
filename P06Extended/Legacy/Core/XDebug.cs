@@ -97,7 +97,7 @@ namespace P06X
                 this.HandleInput();
             }
             // Time slowdown
-            if (Input.GetKey(KeyCode.RightControl))
+            if (this.Other_Hotkeys.Value && Input.GetKey(KeyCode.RightControl))
             {
                 if (Input.GetKeyDown(KeyCode.RightControl))
                 {
@@ -112,7 +112,7 @@ namespace P06X
                 Time.fixedDeltaTime = this.RealFixedDeltaTime;
             }
             // Speed-up (buggy)
-            if (Input.GetKey(KeyCode.Keypad0) || Input.GetKey(KeyCode.Delete) || Input.GetKey(KeyCode.Insert) || Input.GetButton("Right Stick Button"))
+            if (this.Other_Hotkeys.Value && (Input.GetKey(KeyCode.Keypad0) || Input.GetKey(KeyCode.Delete) || Input.GetKey(KeyCode.Insert) || Input.GetButton("Right Stick Button")))
             {
                 Time.timeScale = 8f;
             }
@@ -383,6 +383,7 @@ namespace P06X
             {
                 Singleton<GameData>.Instance.Sonic.Lives = 993;
             }
+            SetFocusOnly(this.Other_FocusOnly.Value);
             Time.timeScale = 1f;
             // Recalculate some scene-dependent variables...
             this._sonicNew = null;

@@ -124,7 +124,7 @@ namespace P06X
                 })
                 });
                 XSingleton<XDebug>.Instance.Log("P-06 eXtended " + XDebug.P06X_VERSION + " <color=#00ee00>installed correctly</color>", 60f, 14f);
-                XSingleton<XDebug>.Instance.LogExtra("Thanks for using the mod!\n\n1) Press F12 to open the Mod Menu\n\n2) Have fun :D", 60f, 14f);
+                XSingleton<XDebug>.Instance.LogExtra("Thanks for using the mod!\n\n1) Press F12 for the mod menu: it shows how to use every move, and you can switch each one off\n\n2) Have fun :D", 60f, 14f);
             }
             // A required file is missing: mark as not installed
             if (text3 != null)

@@ -155,6 +155,7 @@ namespace P06X
 
             public static bool CanUse(PlayerBase player, string allowedPrefab)
             {
+                if (!XDebug.Instance.Moveset_SharedObjects.Value) return player.GetPrefab(allowedPrefab);
                 return !player.GetPrefab("snow_board");
             }
         }
