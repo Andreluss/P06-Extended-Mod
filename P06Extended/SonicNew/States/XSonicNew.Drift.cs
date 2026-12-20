@@ -19,6 +19,10 @@ namespace P06X
             public const float MinStartSpeed = 14f;
             public const float MinSpeed = 9f;
             public const float MinStartAngle = 18f;
+
+            // Wide bends at boost speed ask for little steering, and the slide would win there
+            public const float FastStartAngle = 6f;
+            public const float FastSpeed = 32f;
             public const float MaxStartAngle = 135f;
 
             // Steering
@@ -54,6 +58,7 @@ namespace P06X
 
             public bool Active;
             public bool NeedsRelease;
+            public bool FromSlide;
             public float PressTime;
             public float PressSpeed;
             public int Side;
@@ -100,7 +105,8 @@ namespace P06X
             Drift.NeedsRelease = true;
             Drift.Side = GetSteerAngle() >= 0f ? 1 : -1;
             Drift.Speed = I.Flt["CurSpeed"];
-            if (Time.time - Drift.PressTime <= DriftState.PressSpeedTime)
+            // A slide caps the speed, so a drift that takes over from one gets the earlier speed back
+            if (Time.time - Drift.PressTime <= DriftState.PressSpeedTime || Drift.FromSlide)
             {
                 Drift.Speed = Mathf.Max(Drift.Speed, Drift.PressSpeed);
             }
@@ -431,7 +437,9 @@ namespace P06X
             if (!II.IsGrounded() || I.Flt["CurSpeed"] < DriftState.MinStartSpeed) return false;
 
             float angle = Mathf.Abs(GetSteerAngle());
-            return angle >= DriftState.MinStartAngle && angle <= DriftState.MaxStartAngle;
+            float minAngle = Mathf.Lerp(DriftState.MinStartAngle, DriftState.FastStartAngle,
+                                        Mathf.InverseLerp(DriftState.MinStartSpeed, DriftState.FastSpeed, I.Flt["CurSpeed"]));
+            return angle >= minAngle && angle <= DriftState.MaxStartAngle;
         }
 
         private void HandleDriftInput()
@@ -454,6 +462,7 @@ namespace P06X
             }
             else if (CanDrift())
             {
+                Drift.FromSlide = II.Get<SonicNew.State>("PlayerState") == SonicNew.State.Slide;
                 II.StateMachine.ChangeState(StateDrift);
             }
         }
