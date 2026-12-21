@@ -200,6 +200,30 @@ namespace P06X
             {
                 this.Log("Smooth Loading in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_SafeBlocks = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Safe stone blocks " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_ConsistentCrystals = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Consistent crystals " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_Unstick = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Unstick from stone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_FallSlabs = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Falling floor slabs " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_AggressiveShadows = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Aggressive shadows " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_CameraHints = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Camera hints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_ChaseCheckpoints = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Chase Checkpoints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

@@ -245,6 +245,12 @@ namespace P06X
         public XValue<bool> Levels_LightDashReach;
         public XValue<bool> Levels_FastRespawn;
         public XValue<bool> Levels_SmoothLoading;
+        public XValue<bool> Levels_SafeBlocks;
+        public XValue<bool> Levels_ConsistentCrystals;
+        public XValue<bool> Levels_Unstick;
+        public XValue<bool> Levels_FallSlabs;
+        public XValue<bool> Levels_AggressiveShadows;
+        public XValue<bool> Levels_CameraHints;
 
         // Read by the bonus-level DLL through reflection; keep the names
         public XValue<bool> Levels_ChaseCheckpoints;
