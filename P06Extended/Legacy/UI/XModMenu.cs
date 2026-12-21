@@ -75,6 +75,8 @@ namespace P06X
                     .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach."))
                 .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
                     .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time."))
+                .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
+                    .Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
                 .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
                     .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase."))
                 .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)

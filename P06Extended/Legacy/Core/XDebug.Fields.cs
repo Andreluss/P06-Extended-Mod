@@ -244,6 +244,7 @@ namespace P06X
         public XValue<bool> Moveset_SlipperyWalls;
         public XValue<bool> Levels_LightDashReach;
         public XValue<bool> Levels_FastRespawn;
+        public XValue<bool> Levels_SmoothLoading;
 
         // Read by the bonus-level DLL through reflection; keep the names
         public XValue<bool> Levels_ChaseCheckpoints;
