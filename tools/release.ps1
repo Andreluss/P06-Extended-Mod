@@ -187,7 +187,7 @@ try {
         }
     }
 
-    # The bonus levels (Hidden Palace, Emerald Isles) are a second mod in the Mods folder.
+    # The bonus levels (Hidden Palace, The ARK) are a second mod in the Mods folder.
     if (-not $LevelsDir) { $LevelsDir = Get-UserProperty 'P06LevelsDir' }
     if (-not $LevelsDir) {
         $dir = $repo
@@ -196,7 +196,7 @@ try {
     }
     if (-not $LevelsDir -or -not [IO.File]::Exists((Join-Path $LevelsDir 'P06XLevels.dll'))) { throw "Levels mod not found (set -LevelsDir or P06LevelsDir)." }
     $files["$copyDir\Mods\P06XLevels.dll"] = Join-Path $LevelsDir 'P06XLevels.dll'
-    foreach ($level in @('palace', 'islands')) {
+    foreach ($level in @('palace', 'ark')) {
         $out = Join-Path $LevelsDir "$level\out"
         if (-not [IO.Directory]::Exists($out)) { throw "Level not built: $out" }
         foreach ($rel in Get-RelativeFiles $out) { $files["$copyDir\Mods\P06X-Levels\$level\$rel"] = Join-Path $out $rel }
@@ -251,7 +251,7 @@ try {
         'download: [PASTE MEDIAFIRE LINK]',
         '',
         "What's new in ${Version}:"
-    ) + $features + $other + $fixes + @('', 'Music: NCS (NoCopyrightSounds)')
+    ) + $features + $other + $fixes + @('', 'Music: NCS (NoCopyrightSounds)', 'The ARK textures: ambientCG (CC0), NASA Earth Observatory and NASA/Goddard SVS, Earth clouds by Solar System Scope (CC BY 4.0)')
     # YouTube rejects descriptions that contain angle brackets.
     $youtube = $youtube | ForEach-Object { $_ -replace '[<>]', '' }
     Write-Draft (Join-Path $outDir 'youtube-draft.txt') $youtube

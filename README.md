@@ -163,7 +163,7 @@ The mod targets P-06 version 1.45 and runs on MelonLoader v0.5.5, which comes wi
 1. Install the Project '06 Mod Loader by extracting it into the game folder.
 2. Download the P-06X Plugin zip linked in the demo video's description and copy everything inside its `copy my contents into the game folder` folder into the game folder. That puts:
    - `P06Extended.dll` in `Plugins\` and the mod's data files (`Particle.png`, `custom_music.ogg`, `stomp_land.ogg`, `ring.ogg` and a few others) in `Plugins\P06X\`. The mod shows an error on start if one of them is missing.
-   - the bonus levels in `Mods\`: `P06XLevels.dll` and the `P06X-Levels` folder (Hidden Palace and Emerald Isles, about 500 MB unpacked).
+   - the bonus levels in `Mods\`: `P06XLevels.dll` and the `P06X-Levels` folder (Hidden Palace and The ARK, about 880 MB unpacked).
 3. To run a build from this repo, replace `Plugins\P06Extended.dll` with your own. A normal build does this for you.
 4. Start the game. A message confirms the install, and F12 opens the menu. Your settings are saved when you close the menu.
 5. Hidden Palace is the last entry in Sonic's ACT Trial list on the start menu.
