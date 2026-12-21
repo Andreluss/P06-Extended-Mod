@@ -189,6 +189,8 @@ namespace P06X
 
         public XValue<bool> Moveset_Stomp;
 
+        public XValue<bool> Moveset_BoundKeepSpeed;
+
         public XValue<bool> Moveset_MachSecondJump;
 
         public XValue<bool> Moveset_SharedObjects;

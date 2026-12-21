@@ -182,6 +182,7 @@
     <Compile Include="SonicFast\XSonicFast.cs" />
     <Compile Include="SonicFast\XSonicFast.Patches.cs" />
     <Compile Include="SonicNew\States\XSonicNew.Stomp.cs" />
+    <Compile Include="SonicNew\States\XSonicNew.BoundSpeed.cs" />
     <Compile Include="SonicNew\XSonicNew.Patches.cs" />
     <Compile Include="XCommon.cs" />
     <Compile Include="Extensions.cs" />

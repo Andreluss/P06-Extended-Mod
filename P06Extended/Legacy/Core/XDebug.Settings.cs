@@ -247,6 +247,10 @@ namespace P06X
             {
                 this.Log("Side Dodge " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_BoundKeepSpeed = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Bound Keeps Speed " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, false);
             this.Moveset_Stomp = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Stomp " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
