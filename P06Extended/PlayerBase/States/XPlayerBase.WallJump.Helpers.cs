@@ -47,6 +47,7 @@
                 }
                 XSingleton<XDebug>.Instance.DrawVectorFast(I.I.transform.position, I.I.transform.position + I.RcH["FrontalHit"].normal, Color.red, 2);
                 if (Vector3.Dot(I.RcH["FrontalHit"].normal, XI.WallJump.Slipped) > 0.7f) return false;
+                if (IsSlippery(I.RcH["FrontalHit"].collider)) return false;
                 float dot = Vector3.Dot(I.RcH["FrontalHit"].normal, Vector3.up);
                 if (WallJumpState.MinDotNormal <= dot && I.I._Rigidbody.velocity.y < 0f && dot < WallJumpState.MaxDotNormal)
                 {
@@ -54,6 +55,12 @@
                 }
             }
             return false;
+        }
+
+        // The bonus levels give crystal, gem and glass walls a physics material named P06X_Slippery: nobody holds on to those.
+        public static bool IsSlippery(Collider c)
+        {
+            return XDebug.Instance.Moveset_SlipperyWalls.Value && c && c.sharedMaterial && c.sharedMaterial.name.StartsWith("P06X_Slippery");
         }
 
         public static bool CanWallJumpJump()

@@ -190,6 +190,7 @@ namespace P06X
         public XValue<bool> Other_Hotkeys;
 
         public XValue<bool> Other_PadMenu;
+        public XValue<bool> Other_MephEgg;
 
         public XValue<bool> Other_FocusOnly;
 
@@ -226,5 +227,6 @@ namespace P06X
         public XValue<float> Moveset_AHMovementMaxSpeed;
 
         public XValue<bool> Moveset_ClimbAll;
+        public XValue<bool> Moveset_SlipperyWalls;
     }
 }

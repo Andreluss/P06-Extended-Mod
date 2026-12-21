@@ -31,6 +31,7 @@ namespace P06X
             // only here initializing XValues won't crash
             CustomSpeedMultiplier.InitializeOriginalLUA();
             this.InitializeXValues();
+            XMephEgg.Create();
         }
         private System.Collections.IEnumerator ShowLoadedLater()
         {

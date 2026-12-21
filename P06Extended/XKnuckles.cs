@@ -73,6 +73,7 @@ namespace P06X
         {
             public static bool Prefix(ref bool CannotAttach)
             {
+                if (!CannotAttach && I.Boo["FrontalCollision"] && XPlayerBase.IsSlippery(I.RcH["FrontalHit"].collider)) { CannotAttach = true; return true; }
                 if (!CannotAttach && I.Boo["FrontalCollision"] && (XDebug.Instance.Moveset_ClimbAll.Value || I.RcH["FrontalHit"].transform.tag == "ClimbableWall") && I.Vec["FrontNormal"] != Vector3.zero && 0.75f > I.Vec["FrontNormal"].y && -0.75f < I.Vec["FrontNormal"].y)
                 {
                     I.I.StateMachine.ChangeState(I.I.GetState("StateClimb"));
@@ -89,7 +90,7 @@ namespace P06X
             public static void Prefix()
             {
                 // make the wall climbable by setting the tag of the climbhit gameobject
-                if (I.RcH["ClimbHit"].normal != Vector3.zero && XDebug.Instance.Moveset_ClimbAll.Value)
+                if (I.RcH["ClimbHit"].normal != Vector3.zero && XDebug.Instance.Moveset_ClimbAll.Value && !XPlayerBase.IsSlippery(I.RcH["ClimbHit"].collider))
                 {
                     I.RcH["ClimbHit"].transform.tag = "ClimbableWall"; // todo: override the whole StateClimb method instead of this
                 }
