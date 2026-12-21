@@ -63,7 +63,7 @@ namespace P06X
                 string state = player.GetState();
                 if (state == "Grinding") return player.Get<float>("GrindSpeed");
                 if (state == "Path") return player.Get<float>("PathSpeed");
-                return Mathf.Max(player.Get<float>("CurSpeed"), Vector3.ProjectOnPlane(player._Rigidbody.velocity, Vector3.up).magnitude);
+                return ObjectSpeed.Honest(Mathf.Max(player.Get<float>("CurSpeed"), Vector3.ProjectOnPlane(player._Rigidbody.velocity, Vector3.up).magnitude));
             }
 
             private static void Raise(PlayerBase player, string field)

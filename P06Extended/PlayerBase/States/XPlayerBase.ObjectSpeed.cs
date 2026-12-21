@@ -49,10 +49,56 @@ namespace P06X
             public static float EntrySpeed(PlayerBase player)
             {
                 Vector3 velocity = player.Get<Vector3>("WorldVelocity");
-                float speed = new Vector2(velocity.x, velocity.z).magnitude;
+                float speed = Honest(new Vector2(velocity.x, velocity.z).magnitude);
                 if (player.GetState().IsInList("Grinding", "Path", "LightDash"))
                     speed = Mathf.Max(speed, player.Get<float>("CurSpeed"));
                 return speed;
+            }
+
+            // ---- right after a homing attack: the speed from before it counts, not the dash's ----
+            // The homing attack moves the player along a curve in a fraction of a second, so the game's measured
+            // speed then can be several times what the player had; an object touched then gets the earlier speed.
+            private static float PreHoming;
+            private static bool InHoming;
+            private static float HomingEndTime = -100f;
+            private const float AfterHomingWindow = 0.3f;
+
+            public static bool RecentHoming => InHoming || Time.time - HomingEndTime < AfterHomingWindow;
+
+            /// <summary>The speed, at most the speed from before the homing attack when one just happened.</summary>
+            public static float Honest(float speed) => RecentHoming ? Mathf.Min(speed, PreHoming) : speed;
+
+            private static IEnumerable<MethodBase> Existing(string state)
+            {
+                foreach (MethodBase m in Both(state)) if (m != null) yield return m;
+            }
+
+            [HarmonyPatch]
+            public class HomingStart
+            {
+                public static IEnumerable<MethodBase> TargetMethods() => Existing("StateHomingStart");
+
+                public static void Prefix(PlayerBase __instance)
+                {
+                    Vector3 velocity = __instance._Rigidbody.velocity;
+                    float speed = new Vector2(velocity.x, velocity.z).magnitude;
+                    // A chain of homing attacks keeps the speed from before the first one
+                    bool chain = __instance.GetState().IsInList("AfterHoming", "Homing") || RecentHoming;
+                    PreHoming = chain ? Mathf.Max(PreHoming, speed) : speed;
+                    InHoming = true;
+                }
+            }
+
+            [HarmonyPatch]
+            public class HomingEnd
+            {
+                public static IEnumerable<MethodBase> TargetMethods() => Existing("StateHomingEnd");
+
+                public static void Postfix()
+                {
+                    InHoming = false;
+                    HomingEndTime = Time.time;
+                }
             }
 
             // ---- springs, jump panels and rainbow rings ----
@@ -139,15 +185,25 @@ namespace P06X
             public class GrindStart
             {
                 public static void Postfix(PlayerBase __instance, ref float ___GrindSpeed, ref float ___GrindSpeedMax,
-                                           Vector3 ___WorldVelocity, RailData ___RailData, float ___GrindDir)
+                                           Vector3 ___WorldVelocity, RailData ___RailData, float ___GrindDir, float ___GrindSpeedOrg)
                 {
                     if (!On || ___RailData == null) return;
+
+                    // Onto a rail by a homing attack: the speed from before the attack, at least the rail's usual speed
+                    if (RecentHoming)
+                    {
+                        float kept = Mathf.Max(PreHoming, ___GrindSpeedOrg);
+                        if (RailMax < 0f) RailMax = ___GrindSpeedMax;
+                        ___GrindSpeedMax = Mathf.Max(RailMax, kept);
+                        ___GrindSpeed = kept;
+                        return;
+                    }
 
                     // The game's own formula, without its cap at the rail's top speed; landing at an angle
                     // keeps the speed along the ground too
                     float along = Mathf.Max(Vector3.Dot(___RailData.tangent * ___GrindDir, ___WorldVelocity.normalized), 0f) *
                                   ___WorldVelocity.magnitude;
-                    float speed = Mathf.Max(along, new Vector2(___WorldVelocity.x, ___WorldVelocity.z).magnitude);
+                    float speed = Honest(Mathf.Max(along, new Vector2(___WorldVelocity.x, ___WorldVelocity.z).magnitude));
                     if (speed <= ___GrindSpeed) return;
 
                     if (RailMax < 0f) RailMax = ___GrindSpeedMax;
