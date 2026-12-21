@@ -33,7 +33,7 @@ namespace P06X
 
             RectTransform header = this.Strip("header", 1f, XUIConfig.header_height);
             XUIStyle.Fill(XUIStyle.Label(header, title, 24f, TextAlignmentOptions.MidlineLeft, XUIStyle.Text), 0f, 0f, 0.65f, 1f, 14f, 6f);
-            XUIStyle.Fill(XUIStyle.Label(header, toggleKey + " to close", 13f, TextAlignmentOptions.MidlineRight, XUIStyle.Dim), 0.6f, 0f, 1f, 1f, 14f, 6f);
+            XUIStyle.Fill(XUIStyle.Label(header, toggleKey + " or View to close", 13f, TextAlignmentOptions.MidlineRight, XUIStyle.Dim), 0.6f, 0f, 1f, 1f, 14f, 6f);
             RectTransform line = XUIStyle.Box(header, "line", XUIStyle.Accent);
             line.anchorMin = Vector2.zero;
             line.anchorMax = new Vector2(1f, 0f);
@@ -55,7 +55,7 @@ namespace P06X
         }
 
         // After a click, so the help shows the new state
-        private void RefreshHelp() => this.help.Show(this.helpItem);
+        internal void RefreshHelp() => this.help.Show(this.helpItem);
 
         // A bar over the whole width, at the top (1) or the bottom (0) of the menu
         private RectTransform Strip(string name, float side, float height)
@@ -136,7 +136,8 @@ namespace P06X
         {
             private void Update()
             {
-                if (Input.GetKeyDown(this.KeyToggle)) this.Toggle();
+                if (Input.GetKeyDown(this.KeyToggle) || (XUIPad.Enabled && XUIPad.Pressed(Helpers.XInput.REWIRED_BACK))) this.Toggle();
+                else if (this.menu.gameObject.activeSelf && XUIPad.Enabled && !this.pad.Update()) this.Toggle();
                 if (Input.GetMouseButtonUp(0) && this.menu.gameObject.activeSelf) this.refreshAt = Time.frameCount + 1;
                 if (this.refreshAt == Time.frameCount) this.menu.RefreshHelp();
             }
@@ -157,6 +158,7 @@ namespace P06X
                 Cursor.visible = open;
                 this.menu.gameObject.SetActive(open);
                 if (open) this.menu.ShowHelp(null);
+                if (open) this.pad.OnOpen(); else this.pad.OnClose();
                 if (open && this.menu.OnOpen != null) this.menu.OnOpen();
                 if (!open && this.menu.OnClose != null) this.menu.OnClose();
             }
@@ -165,10 +167,13 @@ namespace P06X
             {
                 this.menu = menu;
                 this.KeyToggle = KeyToggle;
+                this.pad = new XUIPad(menu);
                 menu.gameObject.SetActive(false);
             }
 
             private int refreshAt;
+
+            private XUIPad pad;
 
             private CursorLockMode lockBefore;
 

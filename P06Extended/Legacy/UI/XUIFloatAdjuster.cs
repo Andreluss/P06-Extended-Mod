@@ -33,6 +33,8 @@ namespace P06X
             this.inputField = this.Right(XUIStyle.Input(this.gameObject.transform, TMP_InputField.CharacterValidation.Decimal));
             this.Step("-", 0f, 0.22f, stepL);
             this.Step("+", 0.78f, 1f, stepR);
+            this.stepDown = stepL;
+            this.stepUp = stepR;
             this.Value = BindTo.Value;
 
             this.inputField.onSubmit.AddListener(delegate (string s)
@@ -71,6 +73,14 @@ namespace P06X
             }), from, 0f, to, 1f);
             XUIStyle.Fill(XUIStyle.Label(button.transform, sign, 17f, TextAlignmentOptions.Center, XUIStyle.Text), 0f, 0f, 1f, 1f);
         }
+
+        /// <summary>One step down (-1) or up (+1), as the - and + buttons do.</summary>
+        public void Nudge(int dir)
+        {
+            this.BindedXValue.Value = this.Clamped(this.BindedXValue.Value + (dir < 0 ? this.stepDown : this.stepUp));
+        }
+
+        private float stepDown, stepUp;
 
         private float Clamped(float value)
         {

@@ -137,6 +137,7 @@
     <Compile Include="Legacy\UI\XUIFunctionButton.cs" />
     <Compile Include="Legacy\UI\XUIItem.cs" />
     <Compile Include="Legacy\UI\XUIMenu.cs" />
+    <Compile Include="Legacy\UI\XUIPad.cs" />
     <Compile Include="Legacy\UI\XUISection.cs" />
     <Compile Include="Legacy\UI\XUIStringInput.cs" />
     <Compile Include="Legacy\UI\XUIToggleButton.cs" />

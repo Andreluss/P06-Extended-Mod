@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Rewired;
 using TMPro;
 using UnityEngine;
@@ -20,7 +20,8 @@ namespace P06X
         {
             { "{A}", "A", XInput.REWIRED_A }, { "{B}", "B", XInput.REWIRED_B }, { "{X}", "X", XInput.REWIRED_X }, { "{Y}", "Y", XInput.REWIRED_Y },
             { "{LB}", "LB", XInput.REWIRED_LEFT_BUMPER }, { "{RB}", "RB", XInput.REWIRED_RIGHT_BUMPER },
-            { "{LT}", "LT", XInput.REWIRED_LEFT_TRIGGER }, { "{RT}", "RT", XInput.REWIRED_RIGHT_TRIGGER }
+            { "{LT}", "LT", XInput.REWIRED_LEFT_TRIGGER }, { "{RT}", "RT", XInput.REWIRED_RIGHT_TRIGGER },
+            { "{Back}", "View", XInput.REWIRED_BACK }
         };
 
         private readonly XUIMenu menu;
@@ -74,7 +75,7 @@ namespace P06X
                     text.Append(WithButtons(item.Controls, false)).Append("\n<size=40%>\n</size>");
                 }
             }
-            text.Append("<color=#9FB2D9>Point at an option for more. Every option can be switched off.</color>");
+            text.Append("<color=#9FB2D9>Point at an option for more. Every option can be switched off.\nController: View opens this menu, the d-pad moves, A switches, left and right change values, LB and RB jump between sections, B closes.</color>");
             return text.ToString();
         }
 
