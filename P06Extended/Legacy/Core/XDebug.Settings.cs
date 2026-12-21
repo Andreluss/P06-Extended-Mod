@@ -177,6 +177,9 @@ namespace P06X
             {
                 this.Log("Wall Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
+            {
+            }, 0);
             this.Moveset_ClimbAll = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Climb All (for K&R) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

@@ -30,7 +30,7 @@
             public static bool OnRB => XDebug.Instance.Moveset_DoubleJumpButton != null && XDebug.Instance.Moveset_DoubleJumpButton.Value == 1;
 
             private static bool CanJump(SonicNew sonic) =>
-                !used && XDebug.Instance.Moveset_DoubleJump.Value &&
+                !used && XDebug.Instance.Moveset_DoubleJump.Value && Time.time - XPlayerBase.LastWallJumpTime > 0.15f &&
                 sonic.Get<SonicNew.State>("PlayerState") == SonicNew.State.Jump;
 
             [HarmonyPatch(typeof(SonicNew), "OnJumpDash")]

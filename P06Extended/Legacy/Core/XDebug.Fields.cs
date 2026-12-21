@@ -165,6 +165,9 @@ namespace P06X
 
         public XValue<bool> Moveset_WallJumping;
 
+        /// <summary>0: Realistic (away from the wall, no climbing one wall). 1: Classic (as in 2.x).</summary>
+        public XValue<int> Moveset_WallJumpStyle;
+
         public XValue<bool> Moveset_Boost;
 
         public XValue<bool> Moveset_Drift;

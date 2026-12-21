@@ -48,6 +48,7 @@
                 XSingleton<XDebug>.Instance.DrawVectorFast(I.I.transform.position, I.I.transform.position + I.RcH["FrontalHit"].normal, Color.red, 2);
                 if (Vector3.Dot(I.RcH["FrontalHit"].normal, XI.WallJump.Slipped) > 0.7f) return false;
                 if (IsSlippery(I.RcH["FrontalHit"].collider)) return false;
+                if (!WallAllowed(I.RcH["FrontalHit"])) return false;
                 float dot = Vector3.Dot(I.RcH["FrontalHit"].normal, Vector3.up);
                 if (WallJumpState.MinDotNormal <= dot && I.I._Rigidbody.velocity.y < 0f && dot < WallJumpState.MaxDotNormal)
                 {

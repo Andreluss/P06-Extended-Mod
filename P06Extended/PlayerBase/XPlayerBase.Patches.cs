@@ -46,15 +46,9 @@
 
                 if (CanWallJumpJump())
                 {
-                    I.Flt["CurSpeed"] = WallJumpState.JumpStrength;
-                    I.I.transform.forward = XI.WallJump.Normal;
-                    // og note: weird hack to keep vector for jumping in direction opposite to the wall
-                    if (I.I._Rigidbody.velocity.y < 3f)
-                    {
-                        I.I._Rigidbody.velocity += Vector3.up * (3f - I.I._Rigidbody.velocity.y);
-                    }
-                    I.I.StateMachine.ChangeState(I.I.GetState("StateJump"));
+                    XI.JumpOffWall();
                 }
+                XI.UpdateWallJumpChain();
 
                 // Air Dodge Hop: the air dodge comes back on landing, a homing hit or anything that launches you
                 if (XI.VDodge.UsedInAir && !XI.VDodge.IsVDodging &&
