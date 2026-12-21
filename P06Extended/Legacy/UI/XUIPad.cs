@@ -59,7 +59,8 @@ namespace P06X
         private static T Read<T>(Func<Rewired.Player, T> f)
         {
             Reading = true;
-            try { return P != null ? f(P) : default(T); }
+            // Rewired also maps the keyboard (Backspace is View/Back) and can see it while another window has focus
+            try { return P != null && Application.isFocused ? f(P) : default(T); }
             finally { Reading = false; }
         }
 

@@ -58,6 +58,8 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Light Dash from Farther", x.Levels_LightDashReach)
                     .HowTo("Sonic", "Press {Y} near a ring row in the bonus levels.")
                     .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach."))
+                .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
+                    .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time."))
                 .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
                     .HowTo("Everyone", "Jump or drop onto the water while running fast.")
                     .Describe("Run across water as long as you are fast enough."))

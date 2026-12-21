@@ -189,6 +189,10 @@ namespace P06X
             {
                 this.Log("Light Dash from farther " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_FastRespawn = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Fast Respawn in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_Boost = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

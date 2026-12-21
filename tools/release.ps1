@@ -196,7 +196,7 @@ try {
     }
     if (-not $LevelsDir -or -not [IO.File]::Exists((Join-Path $LevelsDir 'P06XLevels.dll'))) { throw "Levels mod not found (set -LevelsDir or P06LevelsDir)." }
     $files["$copyDir\Mods\P06XLevels.dll"] = Join-Path $LevelsDir 'P06XLevels.dll'
-    foreach ($level in @('palace', 'ark')) {
+    foreach ($level in @('palace', 'ark', 'gravity', 'iron')) {
         $out = Join-Path $LevelsDir "$level\out"
         if (-not [IO.Directory]::Exists($out)) { throw "Level not built: $out" }
         foreach ($rel in Get-RelativeFiles $out) { $files["$copyDir\Mods\P06X-Levels\$level\$rel"] = Join-Path $out $rel }
