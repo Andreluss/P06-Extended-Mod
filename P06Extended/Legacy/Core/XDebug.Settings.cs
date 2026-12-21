@@ -216,6 +216,18 @@ namespace P06X
             {
                 this.Log("Falls Cost Rings in the Chase " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_FastGates = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Fast Closing Gates " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_PressShadows = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Press Shadows " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_RailHoming = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Homing onto Rails " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_PalaceMusic = new XValue<int>(delegate (int song)
             {
             }, 0);

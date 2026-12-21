@@ -252,6 +252,12 @@ namespace P06X
 
         public XValue<bool> Levels_ChaseFallCostsRings;
 
+        public XValue<bool> Levels_FastGates;
+
+        public XValue<bool> Levels_PressShadows;
+
+        public XValue<bool> Levels_RailHoming;
+
         public XValue<int> Levels_PalaceMusic;
     }
 }
