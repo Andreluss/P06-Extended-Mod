@@ -10,8 +10,9 @@ namespace P06X
     {
         /// <summary>
         /// "Keep Speed in the Air": a jump dash never slows down someone who comes in faster than it, and the
-        /// speed above the normal maximum fades slowly in the air. After a homing hit the player gets back the
-        /// speed they had when they pressed the button: walking stays walking, running stays running.
+        /// speed above the normal maximum fades slowly in the air. A homing attack flies at least as fast as the
+        /// player came in, and after the hit they go on at the speed they had when they pressed the button:
+        /// walking stays walking, running stays running. The speed from a dash or a hit lasts until landing.
         /// </summary>
         public static class AirSpeed
         {
@@ -19,6 +20,9 @@ namespace P06X
 
             // The speed the player really had when the dash began
             private static float EntrySpeed;
+
+            // The speed a dash or a homing hit keeps in the air; it does not fade below it until the player lands
+            private static float Held;
 
             private static bool Applies(PlayerBase player)
             {
@@ -45,6 +49,7 @@ namespace P06X
                 {
                     Vector3 velocity = __instance._Rigidbody.velocity;
                     EntrySpeed = Applies(__instance) ? new Vector2(velocity.x, velocity.z).magnitude : 0f;
+                    if (EntrySpeed > 0f) Held = EntrySpeed;
                 }
             }
 
@@ -83,7 +88,56 @@ namespace P06X
             {
                 public static IEnumerable<MethodBase> TargetMethods() => Both("StateAfterHomingStart");
 
-                public static void Postfix() => JustHit = true;
+                public static void Postfix(PlayerBase __instance)
+                {
+                    JustHit = true;
+                    if (!Applies(__instance) || !XDebug.Instance.Moveset_AHMovement.Value) return;
+
+                    // The homing attack moved the player without a velocity, so the hop would start from a standstill
+                    Vector3 forward = __instance.transform.forward * OwnSpeed;
+                    Vector3 velocity = new Vector3(forward.x, 0f, forward.z);
+                    __instance.Set("AirMotionVelocity", velocity);
+                    __instance._Rigidbody.velocity = velocity;
+                    Held = OwnSpeed;
+                }
+            }
+
+            // ---- the homing attack itself flies at least as fast as the player came in ----
+            private static float HomingStartTime, HomingEntry;
+
+            [HarmonyPatch]
+            public class HomingStart
+            {
+                public static IEnumerable<MethodBase> TargetMethods() => Both("StateHomingStart");
+
+                public static void Postfix(PlayerBase __instance, float ___HAStartTime)
+                {
+                    HomingStartTime = ___HAStartTime;
+                    HomingEntry = Applies(__instance) ? OwnSpeed : 0f;
+                }
+            }
+
+            [HarmonyPatch]
+            public class Homing
+            {
+                public static IEnumerable<MethodBase> TargetMethods() => Both("StateHoming");
+
+                // The game moves the player from the start to the target along (time / HomingTime)^2, which starts
+                // from a standstill. Moving the start time back puts the player where the entry speed would have got them.
+                public static void Prefix(PlayerBase __instance, ref float ___HAStartTime, float ___HomingTime,
+                                          Vector3 ___HAStartPos, GameObject ___HomingTarget)
+                {
+                    if (HomingEntry <= 0f || !___HomingTarget || ___HomingTime <= 0f || !Applies(__instance)) return;
+
+                    float distance = Vector3.Distance(___HAStartPos, ___HomingTarget.transform.position);
+                    if (distance < 0.01f) return;
+
+                    float time = Time.time - HomingStartTime;
+                    float done = Mathf.Clamp01(Mathf.Max(time / ___HomingTime * (time / ___HomingTime),
+                                                         HomingEntry * (time + Time.fixedDeltaTime) / distance));
+                    // Never later than the real start, so the game's time limit for a missed target still works
+                    ___HAStartTime = Mathf.Min(HomingStartTime, Time.time - ___HomingTime * Mathf.Sqrt(done));
+                }
             }
 
             /// <summary>
@@ -101,7 +155,8 @@ namespace P06X
 
                 float time = Time.time - player.Get<float>("AHEnterTime");
                 bool hop = time <= 0.25f || time <= 0.5f && player.Get<bool>("HAPressed");
-                if (hop) return Mathf.Min(speed, Mathf.Min(cap, Mathf.Max(OwnSpeed, Walk)));
+                // Someone who came in faster than the menu's cap goes on at their own speed
+                if (hop) return Mathf.Max(Mathf.Min(speed, Mathf.Min(cap, Mathf.Max(OwnSpeed, Walk))), OwnSpeed);
 
                 if (I.Vec["TargetDirection"].magnitude < 0.1f)
                 {
@@ -123,6 +178,20 @@ namespace P06X
                 public static void Prefix(PlayerBase __instance, ref float ___JumpDashSpeed)
                 {
                     if (Applies(__instance)) ___JumpDashSpeed = Mathf.Max(___JumpDashSpeed, EntrySpeed);
+                }
+
+                // The game brakes the dash after the prefix, which left it a little below the entry speed
+                public static void Postfix(PlayerBase __instance, ref float ___JumpDashSpeed)
+                {
+                    if (!Applies(__instance) || ___JumpDashSpeed >= EntrySpeed || I.Boo["FrontalCollision"]) return;
+
+                    ___JumpDashSpeed = EntrySpeed;
+                    I.Flt["CurSpeed"] = EntrySpeed;
+                    Vector3 velocity = __instance._Rigidbody.velocity;
+                    Vector3 forward = __instance.transform.forward * EntrySpeed;
+                    velocity = new Vector3(forward.x, velocity.y, forward.z);
+                    __instance._Rigidbody.velocity = velocity;
+                    __instance.Set("AirMotionVelocity", velocity);
                 }
             }
 
@@ -154,6 +223,7 @@ namespace P06X
 
                 public static void Postfix(PlayerBase __instance, float __state)
                 {
+                    if (__instance.IsGrounded()) Held = 0f;
                     float max = __state > 0f ? I.Flt["MaximumSpeed"] : 0f;
                     if (__state <= max || I.Boo["FrontalCollision"] || __instance.IsGrounded()) return;
 
@@ -161,7 +231,9 @@ namespace P06X
                     Vector3 target = I.Vec["TargetDirection"];
                     if (Vector3.Dot(target, __instance.transform.forward) < 0.5f) return;
 
-                    I.Flt["CurSpeed"] = Mathf.MoveTowards(__state, max, Fade * Time.fixedDeltaTime);
+                    // The speed from a dash or a homing hit does not fade at all until the player lands
+                    float floor = Mathf.Max(max, Held);
+                    I.Flt["CurSpeed"] = __state > floor ? Mathf.MoveTowards(__state, floor, Fade * Time.fixedDeltaTime) : __state;
                 }
             }
         }
