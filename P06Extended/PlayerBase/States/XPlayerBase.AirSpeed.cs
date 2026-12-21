@@ -24,6 +24,14 @@ namespace P06X
             // The speed a dash or a homing hit keeps in the air; it does not fade below it until the player lands
             private static float Held;
 
+            /// <summary>
+            /// Keeps a launch speed (e.g. from a spring) from fading in the air until the player lands.
+            /// </summary>
+            public static void Hold(PlayerBase player, float speed)
+            {
+                if (Applies(player)) Held = Mathf.Max(Held, speed);
+            }
+
             private static bool Applies(PlayerBase player)
             {
                 return XI != null && I != null && I.I == player && XDebug.Instance.Moveset_KeepAirSpeed.Value &&

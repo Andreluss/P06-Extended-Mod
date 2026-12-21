@@ -69,6 +69,8 @@ namespace P06X
                     .Describe("Speed panels always add speed. In the normal game they slow you down when you are already faster."))
                 .AddItem(new XUIToggleButton("Keep Speed in the Air", x.Moveset_KeepAirSpeed)
                     .Describe("Jumps and dashes keep your speed. A homing attack flies at least as fast as you came in, and after the hit you go on at that speed, also through a chain. Off: the game's normal air speeds."))
+                .AddItem(new XUIToggleButton("Keep Speed on Objects", x.Moveset_KeepObjectSpeed)
+                    .Describe("Springs, jump panels, rainbow rings, dash panels, rails and light dash rows never slow you down: they send you on at their own speed or yours, whichever is higher. Springs that point straight up launch as normal."))
                 .AddItem(new XUIToggleButton("After Homing Movement", x.Moveset_AHMovement)
                     .Describe("Lets you move right after a homing attack. The game normally stops you there."))
                 .AddItem(new XUIFloatAdjuster("AHM Max Speed", x.Moveset_AHMovementMaxSpeed, -1f, 1f, 1, 0f, NoLimit)

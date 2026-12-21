@@ -267,6 +267,10 @@ namespace P06X
             {
                 this.Log("Keep Speed in the Air " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_KeepObjectSpeed = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Keep Speed on Objects " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_AHMovement = new XValue<bool>(delegate (bool on)
             {
                 this.Log("After Homing Movement " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

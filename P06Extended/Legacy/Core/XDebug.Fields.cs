@@ -224,6 +224,8 @@ namespace P06X
 
         public XValue<bool> Moveset_KeepAirSpeed;
 
+        public XValue<bool> Moveset_KeepObjectSpeed;
+
         public XValue<float> Moveset_AHMovementMaxSpeed;
 
         public XValue<bool> Moveset_ClimbAll;

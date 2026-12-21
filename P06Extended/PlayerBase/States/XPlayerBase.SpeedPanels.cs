@@ -24,10 +24,12 @@ namespace P06X
                 {
                     __state = 0f;
                     PlayerBase player = collider.GetComponent<PlayerBase>();
-                    if (player == null || !XDebug.Instance.Moveset_SpeedPanels.Value || player.GetPrefab("sonic_fast")) return;
+                    bool faster = XDebug.Instance.Moveset_SpeedPanels.Value;
+                    if (player == null || !faster && !ObjectSpeed.On || player.GetPrefab("sonic_fast")) return;
 
+                    // "Keep Speed on Objects" alone only keeps the speed; "Faster Speed Panels" adds to it
                     float speed = GetSpeed(player);
-                    __state = Mathf.Max(speed, Mathf.Min(speed + ExtraSpeed, MaxSpeed));
+                    __state = faster ? Mathf.Max(speed, Mathf.Min(speed + ExtraSpeed, MaxSpeed)) : speed;
                 }
 
                 private static void Postfix(Collider collider, float __state)
