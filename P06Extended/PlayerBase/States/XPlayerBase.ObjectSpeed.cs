@@ -14,6 +14,8 @@ namespace P06X
         /// player down. They send the player on at the object's own speed or the speed the player brought, whichever
         /// is higher, in the object's direction. A spring that points (almost) straight up keeps the game's launch,
         /// so running speed never turns into height or carries the player past the ledge it aims for.
+        /// Launchers with a designed path (rainbow rings, and springs or jump panels aimed at a target point) keep
+        /// the game's own flight and landing point; the speed the player brought is given back as ground speed on landing.
         /// Dash panels do the same in XPlayerBase.SpeedPanels.
         /// </summary>
         public static class ObjectSpeed
@@ -27,6 +29,18 @@ namespace P06X
 
             // The sideways speed the current launch has to keep; 0 when nothing is kept
             private static float Kept;
+
+            // The speed given back on landing after a launcher with a designed path; 0 when none
+            private static float LandSpeed;
+
+            /// <summary>Rainbow rings, and springs or jump panels aimed at a target point, fly a designed path.</summary>
+            private static bool Designed(object launcher)
+            {
+                if (launcher is Common_RainbowRing) return true;
+                if (launcher is Spring spring) return spring.TargetPosition != Vector3.zero;
+                if (launcher is JumpPanel panel) return panel.TargetPosition != Vector3.zero;
+                return false;
+            }
 
             /// <summary>
             /// How fast the player moves along the ground: rails, paths and the light dash move the player
@@ -57,10 +71,18 @@ namespace P06X
                     __state = On && ___PM != null && Player(___PM) != null ? EntrySpeed(Player(___PM)) : 0f;
                 }
 
-                public static void Postfix(PlayerManager ___PM, ref Vector3 ___LaunchVelocity, float __state)
+                public static void Postfix(object __instance, PlayerManager ___PM, ref Vector3 ___LaunchVelocity, float __state)
                 {
                     Kept = 0f;
+                    LandSpeed = 0f;
                     if (__state <= 0f) return;
+
+                    // A designed path is flown as the game made it; the speed comes back on landing
+                    if (Designed(__instance))
+                    {
+                        LandSpeed = __state;
+                        return;
+                    }
 
                     Vector3 launch = ___LaunchVelocity;
                     Vector3 flat = new Vector3(launch.x, 0f, launch.z);
@@ -94,6 +116,15 @@ namespace P06X
 
                 public static void Postfix(PlayerManager ___PM, float __state)
                 {
+                    if (LandSpeed > 0f && ___PM != null && Player(___PM) != null)
+                    {
+                        PlayerBase landed = Player(___PM);
+                        string state = landed.GetState();
+                        if (state == "Ground" && On && landed.Get<float>("CurSpeed") < LandSpeed)
+                            landed.Set("CurSpeed", LandSpeed);
+                        if (!state.IsInList("RainbowRing", "Spring", "JumpPanel")) LandSpeed = 0f;
+                    }
+
                     if (__state <= 0f || !On) return;
                     PlayerBase player = Player(___PM);
                     float speed = player.Get<float>("CurSpeed");
