@@ -193,6 +193,29 @@ namespace P06X
             {
                 this.Log("Fast Respawn in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_ChaseCheckpoints = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Chase Checkpoints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_ChaseIntroSkip = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Skip Chase Cutscenes " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_ChaseQuickCamera = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Quick Chase Camera " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_ChaseMoreAttacks = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("More Mephiles Attacks " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_ChaseFallCostsRings = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Falls Cost Rings in the Chase " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_PalaceMusic = new XValue<int>(delegate (int song)
+            {
+            }, 0);
             this.Moveset_Boost = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
@@ -437,6 +460,10 @@ namespace P06X
                         {
                             xuistringInput.BindedXValue.Value = (string)settingsDict[xuiitem.Name];
                         }
+                        else if (xuiitem is XUIChoice choice && settingsDict[xuiitem.Name] is int picked)
+                        {
+                            choice.Set(picked);
+                        }
                     }
                 }
             }
@@ -467,6 +494,10 @@ namespace P06X
                     else if ((xuistringInput = xuiitem as XUIStringInput) != null)
                     {
                         list.Add(new ValueTuple<string, object>(xuiitem.Name, xuistringInput.Value));
+                    }
+                    else if (xuiitem is XUIChoice choice)
+                    {
+                        list.Add(new ValueTuple<string, object>(xuiitem.Name, choice.Value));
                     }
                 }
             }

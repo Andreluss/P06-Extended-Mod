@@ -132,6 +132,7 @@ namespace P06X
             if (e.Item is XUIToggleButton t) t.BindedXValue.Value = !t.BindedXValue.Value;
             else if (e.Item is XUIFunctionButton f) f.Action();
             else if (e.Item is XUIFloatAdjuster a) a.Nudge(1);
+            else if (e.Item is XUIChoice c) c.Cycle(1);
             this.menu.ShowHelp(e.Item);
         }
 
@@ -140,6 +141,7 @@ namespace P06X
             if (e.Item == null) { e.Section.Toggle(side > 0); this.Highlight(); return; }
             if (e.Item is XUIToggleButton t) t.BindedXValue.Value = side > 0;
             else if (e.Item is XUIFloatAdjuster a) a.Nudge(side);
+            else if (e.Item is XUIChoice c) c.Cycle(side);
             this.menu.ShowHelp(e.Item);
         }
 

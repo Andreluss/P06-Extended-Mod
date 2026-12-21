@@ -232,5 +232,18 @@ namespace P06X
         public XValue<bool> Moveset_SlipperyWalls;
         public XValue<bool> Levels_LightDashReach;
         public XValue<bool> Levels_FastRespawn;
+
+        // Read by the bonus-level DLL through reflection; keep the names
+        public XValue<bool> Levels_ChaseCheckpoints;
+
+        public XValue<bool> Levels_ChaseIntroSkip;
+
+        public XValue<bool> Levels_ChaseQuickCamera;
+
+        public XValue<bool> Levels_ChaseMoreAttacks;
+
+        public XValue<bool> Levels_ChaseFallCostsRings;
+
+        public XValue<int> Levels_PalaceMusic;
     }
 }

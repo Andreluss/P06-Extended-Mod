@@ -84,6 +84,8 @@ namespace P06X
             StringBuilder text = new StringBuilder();
             XUIToggleButton toggle = item as XUIToggleButton;
             if (toggle != null) text.Append("Now ").Append(toggle.State ? On : Off).Append("\n\n");
+            XUIChoice choice = item as XUIChoice;
+            if (choice != null) text.Append("Now <color=#FFC74D>").Append(choice.OptionName(choice.Value)).Append("</color>\n\n");
             if (item.Who != null) text.Append("<color=#FFC74D>Who</color>\n").Append(item.Who).Append("\n\n");
             if (item.Controls != null) text.Append("<color=#FFC74D>How</color>\n").Append(WithButtons(item.Controls, true)).Append("\n\n");
             if (item.Description != null) text.Append("<color=#FFC74D>What it does</color>\n").Append(WithButtons(item.Description, true));
