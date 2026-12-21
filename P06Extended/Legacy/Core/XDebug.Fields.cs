@@ -228,5 +228,6 @@ namespace P06X
 
         public XValue<bool> Moveset_ClimbAll;
         public XValue<bool> Moveset_SlipperyWalls;
+        public XValue<bool> Levels_LightDashReach;
     }
 }

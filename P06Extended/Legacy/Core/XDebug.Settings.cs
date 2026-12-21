@@ -185,6 +185,10 @@ namespace P06X
             {
                 this.Log("Slippery Walls " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_LightDashReach = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Light Dash from farther " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_Boost = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
