@@ -26,8 +26,9 @@
             // Realistic style
             public static readonly float GripTime = 0.25f;      // held still, then sliding down
             public static readonly float SlideSpeed = 3f;       // reached at the end of the hold
-            public static readonly float[] ChainHeight = { 1f, 0.75f, 0.5f };   // of a normal jump, per wall jump in a row
-            public static readonly float SameWallDistance = 2f; // the same wall plane closer than this is the same wall
+            // Height of each wall jump since the last landing, as a share of a normal jump's; after these, no kick up at all
+            public static readonly float[] ChainHeight = { 1f, 0.7f, 0.45f, 0.25f };
+            public static readonly float SlideTiring = 0.35f;   // the slide gets this much faster per wall jump in the chain
             public static readonly float NoSteerTime = 0.3f;    // after the jump the stick can't turn you back to the wall yet
 
             // Instance state
@@ -155,7 +156,8 @@
             if (RealisticWallJump && Time.time - WallJump.Time > WallJumpState.GripTime)
             {
                 float part = Mathf.Clamp01((Time.time - WallJump.Time - WallJumpState.GripTime) / Mathf.Max(0.01f, WallJumpState.MaxWaitTime - WallJumpState.GripTime));
-                held += Vector3.down * (WallJumpState.SlideSpeed * part * dt);
+                float tired = 1f + WallJumpState.SlideTiring * WallJump.Chain;
+                held += Vector3.down * (WallJumpState.SlideSpeed * tired * part * dt);
                 WallJump.LocalPosition = WallJump.Wall.InverseTransformPoint(held);
             }
             WallJump.LastPosition = held;
@@ -209,7 +211,7 @@
             float height = 1f;
             if (realistic)
             {
-                height = WallJumpState.ChainHeight[Mathf.Min(WallJump.Chain, WallJumpState.ChainHeight.Length - 1)];
+                height = WallJump.Chain < WallJumpState.ChainHeight.Length ? WallJumpState.ChainHeight[WallJump.Chain] : 0f;
                 WallJump.Chain++;
                 WallJump.LastWall = WallJump.WallCollider;
                 WallJump.LastNormal = normal;
@@ -267,16 +269,9 @@
             }
         }
 
-        /// <summary>Realistic: not the wall last jumped off again, and no more than a few in a row.</summary>
+        /// <summary>Any wall can be clung to again, the same one too; the chain only makes each jump weaker.</summary>
         public static bool WallAllowed(RaycastHit hit)
         {
-            if (!RealisticWallJump || XI.WallJump.Chain == 0) return true;
-            if (XI.WallJump.Chain >= WallJumpState.ChainHeight.Length) return false;
-            if (Vector3.Dot(hit.normal, XI.WallJump.LastNormal) > 0.9f &&
-                (hit.collider == XI.WallJump.LastWall || Mathf.Abs(Vector3.Dot(hit.point - XI.WallJump.LastPoint, XI.WallJump.LastNormal)) < WallJumpState.SameWallDistance))
-            {
-                return false;
-            }
             return true;
         }
 
