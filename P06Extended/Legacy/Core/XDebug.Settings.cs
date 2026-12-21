@@ -274,6 +274,13 @@ namespace P06X
             {
                 this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_DoubleJumpButton = new XValue<int>(delegate (int button)
+            {
+            }, 0);
+            this.Moveset_AirDodgeHop = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Air Dodge Hop " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_Drift = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

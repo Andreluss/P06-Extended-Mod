@@ -56,7 +56,15 @@
                     I.I.StateMachine.ChangeState(I.I.GetState("StateJump"));
                 }
 
-                if (CanVDodge(ref XI.VDodge.Dir, ref XI.VDodge.ButtonName))
+                // Air Dodge Hop: the air dodge comes back on landing, a homing hit or anything that launches you
+                if (XI.VDodge.UsedInAir && !XI.VDodge.IsVDodging &&
+                    (I.I.IsGrounded() || I.I.GetState().IsInList("AfterHoming", "Spring", "WideSpring", "JumpPanel", "RainbowRing", "Grinding", "LightDash", "ChainJump")))
+                {
+                    XI.VDodge.UsedInAir = false;
+                }
+
+                if (XSonicNew.DoubleJump.TryRB(I.I)) { }
+                else if (CanVDodge(ref XI.VDodge.Dir, ref XI.VDodge.ButtonName))
                 {
                     I.I.StateMachine.ChangeState(XI.StateVDodge);
                 }

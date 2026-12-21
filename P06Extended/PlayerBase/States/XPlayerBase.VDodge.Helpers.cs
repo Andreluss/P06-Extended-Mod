@@ -31,11 +31,22 @@ namespace P06X
             bool isHoldingTrigger = XInput.Controls.GetButton(XInput.REWIRED_LEFT_TRIGGER);
             if (XDebug.Instance.Other_OgCameraControls.Value && !isHoldingTrigger) return false;
 
-            // Optionally ensure the player is on the ground. 
-            //if (I.I.GetState() != "Ground") return false;
+            bool inAir = !I.I.IsGrounded();
+            // With Air Dodge Hop, one dodge per time in the air, so it can't be chained into flying
+            if (inAir && XDebug.Instance.Moveset_AirDodgeHop.Value && XI.VDodge.UsedInAir) return false;
 
             // Set the dodge direction info, based on the button pressed & camera direction.
             float dot = Vector3.Dot(I.I.transform.forward, I.Camera.transform.forward);
+            if (inAir && XSonicNew.DoubleJump.OnRB && I.I is SonicNew)
+            { // RB is Sonic's double jump in the air: LB dodges to where the stick points, left without a direction
+                if (!XInput.Controls.GetButtonDown(XInput.REWIRED_LEFT_BUMPER)) return false;
+                float stick = XInput.Controls.GetAxis(XInput.REWIRED_LS_X);
+                bool right = stick > 0.35f;
+                direction = right == (dot >= 0f) ? 1 : -1;
+                buttonName = XInput.REWIRED_LEFT_BUMPER;
+                if (isHoldingTrigger) XDebug.Instance.JustUsedLeftTrigger = true;
+                return true;
+            }
             if (XInput.Controls.GetButtonDown(XInput.REWIRED_RIGHT_BUMPER))
             {
                 direction = ((dot >= 0f) ? 1 : (-1));

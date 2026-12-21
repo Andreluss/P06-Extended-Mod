@@ -22,7 +22,11 @@ namespace P06X
             public const float Damping = 34f;
             public const float AirGravity = 10f;
 
+            public const float HopSpeed = 4f;       // Air Dodge Hop: about a third as high as the double jump
+
             public bool IsVDodging;
+            /// <summary> Air Dodge Hop: a dodge was used since the last landing, homing hit or spring. </summary>
+            public bool UsedInAir;
             public int Dir;
             public string ButtonName;
             public bool ButtonReleased;
@@ -52,6 +56,16 @@ namespace P06X
             VDodge.LastPosition = I.I.transform.position;
             VDodge.PreDodgeCurSpeed = BoostState.IsBoosting ? Mathf.Max(I.Flt["CurSpeed"], BoostState.CurrentSpeed) : I.Flt["CurSpeed"];
             I.Vec["AirMotionVelocity"] = I.I._Rigidbody.velocity;
+
+            // Air Dodge Hop: a slight hop and a trick, once in the air
+            if (!I.I.IsGrounded() && XDebug.Instance.Moveset_AirDodgeHop.Value)
+            {
+                VDodge.UsedInAir = true;
+                Vector3 air = I.Vec["AirMotionVelocity"];
+                air.y = Mathf.Max(air.y, VDodgeState.HopSpeed);
+                I.Vec["AirMotionVelocity"] = air;
+                AirTrick.Play(I.I, AirTrick.Twist, 0.7f);
+            }
 
             // Crisis City E: keeps Mach Speed Sonic on the road
             if (I.StageManager._Stage == StageManager.Stage.csc && I.StageManager.StageSection == StageManager.Section.E && I.I.GetPrefab("sonic_fast"))

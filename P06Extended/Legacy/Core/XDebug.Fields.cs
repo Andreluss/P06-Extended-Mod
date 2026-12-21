@@ -173,6 +173,11 @@ namespace P06X
 
         public XValue<bool> Moveset_DoubleJump;
 
+        /// <summary>0: A with the stick let go. 1: RB (the air side dodge then is LB only).</summary>
+        public XValue<int> Moveset_DoubleJumpButton;
+
+        public XValue<bool> Moveset_AirDodgeHop;
+
         public XValue<bool> Moveset_SpeedPanels;
 
         public XValue<bool> Moveset_Dodge;
