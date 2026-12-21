@@ -292,6 +292,10 @@ namespace P06X
             this.Moveset_DoubleJumpButton = new XValue<int>(delegate (int button)
             {
             }, 0);
+            this.Moveset_EdgeTeeter = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Edge Teeter " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_AirDodgeHop = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Air Dodge Hop " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

@@ -181,6 +181,8 @@ namespace P06X
 
         public XValue<bool> Moveset_AirDodgeHop;
 
+        public XValue<bool> Moveset_EdgeTeeter;
+
         public XValue<bool> Moveset_SpeedPanels;
 
         public XValue<bool> Moveset_Dodge;
