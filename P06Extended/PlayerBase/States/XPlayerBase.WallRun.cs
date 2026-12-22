@@ -70,7 +70,9 @@
             XI.PublishWallRun();
         }
 
-        LayerMask WallMask => I.I.GetPropValue<LayerMask>("Collision_Mask");
+        // the player's collision layers and the wall-type layers the wall jump clings to (base stages keep their walls only in
+        // FrontalCol_Mask, so with Collision_Mask alone no base-stage wall could start a run)
+        LayerMask WallMask => (int)I.I.GetPropValue<LayerMask>("Collision_Mask") | (int)I.I.GetPropValue<LayerMask>("FrontalCol_Mask");
 
         bool FindRunWall(Vector3 pos, Vector3 dir, float reach, out RaycastHit hit)
         {
