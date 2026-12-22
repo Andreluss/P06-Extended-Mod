@@ -295,6 +295,8 @@ namespace P06X
                     .Title("Water Tint").Describe("Raised pools and basins in Hidden Palace show a calm teal water surface instead of a broken mirror that slides around as the camera turns. Off: the game's own reflection on every pool."))
                 .AddItem(new XUIToggleButton("Book Piles", x.Levels_BookPiles)
                     .Describe("Stacks of books in the library burst apart when you run through them, with a puff of golden dust and a thump, and never slow you down. Off: the piles are not placed."))
+                .AddItem(new XUIToggleButton("Falling Books", x.Levels_FallingBooks)
+                    .Describe("Books fall out of the shelves while you run along a wall of books."))
                 .AddItem(new XUIToggleButton("Compressed Pictures in Bonus Levels", x.Levels_CompressTextures)
                     .Title("Compressed Pictures").Describe("The bonus levels' pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Takes effect at the next level load."))
                 .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)

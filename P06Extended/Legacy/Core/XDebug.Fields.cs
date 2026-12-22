@@ -289,6 +289,7 @@ namespace P06X
         public XValue<bool> Levels_WaterfallSplash;
         public XValue<bool> Levels_WaterTint;
         public XValue<bool> Levels_BookPiles;
+        public XValue<bool> Levels_FallingBooks; // read by the levels DLL by field name: books fall out of the shelves during a wall run on a book wall (on; missing = on)
         public XValue<bool> Levels_StartGrace;
 
         // Read by the bonus-level DLL through reflection; keep the names

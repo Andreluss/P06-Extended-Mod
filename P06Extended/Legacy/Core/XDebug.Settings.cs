@@ -281,6 +281,10 @@ namespace P06X
             {
                 this.Log("Book piles " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_FallingBooks = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Falling books " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_StartGrace = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Start grace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
