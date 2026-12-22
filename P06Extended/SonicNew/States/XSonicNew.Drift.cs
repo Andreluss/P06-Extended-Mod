@@ -42,7 +42,7 @@ namespace P06X
             public const float HardKeep = 0.6f;
             public const float HardDecel = 30f;
             public const float HardStick = 0.9f;
-            public const float HardAngle = 30f;
+            public const float HardAngle = 65f;
             public const float HardKeepAngle = 4f;
 
             // Steering hard brakes the run, so the drift starts with the speed from before the press
@@ -235,7 +235,8 @@ namespace P06X
 
             // Hard drift: the stick pushed all the way, fully into the turn
             float stick = new Vector2(XInput.Controls.GetAxis("Left Stick X"), XInput.Controls.GetAxis("Left Stick Y")).magnitude;
-            // Into the turn: the stick points more than HardAngle to the drift's side of the heading, and keeps
+            // Into the turn: the stick points more than HardAngle (65) to the drift's side of the heading, so on a keyboard
+            // only the side arrow alone (or side + back) counts, and up + side stays the normal drift. It keeps
             // counting down to HardKeepAngle so the hard drift lasts to the end of the corner
             float side = GetSteerAngle() * Drift.Side;
             bool hard = XDebug.Instance.Moveset_HardDrift.Value && stick >= DriftState.HardStick &&
