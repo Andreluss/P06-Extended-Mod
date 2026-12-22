@@ -336,6 +336,10 @@ namespace P06X
             {
                 this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_HardDrift = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Hard Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Drift_TurnSpeed = new XValue<float>(delegate (float value)
             {
                 this.Log("Drift turns up to " + value.ToString("0") + " degrees per second", 1.5f, 14f);

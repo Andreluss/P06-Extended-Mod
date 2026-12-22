@@ -32,6 +32,19 @@ namespace P06X
             public const float SwingThreshold = -0.5f;
             public const float SwingTime = 0.12f;
 
+            // Hard drift (Moveset_HardDrift): the stick held fully into the turn for a moment turns much tighter and sheds
+            // speed for it, down to HardKeep of the speed it had when it began at the tightest. A 90 degree corner in a 7 m
+            // corridor then takes about 20-25 m/s. Steering less than fully is the normal drift, unchanged.
+            public const float HardHold = 0.15f;
+            public const float HardRamp = 0.12f;
+            public const float HardTurnSpeed = 300f;
+            public const float HardResponse = 14f;
+            public const float HardKeep = 0.6f;
+            public const float HardDecel = 30f;
+            public const float HardStick = 0.9f;
+            public const float HardAngle = 30f;
+            public const float HardKeepAngle = 4f;
+
             // Steering hard brakes the run, so the drift starts with the speed from before the press
             public const float PressSpeedTime = 0.4f;
 
@@ -66,6 +79,11 @@ namespace P06X
             public float TurnRate;
             public float Steer;
             public float SwingTimer;
+            public float HardTime;
+            public float Hard;
+            public float HardRef;
+            public float StickSince;
+            public int StickSide;
             public float Charge;
             public int Level;
 
@@ -113,6 +131,10 @@ namespace P06X
             Drift.TurnRate = 0f;
             Drift.Steer = 1f;
             Drift.SwingTimer = 0f;
+            // The stick pushed into the turn before the drift began counts towards the hard drift's hold
+            Drift.HardTime = Drift.StickSide == Drift.Side ? Time.time - Drift.StickSince : 0f;
+            Drift.HardRef = Drift.Speed;
+            Drift.Hard = 0f;
             Drift.Charge = 0f;
             Drift.Level = 0;
             StopBurst();
@@ -210,8 +232,23 @@ namespace P06X
             float turnSpeed = steer >= 0f
                 ? Mathf.Lerp(DriftState.WideTurnSpeed, XDebug.Instance.Drift_TurnSpeed.Value, steer)
                 : DriftState.WideTurnSpeed * Mathf.Clamp01(1f + steer * 2f);
+
+            // Hard drift: the stick pushed all the way, fully into the turn
+            float stick = new Vector2(XInput.Controls.GetAxis("Left Stick X"), XInput.Controls.GetAxis("Left Stick Y")).magnitude;
+            // Into the turn: the stick points more than HardAngle to the drift's side of the heading, and keeps
+            // counting down to HardKeepAngle so the hard drift lasts to the end of the corner
+            float side = GetSteerAngle() * Drift.Side;
+            bool hard = XDebug.Instance.Moveset_HardDrift.Value && stick >= DriftState.HardStick &&
+                        side >= (Drift.HardTime > 0f ? DriftState.HardKeepAngle : DriftState.HardAngle);
+            if (hard && Drift.HardTime == 0f) Drift.HardRef = Drift.Speed;
+            Drift.HardTime = hard ? Drift.HardTime + Time.fixedDeltaTime : 0f;
+            if (!hard) Drift.StickSide = 0;
+            Drift.Hard = hard ? Mathf.Clamp01((Drift.HardTime - DriftState.HardHold) / DriftState.HardRamp)
+                              : Mathf.MoveTowards(Drift.Hard, 0f, Time.fixedDeltaTime / DriftState.HardRamp);
+            turnSpeed = Mathf.Lerp(turnSpeed, Mathf.Max(turnSpeed, DriftState.HardTurnSpeed), Drift.Hard);
+
             Drift.TurnRate = Mathf.Lerp(Drift.TurnRate, turnSpeed * Drift.Side,
-                                        Time.fixedDeltaTime * DriftState.TurnResponse);
+                                        Time.fixedDeltaTime * Mathf.Lerp(DriftState.TurnResponse, DriftState.HardResponse, Drift.Hard));
             II.transform.rotation = Quaternion.AngleAxis(Drift.TurnRate * Time.fixedDeltaTime, II.transform.up) *
                                     II.transform.rotation;
         }
@@ -222,11 +259,26 @@ namespace P06X
             if (boost.IsBoosting)
             {
                 Drift.Speed = boost.CurrentSpeed;
-                return;
+            }
+            else
+            {
+                // Same slope pull as running: faster downhill, slower uphill
+                Drift.Speed += -0.325f * II.transform.forward.y;
             }
 
-            // Same slope pull as running: faster downhill, slower uphill
-            Drift.Speed += -0.325f * II.transform.forward.y;
+            // A hard drift sheds speed for its tighter turn. Under the boost, the boost is set back to that speed and
+            // builds up again from there once the turn eases.
+            if (Drift.Hard > 0f && Drift.HardTime > 0f)
+            {
+                float floor = Mathf.Max(DriftState.MinSpeed + 1f, Drift.HardRef * DriftState.HardKeep);
+                float slowed = Mathf.MoveTowards(Drift.Speed, Mathf.Min(Drift.Speed, Mathf.Lerp(Drift.Speed, floor, Drift.Hard)),
+                                                 DriftState.HardDecel * Time.fixedDeltaTime);
+                if (slowed < Drift.Speed)
+                {
+                    Drift.Speed = slowed;
+                    if (boost.IsBoosting) { boost.StartSpeed = slowed; boost.StartTime = Time.time; }
+                }
+            }
         }
 
         private void ChargeDrift()
@@ -447,6 +499,7 @@ namespace P06X
             if (!XPlayerBase.CheckGameState()) return;
 
             bool isHolding = XInput.Controls.GetButton(XInput.REWIRED_B);
+            TrackHardStick();
 
             if (Drift.Active && !isHolding)
             {
@@ -465,6 +518,20 @@ namespace P06X
                 Drift.FromSlide = II.Get<SonicNew.State>("PlayerState") == SonicNew.State.Slide;
                 II.StateMachine.ChangeState(StateDrift);
             }
+        }
+
+        /// <summary>
+        /// When the stick was pushed all the way to one side of the heading, so a hard drift can count the time
+        /// from then on rather than from the start of the drift.
+        /// </summary>
+        private void TrackHardStick()
+        {
+            if (Drift.Active) return;
+            float stick = new Vector2(XInput.Controls.GetAxis("Left Stick X"), XInput.Controls.GetAxis("Left Stick Y")).magnitude;
+            float angle = GetSteerAngle();
+            int side = stick >= DriftState.HardStick && Mathf.Abs(angle) >= DriftState.HardAngle ? (angle > 0f ? 1 : -1) : 0;
+            if (side != Drift.StickSide) Drift.StickSince = Time.time;
+            Drift.StickSide = side;
         }
 
         #endregion
