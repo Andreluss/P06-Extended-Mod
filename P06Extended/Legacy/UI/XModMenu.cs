@@ -263,7 +263,6 @@ namespace P06X
                 .AddItem(Multiplier("Flying", x.SM[SpeedType.Flying]).Describe("Flying and gliding speed."))
                 .AddItem(Multiplier("Climbing", x.SM[SpeedType.Climb]).Describe("Climbing speed."))
                 .AddItem(Multiplier("Homing", x.SM[SpeedType.Homing]).Title("Jump Dash").Describe("Speed of the dash in the air."))
-                .AddItem(Multiplier("H. Attack", x.SMHomingAttackFasterBy).Title("Homing Attack").Describe("How fast the homing attack reaches its target."))
                 .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing").Describe("How quickly you can turn after a homing attack."));
 
             this.Menu.AddSection(new XUISection("Cheats"))
