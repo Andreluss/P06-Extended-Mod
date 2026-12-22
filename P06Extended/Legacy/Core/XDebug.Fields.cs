@@ -223,7 +223,6 @@ namespace P06X
         public XValue<bool> Other_Hotkeys;
 
         public XValue<bool> Other_PadMenu;
-        public XValue<bool> Other_MephEgg;
 
         public XValue<bool> Other_FocusOnly;
 

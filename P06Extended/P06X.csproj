@@ -138,10 +138,6 @@
     <Compile Include="Legacy\UI\XUIItem.cs" />
     <Compile Include="Legacy\UI\XUIMenu.cs" />
     <Compile Include="Legacy\UI\XUIPad.cs" />
-    <Compile Include="Legacy\UI\XMephEgg.cs" />
-    <EmbeddedResource Include="Assets\meph_icon.png">
-      <LogicalName>P06X.meph_icon.png</LogicalName>
-    </EmbeddedResource>
     <Compile Include="Legacy\UI\XUISection.cs" />
     <Compile Include="Legacy\UI\XUIChoice.cs" />
     <Compile Include="Legacy\UI\XUIStringInput.cs" />

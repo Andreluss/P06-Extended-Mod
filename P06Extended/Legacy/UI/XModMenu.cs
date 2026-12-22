@@ -212,8 +212,6 @@ namespace P06X
                     .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off."))
                 .AddItem(new XUIToggleButton("Menu on Controller", x.Other_PadMenu)
                     .Describe("{Back} (View) opens and closes this menu. The d-pad or the left stick moves, {A} switches, left and right change values, {LB} and {RB} jump between sections, {B} closes. While the menu is open the game ignores the controller."))
-                .AddItem(new XUIToggleButton("Mephiles in the Menu", x.Other_MephEgg)
-                    .Describe("Now and then Mephiles peeks in from a corner of the main menu. A little sign of P-06X."))
                 .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
                     .Describe("The game doesn't react to keys and buttons while you use another window."))
                 .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))

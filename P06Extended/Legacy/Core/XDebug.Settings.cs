@@ -355,11 +355,6 @@ namespace P06X
             {
                 this.Log("Menu on Controller " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
-            this.Other_MephEgg = new XValue<bool>(delegate (bool on)
-            {
-                this.Log("Mephiles in the menu " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
-                if (on) XMephEgg.PeekNow();
-            }, true);
             this.Other_FocusOnly = new XValue<bool>(delegate (bool on)
             {
                 SetFocusOnly(on);
