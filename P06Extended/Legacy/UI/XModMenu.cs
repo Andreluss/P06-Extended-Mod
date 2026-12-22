@@ -139,12 +139,6 @@ namespace P06X
                     .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach.")));
 
             this.Menu.AddSection(new XUISection("Camera"))
-                .AddItem(new XUIToggleButton("Camera: Soft Height Follow", x.Camera_SoftHeight)
-                    .Describe("Being tested. On slopes and steps the camera's height follows you smoothly instead of copying every step at once. It never falls more than a metre further behind than the normal camera. Off: the game's camera height.")
-                    .Title("Soft Height Follow"))
-                .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
-                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a graze that lasts a single physics step. A longer push still pulls it in at once. Off: the game's instant zoom.")
-                    .Title("Smooth Zoom at Walls"))
                 .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}.")
                     .Title("LB/RB Turn the Camera"))
                 .AddItem(new XUIToggleButton("Guided Camera", x.Levels_GuidedCamera)
@@ -157,6 +151,17 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Camera Hints", x.Levels_CameraHints)
                     .Describe("On marked descents in the bonus levels the camera swings up behind you and tilts down so you see what you run into. Off: the normal camera.")
                     .Title("Guided Camera on Descents"));
+
+            this.Menu.AddSection(new XUISection("Camera Smoothing"))
+                .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
+                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a graze that lasts a single physics step. A longer push still pulls it in at once. Off: the game's instant zoom.")
+                    .Title("Smooth Zoom at Walls"))
+                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
+                    .Describe("Being tested. On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
+                    .Title("Smooth Camera on Slopes and Steps"))
+                .AddItem(new XUIToggleButton("Camera: Soft Height Follow", x.Camera_SoftHeight)
+                    .Describe("Being tested. On slopes and steps the camera's height follows you smoothly instead of copying every step at once. It never falls more than a metre further behind than the normal camera. Off: the game's camera height.")
+                    .Title("Soft Height Follow"));
 
             this.Menu.AddSection(new XUISection("Bonus Levels"))
                 .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
@@ -361,10 +366,7 @@ namespace P06X
                 .AddItem(Multiplier("Flying", x.SM[SpeedType.Flying]).Title("Flying Speed (x)").Describe("Flying and gliding speed."))
                 .AddItem(Multiplier("Climbing", x.SM[SpeedType.Climb]).Title("Climbing Speed (x)").Describe("Climbing speed."))
                 .AddItem(Multiplier("Homing", x.SM[SpeedType.Homing]).Title("Jump Dash Speed (x)").Describe("Speed of the dash in the air."))
-                .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing (x)").Describe("How quickly you can turn after a homing attack."))
-                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
-                    .Describe("Experimental. Filters the camera's aim when the ground's slope changes. In our tests it made the aim jerkier when the frame rate is uneven, so it is off by default.")
-                    .Title("Smooth Slope Changes (Experimental)"));
+                .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing (x)").Describe("How quickly you can turn after a homing attack."));
         }
 
         // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
