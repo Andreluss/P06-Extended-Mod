@@ -114,6 +114,9 @@
             {
                 if (XI == null || I == null || I.I == null) return;
                 var w = XI.WallRun;
+                // the hold lives in the Air/Jump state: if anything else took over (the air bound attack, light dash, a spring,
+                // damage), end it here, since the step that would end it only runs in those states
+                if (w.Active) { string st = I.I.GetState(); if (st != "Air" && st != "Jump") XI.EndWallRun("state " + st); }
                 bool easy = w.Easy && EasyOn;
                 if (w.Active)
                 {

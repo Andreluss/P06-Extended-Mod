@@ -155,11 +155,12 @@
             KeepWallRunEasy();
         }
 
-        // Steering off a book wall: still held (no fall state), he moves out from the wall at LeaveOut m/s and down onto the surface
+        // Steering off a book wall: still held (no fall state), he moves out from the wall at LeaveOut m/s and down (LeaveDown m/s, so from the
+        // band he is on the bank in about a quarter second) onto the surface
         // below (the helix bank), following it while it is too steep to stand on, and lands running on the first ground he can
         // stand on (normal y over 0.5) with his speed along it, so a drift held from the wall starts at once. After 1 s the air
         // state takes over.
-        public const float LeaveOut = 7f, LeaveDown = 10f, LeaveMax = 1f;
+        public const float LeaveOut = 9f, LeaveDown = 18f, LeaveMax = 1f;
         void LeaveWall()
         {
             var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, k = Time.time - w.LeaveT;

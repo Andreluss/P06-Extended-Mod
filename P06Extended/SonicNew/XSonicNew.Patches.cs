@@ -60,6 +60,8 @@
             private static bool CanStomp(SonicNew __instance)
             {
                 if (!XDebug.Instance.Moveset_Stomp.Value || !XInput.Controls.GetButtonDown(XInput.REWIRED_B)) return false;
+                // stepping off a book wall onto the bank (a quarter second): B is the drift for the landing, not a stomp
+                if (XPlayerBase.XI != null && XPlayerBase.XI.WallRun.Active && XPlayerBase.XI.WallRun.Leaving) return false;
 
                 bool cond1 = Singleton<GameManager>.Instance.GameState != GameManager.State.Paused &&
                              Singleton<GameManager>.Instance.GameState != GameManager.State.Result &&
