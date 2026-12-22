@@ -132,20 +132,6 @@ namespace P06X
             {
                 this.LogExtra("sgflkdsjf dfk sjdlkfj sdf fd sdjlkjlkjl kjsdf kjlk jwlekjr", 1.5f, 0f);
             }
-            // Load/Save Settings
-            if (Input.GetKeyDown(KeyCode.KeypadPlus))
-            {
-                XDebug.IMMEDIATE_SPINDASH_CLAMP = !XDebug.IMMEDIATE_SPINDASH_CLAMP;
-                this.Log(string.Format("<color=#fc9b14>Immediate_Spindash_Clamp</color> = {0} (default: true)", XDebug.IMMEDIATE_SPINDASH_CLAMP), 1.5f, 16f);
-                this.Invoke(delegate
-                {
-                    this.Log("It's useful if you wanna increase ground spd, but leave spindash on normal", 3f, 14f);
-                }, 1.75f);
-                this.Invoke(delegate
-                {
-                    this.Log("cause on deafult spindash spd is clamped to 2 * MaxSpeed...", 2.5f, 14f);
-                }, 4.75f);
-            }
         }
 
         private void HandleCharacterSwitch()

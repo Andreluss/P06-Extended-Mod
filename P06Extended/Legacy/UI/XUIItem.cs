@@ -75,6 +75,35 @@ namespace P06X
 
         public string Tip { get; private set; }
 
+        /// <summary>Makes this row depend on another setting: it is dimmed while on(master) is false. Several calls combine (all
+        /// must hold). With indent, the row is also moved in a little under its master. The row stays clickable.</summary>
+        public XUIItem Under<T>(XValue<T> master, System.Func<T, bool> on, bool indent = true)
+        {
+            if (this.group == null)
+            {
+                this.group = this.gameObject.AddComponent<CanvasGroup>();
+            }
+            if (indent && this.Label != null && this.Label.margin.x < 1f)
+            {
+                this.Label.margin = new Vector4(18f, 0f, 0f, 0f);
+            }
+            this.conditions.Add(() => on(master.Value));
+            master.OnChangeValue += _ => this.Dim();
+            this.Dim();
+            return this;
+        }
+
+        private void Dim()
+        {
+            bool all = true;
+            foreach (System.Func<bool> c in this.conditions) if (!c()) { all = false; break; }
+            this.group.alpha = all ? 1f : 0.4f;
+        }
+
+        private CanvasGroup group;
+
+        private readonly System.Collections.Generic.List<System.Func<bool>> conditions = new System.Collections.Generic.List<System.Func<bool>>();
+
         public virtual void ResetToDefault()
         {
         }

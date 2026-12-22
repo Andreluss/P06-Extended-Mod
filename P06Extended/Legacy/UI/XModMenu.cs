@@ -17,31 +17,39 @@ namespace P06X
             this.Canvas = this.Menu.gameObject.transform.parent.GetComponent<Canvas>();
             XDebug x = XSingleton<XDebug>.Instance;
 
-            this.moves = new XUISection("Moves", true);
-            this.Menu.AddSection(this.moves)
+            this.moveSections = new System.Collections.Generic.List<XUISection>();
+            this.moveSections.Add(this.Menu.AddSection(new XUISection("Boost & Drift", true))
                 .AddItem(new XUIToggleButton("Boost", x.Moveset_Boost)
                     .HowTo("Sonic, Shadow, snowboard", "Hold {LT}. Let go and press again for the next, faster level.")
                     .Describe("A burst of speed that breaks through enemies. It also works in the air, on rails and on speed panels.")
                     .Hint("Sonic can only boost with no gem selected. {LT} and {RT} together reset the camera."))
+                .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
+                    .Describe("While boosting, ground that curves up into you (a loop, a half-pipe, a banked wall) holds you on it, harder the faster you go. Flat ground, ramp tops and crests are not changed, so you still launch off them.")
+                    .Under(x.Moveset_Boost, v => v))
                 .AddItem(new XUIToggleButton("Drift", x.Moveset_Drift)
                     .HowTo("Sonic", "Hold {B} while running fast and steer into the corner.")
                     .Describe("Slides around sharp corners without losing speed. The sparks change colour as the drift charges.")
                     .Hint("Press {A} to jump out of a drift."))
-                .AddItem(new XUIChoice("Drift Shoes", x.Moveset_DriftShoes, "Off", "Gold Runes", "Energy Sole")
-                    .Describe("Sonic's shoes get an upgrade with the drift: a gold band and rune lines round the sole and an emerald gem on the buckle, with gold dust off the heels while drifting; or a glowing see-through blue sole, with a ring of light under each shoe and short blue streaks while drifting. Only while the drift is on."))
                 .AddItem(new XUIToggleButton("Hard Drift", x.Moveset_HardDrift)
                     .HowTo("Sonic", "While drifting: keyboard, hold only the side arrow. Stick: push fully sideways.")
-                    .Describe("The drift turns much tighter, about 300 degrees a second, and sheds speed for it, down to about 60% at the tightest, so right-angle corners can be taken. Up and a side arrow together, or the stick only partly sideways, is the normal drift. Off: the drift never turns tighter than the Drift Turn Speed setting."))
+                    .Describe("The drift turns much tighter, about 300 degrees a second, and sheds speed for it, down to about 60% at the tightest, so right-angle corners can be taken. Up and a side arrow together, or the stick only partly sideways, is the normal drift. Off: the drift never turns tighter than the Drift Turn Speed setting.")
+                    .Under(x.Moveset_Drift, v => v))
+                .AddItem(new XUIToggleButton("Drift Grip Holds at Speed", x.Moveset_DriftGripAtSpeed)
+                    .Describe("Above 35 m/s the drift turns faster in step with the speed (up to twice), so the same stick angle makes the same arc at boost speed instead of a wider one.")
+                    .Under(x.Moveset_Drift, v => v))
+                .AddItem(new XUIChoice("Drift Shoes", x.Moveset_DriftShoes, "Off", "Gold Runes", "Energy Sole")
+                    .Describe("Sonic's shoes get an upgrade with the drift: a gold band and rune lines round the sole and an emerald gem on the buckle, with gold dust off the heels while drifting; or a glowing see-through blue sole, with a ring of light under each shoe and short blue streaks while drifting. Only while the drift is on.")
+                    .Under(x.Moveset_Drift, v => v)));
+
+            this.moveSections.Add(this.Menu.AddSection(new XUISection("Moves"))
                 .AddItem(new XUIToggleButton("Side Dodge", x.Moveset_Dodge)
                     .HowTo("Everyone except the snowboard", "{LB} or {RB}")
                     .Describe("A quick step to the side that keeps your speed.")
-                    .Hint("With LB/RB Camera switched on, hold {LT} and press {LB} or {RB}. With Sonic's Double Jump on RB, his dodge in the air is {LB} only: it goes where the stick points, left without a direction."))
+                    .Hint("With LB/RB Turn the Camera switched on, hold {LT} and press {LB} or {RB}."))
                 .AddItem(new XUIToggleButton("Air Dodge Hop", x.Moveset_AirDodgeHop)
                     .HowTo("Everyone except the snowboard", "{LB} or {RB} in the air")
-                    .Describe("A side dodge in the air gives a slight hop with a trick, once until you land, hit something with a homing attack or touch a spring. Off: air dodges as often as you like, without the hop."))
-                .AddItem(new XUIToggleButton("Edge Teeter", x.Moveset_EdgeTeeter)
-                    .HowTo("Everyone on foot", "Stop or walk slowly at a ledge")
-                    .Describe("Stopping at a ledge, or walking slowly into one, plays the balancing animation instead of only after a brake. Hold the stick toward the ledge to walk off. Running at speed goes over as before."))
+                    .Describe("A side dodge in the air gives a slight hop with a trick, once until you land, hit something with a homing attack or touch a spring. Off: air dodges as often as you like, without the hop.")
+                    .Under(x.Moveset_Dodge, v => v))
                 .AddItem(new XUIToggleButton("Stomp", x.Moveset_Stomp)
                     .HowTo("Sonic, Shadow, Mach Speed Sonic", "{B} in the air")
                     .Describe("Dives straight down. Hold a direction while landing to go on rolling.")
@@ -57,127 +65,193 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Mach Speed Second Jump", x.Moveset_MachSecondJump)
                     .HowTo("Mach Speed Sonic", "{A} in the air")
                     .Describe("A second jump in the mach speed sections."))
+                .AddItem(new XUIToggleButton("Edge Teeter", x.Moveset_EdgeTeeter)
+                    .HowTo("Everyone on foot", "Stop or walk slowly at a ledge")
+                    .Describe("Stopping at a ledge, or walking slowly into one, plays the balancing animation instead of only after a brake. Hold the stick toward the ledge to walk off. Running at speed goes over as before."))
+                .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
+                    .HowTo("Tails, Knuckles, Rouge, Silver, Amy; Blaze, Omega; Elise", "Hold {Y} on the ground and let go. Blaze and Omega use {RT}, Elise uses {X}.")
+                    .Describe("Charges up and rolls off at high speed, like Sonic's own spin dash.")
+                    .Hint("{A} jumps out of it, the same button again stops it."))
+                .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
+                    .HowTo("Everyone", "Jump or drop onto the water while running fast.")
+                    .Describe("Run across water as long as you are fast enough.")
+                    .Title("Run on Water"))
+                .AddItem(new XUIToggleButton("Vines and Ropes for Everyone", x.Moveset_SharedObjects)
+                    .Describe("Every character can use the ropes, the vines and the orca, which the normal game keeps for some of them.")));
+
+            this.moveSections.Add(this.Menu.AddSection(new XUISection("Walls"))
                 .AddItem(new XUIToggleButton("Wall Jump", x.Moveset_WallJumping)
                     .HowTo("Everyone except Knuckles and Rouge", "Jump at a wall, then press {A}.")
                     .Describe("Holds on to a wall for a moment and jumps off it. A moving wall carries you along; a very fast one throws you off.")
                     .Hint("With the Realistic style you climb between two facing walls, not up a single one."))
                 .AddItem(new XUIChoice("Wall Jump Style", x.Moveset_WallJumpStyle, "Realistic", "Classic")
-                    .Describe("Realistic: you jump clearly away from the wall, a little higher than a normal jump, and less with each wall jump in a row; after three, or on the same wall twice, you have to land first. You slide down a wall after a short grip. Classic: the wall jump of P-06X 2.x, which climbs any wall."))
+                    .Describe("Realistic: you jump clearly away from the wall, a little higher than a normal jump, and less with each wall jump in a row; after three, or on the same wall twice, you have to land first. You slide down a wall after a short grip. Classic: the wall jump of P-06X 2.x, which climbs any wall.")
+                    .Under(x.Moveset_WallJumping, v => v))
+                .AddItem(new XUIToggleButton("Wall Jump Only on Tall Walls", x.Moveset_WallJumpTallWalls)
+                    .Describe("Realistic style: you only hold on to a wall that goes on at least 1.5 m above your hands, so the side of a walkway, a low ledge or the edge of the floor you just ran off at speed doesn't catch you. Dropping off an edge slowly, you can still grab its face for a moment. Off: any wall catches you.")
+                    .Title("Only on Tall Walls")
+                    .Under(x.Moveset_WallJumping, v => v).Under(x.Moveset_WallJumpStyle, v => v == 0))
                 .AddItem(new XUIChoice("Wall Run", x.Moveset_WallRunMode, "Off", "Marked Walls", "Any Tall Wall")
                     .HowTo("Sonic", "Jump along a tall wall at high speed, grazing it at a shallow angle.")
                     .Describe("Experiment. At the Wall Run Min Speed (28 m/s by default) or more, grazing a near-vertical wall holds Sonic on it for up to 1.6 s, leaning toward the wall with the run animation; he lets go when he slows down or where the wall ends. Marked Walls: only walls a level marks for it. Any Tall Wall: any wall at least 2.5 m taller than him.")
-                    .Hint("Press {A} to jump off, away from the wall. Running head-on into a wall still bonks or wall jumps."))
+                    .Hint("Press {A} to jump off, away from the wall. Running head-on into a wall still bonks or wall jumps.")
+                    .Title("Wall Run (Experiment)"))
                 .AddItem(new XUIFloatAdjuster("Wall Run Min Speed", x.Moveset_WallRunMinSpeed, -2f, 2f, 0, 12f, 40f)
                     .HowTo("Sonic, with Wall Run on", "Jump along a tall wall at this speed or more.")
                     .Describe("The speed a wall run starts at, 12 to 40 m/s (28 by default, about boost speed). He lets go at two thirds of it (at most 18 m/s). Below 28 the speed fades slower on the wall, so a slow run still lasts about a second.")
-                    .Hint("Below 28 m/s the stick has to point along the way you fly, so walls don't grab you on a slow jump past them."))
-                .AddItem(new XUIToggleButton("Wall Jump Only on Tall Walls", x.Moveset_WallJumpTallWalls)
-                    .Describe("Realistic style: you only hold on to a wall that goes on at least 1.5 m above your hands, so the side of a walkway, a low ledge or the edge of the floor you just ran off at speed doesn't catch you. Dropping off an edge slowly, you can still grab its face for a moment. Off: any wall catches you."))
-                .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
-                    .HowTo("Tails, Knuckles, Rouge, Silver, Amy; Blaze, Omega; Elise", "Hold {Y} on the ground and let go. Blaze and Omega use {RT}, Elise uses {X}.")
-                    .Describe("Charges up and rolls off at high speed, like Sonic's own spin dash.")
-                    .Hint("{A} jumps out of it, the same button again stops it."))
+                    .Hint("Below 28 m/s the stick has to point along the way you fly, so walls don't grab you on a slow jump past them.")
+                    .Title("Min Speed (m/s)")
+                    .Under(x.Moveset_WallRunMode, v => v > 0))
                 .AddItem(new XUIToggleButton("Climb All Walls", x.Moveset_ClimbAll)
                     .HowTo("Knuckles", "Jump or glide at any wall.")
-                    .Describe("Knuckles can climb every wall, not only the marked ones."))
+                    .Describe("Knuckles can climb every wall, not only the marked ones.")
+                    .Title("Climb All Walls (Knuckles)"))
                 .AddItem(new XUIToggleButton("Slippery Walls", x.Moveset_SlipperyWalls)
                     .HowTo("Everyone", "Jump at a crystal or glass wall in the bonus levels.")
-                    .Describe("Smooth walls in the bonus levels can't be wall jumped or climbed. Off: every wall can."))
-                .AddItem(new XUIToggleButton("Light Dash from Farther", x.Levels_LightDashReach)
-                    .HowTo("Sonic", "Press {Y} near a ring row in the bonus levels.")
-                    .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach."))
-                .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
-                    .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time."))
-                .AddItem(new XUIToggleButton("Falling Floor Slabs", x.Levels_FallSlabs)
-                    .Describe("Some floor slabs in the bonus levels shake, crack and drop away a moment after you step on them, then come back. Off: they stay put."))
-                .AddItem(new XUIToggleButton("Aggressive Shadows", x.Levels_AggressiveShadows)
-                    .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode."))
-                .AddItem(new XUIToggleButton("Camera Hints", x.Levels_CameraHints)
-                    .Describe("On marked descents in the bonus levels the camera swings up behind you and tilts down so you see what you run into. Off: the normal camera."))
-                .AddItem(new XUIToggleButton("Guided Camera", x.Levels_GuidedCamera)
-                    .Describe("In sharp turns of the bonus levels the camera swings smoothly round ahead of you, so you see the bend before you reach it. Moving the camera yourself pauses it for 2 seconds. Off: the normal camera."))
-                .AddItem(new XUIToggleButton("Guided Camera: Lock Stick Direction", x.Levels_GuidedCameraLock)
-                    .Describe("While the guided camera turns, a held stick keeps pointing the same way in the world (as in Generations and Unleashed) until you let go or move it. Off: the stick follows the camera as usual."))
-                .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
-                    .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase."))
-                .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
-                    .Describe("Press {A} to skip the Mephiles cutscenes; they skip themselves on a retry."))
-                .AddItem(new XUIToggleButton("Quick Chase Camera", x.Levels_ChaseQuickCamera)
-                    .Describe("The camera turns with Sonic around the tube much faster."))
-                .AddItem(new XUIToggleButton("More Mephiles Attacks", x.Levels_ChaseMoreAttacks)
-                    .Describe("Mephiles attacks twice as often, with shards and a ring of fire. Off: his usual attacks."))
-                .AddItem(new XUIToggleButton("Falls Cost Rings in the Chase", x.Levels_ChaseFallCostsRings)
-                    .Describe("Falling out of the tube scatters some rings. Off: falls are free."))
-                .AddItem(new XUIToggleButton("Fast Closing Gates", x.Levels_FastGates)
-                    .Describe("Stone gates in the bonus levels drop fast and shut fully behind you; they stop above you if you stand under them."))
-                .AddItem(new XUIToggleButton("Press Shadows", x.Levels_PressShadows)
-                    .Describe("Stone presses and Iron Dominion's presses cast a shadow on the floor where they will land, with a red rim just before impact and warning stripes before and after them."))
-                .AddItem(new XUIToggleButton("Homing onto Rails", x.Levels_RailHoming)
-                    .Describe("A homing attack in the bonus levels can target rails when no enemy is in reach, landing you on the grind."))
-                .AddItem(new XUIChoice("Hidden Palace Music", x.Levels_PalaceMusic, "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow")
-                    .Describe("The song in the Hidden Palace bonus level. Click the arrows, or press left and right on the pad, to pick one."))
-                .AddItem(new XUIToggleButton("Free Water Sliding", x.Moveset_FreeWaterSliding)
-                    .HowTo("Everyone", "Jump or drop onto the water while running fast.")
-                    .Describe("Run across water as long as you are fast enough."))
-                .AddItem(new XUIToggleButton("Vines and Ropes for Everyone", x.Moveset_SharedObjects)
-                    .Describe("Every character can use the ropes, the vines and the orca, which the normal game keeps for some of them."))
-                .AddItem(new XUIToggleButton("Faster Speed Panels", x.Moveset_SpeedPanels)
-                    .Describe("Speed panels always add speed. In the normal game they slow you down when you are already faster."))
+                    .Describe("Smooth walls in the bonus levels can't be wall jumped or climbed. Off: every wall can.")));
+
+            this.moveSections.Add(this.Menu.AddSection(new XUISection("Speed & Objects"))
                 .AddItem(new XUIToggleButton("Keep Speed in the Air", x.Moveset_KeepAirSpeed)
                     .Describe("Jumps and dashes keep your speed. A homing attack flies at least as fast as you came in, and after the hit you go on at that speed, also through a chain. Off: the game's normal air speeds."))
                 .AddItem(new XUIToggleButton("Keep Speed on Objects", x.Moveset_KeepObjectSpeed)
                     .Describe("Springs, jump panels, rainbow rings, dash panels, rails and light dash rows never slow you down: they send you on at their own speed or yours, whichever is higher. Springs that point straight up launch as normal."))
+                .AddItem(new XUIToggleButton("Faster Speed Panels", x.Moveset_SpeedPanels)
+                    .Describe("Speed panels always add speed. In the normal game they slow you down when you are already faster."))
                 .AddItem(new XUIToggleButton("After Homing Movement", x.Moveset_AHMovement)
                     .Describe("Lets you move right after a homing attack. The game normally stops you there."))
                 .AddItem(new XUIFloatAdjuster("AHM Max Speed", x.Moveset_AHMovementMaxSpeed, -1f, 1f, 1, 0f, NoLimit)
-                    .Title("After Homing Speed").Describe("The fastest you can move during the short hop after a homing attack."))
-                .AddItem(new XUIFunctionButton("All Moves Off", () => this.SwitchMoves(false))
-                    .Describe("Switches off everything in this section, so the characters move as in the normal game."))
-                .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
-                    .Describe("Switches on everything in this section."));
+                    .Title("After Homing Speed").Describe("The fastest you can move during the short hop after a homing attack.")
+                    .Title("After Homing Speed (m/s)")
+                    .Under(x.Moveset_AHMovement, v => v))
+                .AddItem(new XUIToggleButton("Light Dash from Farther", x.Levels_LightDashReach)
+                    .HowTo("Sonic", "Press {Y} near a ring row in the bonus levels.")
+                    .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach.")));
+
+            this.Menu.AddSection(new XUISection("Camera"))
+                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
+                    .Describe("Where the ground's slope changes suddenly (facet edges, steps on ramps), the camera eases over the change in a fraction of a second instead of jolting. It never trails behind on a steady slope and doesn't slow turning. Off: the game's camera, which jumps at every edge.")
+                    .Title("Smooth Slope Changes"))
+                .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
+                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a single-frame graze. It still moves in at once so it never goes through a wall. Off: the game's instant zoom.")
+                    .Title("Smooth Zoom at Walls"))
+                .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}.")
+                    .Title("LB/RB Turn the Camera"))
+                .AddItem(new XUIToggleButton("Guided Camera", x.Levels_GuidedCamera)
+                    .Describe("In sharp turns of the bonus levels the camera swings smoothly round ahead of you, so you see the bend before you reach it. Moving the camera yourself pauses it for 2 seconds. Off: the normal camera.")
+                    .Title("Guided Camera in Turns"))
+                .AddItem(new XUIToggleButton("Guided Camera: Lock Stick Direction", x.Levels_GuidedCameraLock)
+                    .Describe("While the guided camera turns, a held stick keeps pointing the same way in the world (as in Generations and Unleashed) until you let go or move it. Off: the stick follows the camera as usual.")
+                    .Title("Lock Stick Direction")
+                    .Under(x.Levels_GuidedCamera, v => v))
+                .AddItem(new XUIToggleButton("Camera Hints", x.Levels_CameraHints)
+                    .Describe("On marked descents in the bonus levels the camera swings up behind you and tilts down so you see what you run into. Off: the normal camera.")
+                    .Title("Guided Camera on Descents"));
+
+            this.Menu.AddSection(new XUISection("Bonus Levels"))
+                .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
+                    .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time.")
+                    .Title("Fast Respawn"))
+                .AddItem(new XUIToggleButton("Falling Floor Slabs", x.Levels_FallSlabs)
+                    .Describe("Some floor slabs in the bonus levels shake, crack and drop away a moment after you step on them, then come back. Off: they stay put."))
+                .AddItem(new XUIToggleButton("Fast Closing Gates", x.Levels_FastGates)
+                    .Describe("Stone gates in the bonus levels drop fast and shut fully behind you; they stop above you if you stand under them."))
+                .AddItem(new XUIToggleButton("Homing onto Rails", x.Levels_RailHoming)
+                    .Describe("A homing attack in the bonus levels can target rails when no enemy is in reach, landing you on the grind."))
+                .AddItem(new XUIToggleButton("Press Shadows", x.Levels_PressShadows)
+                    .Describe("Stone presses and Iron Dominion's presses cast a shadow on the floor where they will land, with a red rim just before impact and warning stripes before and after them.")
+                    .Title("Warning Shadows under Presses"))
+                .AddItem(new XUIToggleButton("Aggressive Shadows", x.Levels_AggressiveShadows)
+                    .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode.")
+                    .Title("Aggressive Shadow Enemies"))
+                .AddItem(new XUIChoice("Hidden Palace Music", x.Levels_PalaceMusic, "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow")
+                    .Describe("The song in the Hidden Palace bonus level. Click the arrows, or press left and right on the pad, to pick one."));
+
+            this.Menu.AddSection(new XUISection("Mephiles Chase"))
+                .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
+                    .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase.")
+                    .Title("Checkpoints"))
+                .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
+                    .Describe("Press {A} to skip the Mephiles cutscenes; they skip themselves on a retry.")
+                    .Title("Skip Cutscenes"))
+                .AddItem(new XUIToggleButton("Quick Chase Camera", x.Levels_ChaseQuickCamera)
+                    .Describe("The camera turns with Sonic around the tube much faster.")
+                    .Title("Quick Camera"))
+                .AddItem(new XUIToggleButton("More Mephiles Attacks", x.Levels_ChaseMoreAttacks)
+                    .Describe("Mephiles attacks twice as often, with shards and a ring of fire. Off: his usual attacks."))
+                .AddItem(new XUIToggleButton("Falls Cost Rings in the Chase", x.Levels_ChaseFallCostsRings)
+                    .Describe("Falling out of the tube scatters some rings. Off: falls are free.")
+                    .Title("Falls Cost Rings"));
 
             this.Menu.AddSection(new XUISection("Levels: Safety"))
                 .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
-                    .Describe("In the bonus levels, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Takes effect from the next level load or retry. Off: such falls are only logged."))
+                    .Describe("In the bonus levels, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Takes effect from the next level load or retry. Off: such falls are only logged.")
+                    .Title("Void Net"))
                 .AddItem(new XUIToggleButton("Void Net: Fade and Ring Cost", x.Levels_VoidNetCost)
-                    .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free. Works with the levels update from 23 December."))
+                    .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free. Works with the levels update from 23 December.")
+                    .Title("Fade and Ring Cost")
+                    .Under(x.Levels_VoidNet, v => v))
                 .AddItem(new XUIToggleButton("Floor Guard", x.Levels_FloorGuard)
                     .Describe("Master switch for the bonus levels' floor checks: off switches the floor and wall rescues below off as well. Off: no rescue."))
                 .AddItem(new XUIToggleButton("Floor Rescue", x.Levels_FloorRescue)
-                    .Describe("If you slip through a floor in the bonus levels, you are put back on top of it. Off: it is only logged. Works with the levels update from 23 December."))
+                    .Describe("If you slip through a floor in the bonus levels, you are put back on top of it. Off: it is only logged. Works with the levels update from 23 December.")
+                    .Under(x.Levels_FloorGuard, v => v))
                 .AddItem(new XUIToggleButton("Wall Rescue", x.Levels_WallRescue)
-                    .Describe("If you step through a wall in the bonus levels with nothing under you, you are put back on the floor next to it. Off: it is only logged. Works with the levels update from 23 December."));
-            this.Menu.AddSection(new XUISection("Boost"))
-                .AddItem(new XUIToggleButton("Drift Grip Holds at Speed", x.Moveset_DriftGripAtSpeed)
-                    .Describe("Above 35 m/s the drift turns faster in step with the speed (up to twice), so the same stick angle makes the same arc at boost speed instead of a wider one."))
-                .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
-                    .Describe("While boosting, ground that curves up into you (a loop, a half-pipe, a banked wall) holds you on it, harder the faster you go. Flat ground, ramp tops and crests are not changed, so you still launch off them."))
-                .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
-                    .Describe("The speed of the first boost, in metres per second."))
-                .AddItem(new XUIFloatAdjuster("Speed Limit", x.Boost_MaxSpeed, -2f, 2f, 0, 0f, NoLimit)
-                    .Describe("Boosting again and again stops at this speed. 0 turns the limit off."))
-                .AddItem(new XUIFloatAdjuster("Delta Speed", x.Boost_NextLevelDeltaSpeed, -1f, 1f, 0, 0f, NoLimit)
-                    .Title("Speed per Level").Describe("How much faster each further boost is than the one before."))
-                .AddItem(new XUIFloatAdjuster("Level Up Threshold", x.Boost_NextLevelThreshold, -1f, 1f, 1, 0f, NoLimit)
-                    .Describe("How close to the current level's speed you must be for the next boost to be faster."))
-                .AddItem(new XUIFloatAdjuster("Turn speed", x.Boost_RotSpeed, -0.5f, 0.5f, 1, 0f, NoLimit)
-                    .Title("Turn Speed").Describe("How quickly you can steer while boosting."))
-                .AddItem(new XUIFloatAdjuster("Acceleration time", x.Boost_AccelTime, -0.05f, 0.05f, 2, 0.01f, NoLimit)
-                    .Title("Acceleration Time").Describe("Seconds until the boost reaches its full speed."));
+                    .Describe("If you step through a wall in the bonus levels with nothing under you, you are put back on the floor next to it. Off: it is only logged. Works with the levels update from 23 December.")
+                    .Under(x.Levels_FloorGuard, v => v));
 
-            this.Menu.AddSection(new XUISection("Drift"))
+            this.Menu.AddSection(new XUISection("Display and Controls"))
+                .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
+                .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
+                .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
+                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS.")
+                    .Under(x.UltraSmoothFPS, v => v))
+                .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
+                .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
+                    .HowTo("In any stage", "Hold {LT} and press left or right on the D-pad, or press 1 to 0, - and = on the keyboard.")
+                    .Describe("Changes the character while you play."))
+                .AddItem(new XUIToggleButton("Hotkeys", x.Other_Hotkeys)
+                    .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off."))
+                .AddItem(new XUIToggleButton("Menu on Controller", x.Other_PadMenu)
+                    .Describe("{Back} (View) opens and closes this menu. The d-pad or the left stick moves, {A} switches, left and right change values, {LB} and {RB} jump between sections, {B} closes. While the menu is open the game ignores the controller."))
+                .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
+                    .Describe("The game doesn't react to keys and buttons while you use another window."));
+
+            this.Menu.AddSection(new XUISection("Boost & Drift Tuning"))
+                .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
+                    .Describe("The speed of the first boost, in metres per second.")
+                    .Title("Boost Base Speed (m/s)")
+                    .Under(x.Moveset_Boost, v => v, false))
+                .AddItem(new XUIFloatAdjuster("Speed Limit", x.Boost_MaxSpeed, -2f, 2f, 0, 0f, NoLimit)
+                    .Describe("Boosting again and again stops at this speed. 0 turns the limit off.")
+                    .Title("Boost Speed Limit (m/s)")
+                    .Under(x.Moveset_Boost, v => v, false))
+                .AddItem(new XUIFloatAdjuster("Delta Speed", x.Boost_NextLevelDeltaSpeed, -1f, 1f, 0, 0f, NoLimit)
+                    .Describe("How much faster each further boost is than the one before.")
+                    .Title("Boost Speed per Level (m/s)")
+                    .Under(x.Moveset_Boost, v => v, false))
+                .AddItem(new XUIFloatAdjuster("Level Up Threshold", x.Boost_NextLevelThreshold, -1f, 1f, 1, 0f, NoLimit)
+                    .Describe("How close to the current level's speed you must be for the next boost to be faster.")
+                    .Title("Boost Level Up Threshold (m/s)")
+                    .Under(x.Moveset_Boost, v => v, false))
+                .AddItem(new XUIFloatAdjuster("Turn speed", x.Boost_RotSpeed, -0.5f, 0.5f, 1, 0f, NoLimit)
+                    .Describe("How quickly you can steer while boosting.")
+                    .Title("Boost Turn Speed")
+                    .Under(x.Moveset_Boost, v => v, false))
+                .AddItem(new XUIFloatAdjuster("Acceleration time", x.Boost_AccelTime, -0.05f, 0.05f, 2, 0.01f, NoLimit)
+                    .Describe("Seconds until the boost reaches its full speed.")
+                    .Title("Boost Acceleration Time (s)")
+                    .Under(x.Moveset_Boost, v => v, false))
                 .AddItem(new XUIFloatAdjuster("Drift turn speed", x.Drift_TurnSpeed, -10f, 10f, 0, 30f, NoLimit)
-                    .Title("Turn Speed").Describe("The sharpest turn while drifting, in degrees per second."))
+                    .Describe("The sharpest turn while drifting, in degrees per second.")
+                    .Title("Drift Turn Speed (deg/s)")
+                    .Under(x.Moveset_Drift, v => v, false))
                 .AddItem(new XUIFloatAdjuster("Drift exit burst", x.Drift_BurstPower, -0.1f, 0.1f, 1, 0f, NoLimit)
-                    .Title("Exit Burst").Describe("Extra speed when you let go of the drift. 0 keeps the speed you have."))
-                .AddItem(new XUIFunctionButton("Edit drift pose", delegate
-                {
-                    XSonicPose.CreateFile();
-                    x.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
-                }).Title("Edit Drift Pose").Describe("Creates drift_pose.txt in Plugins\\P06X. Changes in it show while you drift."));
+                    .Describe("Extra speed when you let go of the drift. 0 keeps the speed you have.")
+                    .Title("Drift Exit Burst (x)")
+                    .Under(x.Moveset_Drift, v => v, false));
 
             // The global multiplier has to stay above the others: it sets all of them, also while the settings are loaded
-            this.Menu.AddSection(new XUISection("Speed"))
+            this.Menu.AddSection(new XUISection("Speed Multipliers"))
                 .AddItem(Multiplier("Global Speed Multiplier", x.EverySpeedMultiplier).Title("Everything")
                     .Describe("Sets all the multipliers below at once. 1 is the normal speed."))
                 .AddItem(Multiplier("Ground", x.SM[SpeedType.Ground]).Describe("Running speed."))
@@ -201,42 +275,34 @@ namespace P06X
                 .AddItem(new XUIFunctionButton("Get Light Memory Shard", () => XDebug.Cheats.GetLightMemoryShard()).Describe("Gives you the Light Memory Shard."))
                 .AddItem(new XUIFunctionButton("Get Lotus of Resilience", () => XDebug.Cheats.GetLotus()).Describe("Gives you the Lotus of Resilience."))
                 .AddItem(new XUIFunctionButton("Get Flame of Control", () => XDebug.Cheats.GetFlame()).Describe("Gives you the Flame of Control."))
-                .AddItem(new XUIFunctionButton("Get Sigil of Awakening", () => XDebug.Cheats.GetSigil()).Describe("Gives you the Sigil of Awakening."))
-                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
-                .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."));
-
-            this.Menu.AddSection(new XUISection("Display and Controls"))
-                .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
-                .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
-                .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
-                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS."))
-                .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}."))
-                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
-                    .Describe("Where the ground's slope changes suddenly (facet edges, steps on ramps), the camera eases over the change in a fraction of a second instead of jolting. It never trails behind on a steady slope and doesn't slow turning. Off: the game's camera, which jumps at every edge."))
-                .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
-                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a single-frame graze. It still moves in at once so it never goes through a wall. Off: the game's instant zoom."))
-                .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
-                    .HowTo("In any stage", "Hold {LT} and press left or right on the D-pad, or press 1 to 0, - and = on the keyboard.")
-                    .Describe("Changes the character while you play."))
-                .AddItem(new XUIToggleButton("Hotkeys", x.Other_Hotkeys)
-                    .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off."))
-                .AddItem(new XUIToggleButton("Menu on Controller", x.Other_PadMenu)
-                    .Describe("{Back} (View) opens and closes this menu. The d-pad or the left stick moves, {A} switches, left and right change values, {LB} and {RB} jump between sections, {B} closes. While the menu is open the game ignores the controller."))
-                .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
-                    .Describe("The game doesn't react to keys and buttons while you use another window."))
-                .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
-                .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
+                .AddItem(new XUIFunctionButton("Get Sigil of Awakening", () => XDebug.Cheats.GetSigil()).Describe("Gives you the Sigil of Awakening."));
 
             this.Menu.AddSection(new XUISection("Settings"))
                 .AddItem(new XUIToggleButton("Load automatically", x.Saving_AutoLoad).Title("Load Automatically").Describe("Loads your settings when the game starts."))
                 .AddItem(new XUIToggleButton("Save automatically", x.Saving_AutoSave).Title("Save Automatically").Describe("Saves your settings when you close this menu."))
                 .AddItem(new XUIFunctionButton("Save Settings", () => x.SaveSettings()).Describe("Saves everything in this menu now."))
                 .AddItem(new XUIFunctionButton("Load Settings", () => x.LoadSettings()).Describe("Goes back to the last saved settings."))
+                .AddItem(new XUIFunctionButton("All Moves Off", () => this.SwitchMoves(false))
+                    .Describe("Switches off the moves in Boost & Drift, Moves, Walls and Speed & Objects, Wall Run too, so the characters move as in the normal game. Level, camera and display options are not touched."))
+                .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
+                    .Title("All Moves to Default").Describe("Puts the moves in Boost & Drift, Moves, Walls and Speed & Objects back to how they are in a fresh install."))
                 .AddItem(new XUIFunctionButton("Reset to Defaults", delegate
                 {
                     this.Menu.ResetToDefault();
                     x.Log("All options are back to <color=#00ee00>default</color>", 2f, 16f);
-                }).Describe("Puts every option back to how it is in a fresh install."));
+                }).Describe("Puts every option back to how it is in a fresh install."))
+                .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
+
+            this.Menu.AddSection(new XUISection("Developer"))
+                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
+                .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
+                .AddItem(new XUIFunctionButton("Edit drift pose", delegate
+                {
+                    XSonicPose.CreateFile();
+                    x.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
+                }).Title("Edit Drift Pose").Describe("Creates drift_pose.txt in Plugins\\P06X. Changes in it show while you drift."))
+                .AddItem(new XUIToggleButton("Position Trace Log", x.Debug_PosTrace)
+                    .Describe("Writes pos_trace.log in Plugins\\P06X: where you are once a second of stage time, with the nearest way point in a bonus level and your state. The run before is kept as pos_trace_prev.log. For bug reports."));
         }
 
         // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
@@ -253,21 +319,32 @@ namespace P06X
             "<b>Ctrl + F6</b>  next gem level\n" +
             "<b>Ctrl + F7</b> / <b>F8</b>  max gems / get all gems\n" +
             "<b>Ctrl + F9</b> / <b>F10</b>  load / save settings\n" +
+            "<b>F6</b>  frame rate and physics step\n" +
+            "<b>F7</b>  mod version\n" +
+            "<b>F8</b>  check that messages show\n" +
             "<b>Right Ctrl</b>  slow motion while held\n" +
-            "<b>Insert</b>, <b>Delete</b>, <b>Num 0</b>  fast forward while held\n" +
+            "<b>Insert</b>, <b>Delete</b>, <b>Num 0</b>, right stick click  fast forward (8x) while held\n" +
             "<b>Num 1</b> to <b>9</b>  single speed multipliers";
 
+        // The four move sections only. Off: every switch off, Wall Run off. On: back to the defaults of a fresh install.
         private void SwitchMoves(bool on)
         {
-            foreach (XUIItem item in this.moves.Items)
+            XDebug x = XSingleton<XDebug>.Instance;
+            foreach (XUISection section in this.moveSections)
             {
-                XUIToggleButton toggle = item as XUIToggleButton;
-                if (toggle != null && toggle.State != on) toggle.BindedXValue.Value = on;
+                foreach (XUIItem item in section.Items)
+                {
+                    if (on) { item.ResetToDefault(); continue; }
+                    XUIToggleButton toggle = item as XUIToggleButton;
+                    if (toggle != null && toggle.State) toggle.BindedXValue.Value = false;
+                    XUIChoice choice = item as XUIChoice;
+                    if (choice != null && choice.BindedXValue == x.Moveset_WallRunMode && choice.BindedXValue.Value != 0) choice.BindedXValue.Value = 0;
+                }
             }
-            XSingleton<XDebug>.Instance.Log("All moves " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 2f, 16f);
+            x.Log("All moves " + (on ? "back to <color=#00ee00>default</color>" : "<color=#ee0000>disabled</color>"), 2f, 16f);
         }
 
-        private XUISection moves;
+        private System.Collections.Generic.List<XUISection> moveSections;
 
         private static XUIItem Multiplier(string name, XValue<float> value) => new XUIFloatAdjuster(name, value, -0.05f, 0.05f, 2, 0f, NoLimit);
 
