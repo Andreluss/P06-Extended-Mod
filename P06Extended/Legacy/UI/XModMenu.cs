@@ -128,14 +128,11 @@ namespace P06X
                     .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach.")));
 
             this.Menu.AddSection(new XUISection("Camera"))
-                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
-                    .Describe("Where the ground's slope changes suddenly (facet edges, steps on ramps), the camera eases over the change in a fraction of a second instead of jolting. It never trails behind on a steady slope and doesn't slow turning. Off: the game's camera, which jumps at every edge.")
-                    .Title("Smooth Slope Changes"))
                 .AddItem(new XUIToggleButton("Camera: Soft Height Follow", x.Camera_SoftHeight)
-                    .Describe("Going up or down slopes, the camera's height follows you smoothly instead of copying every step and every change of slope at once, so it no longer jolts or snaps between two heights. It never falls more than a metre further behind than the normal camera. Off: the game's camera height.")
+                    .Describe("Being tested. On slopes and steps the camera's height follows you smoothly instead of copying every step at once. It never falls more than a metre further behind than the normal camera. Off: the game's camera height.")
                     .Title("Soft Height Follow"))
                 .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
-                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a single-frame graze. It still moves in at once so it never goes through a wall. Off: the game's instant zoom.")
+                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a graze that lasts a single physics step. A longer push still pulls it in at once. Off: the game's instant zoom.")
                     .Title("Smooth Zoom at Walls"))
                 .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}.")
                     .Title("LB/RB Turn the Camera"))
@@ -219,7 +216,96 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
                     .Describe("The game doesn't react to keys and buttons while you use another window."));
 
-            this.Menu.AddSection(new XUISection("Boost & Drift Tuning"))
+            this.Menu.AddSection(new XUISection("Cheats"))
+                .AddItem(new XUIToggleButton("Always Invincible", x.Invincible).Describe("Nothing hurts you."))
+                .AddItem(new XUIToggleButton("Infinite Gauge", x.InfiniteGauge).Describe("The action gauge never runs out."))
+                .AddItem(new XUIToggleButton("Infinite Rings", x.InfiniteRings).Describe("You never run out of rings."))
+                .AddItem(new XUIToggleButton("Infinite Lives", x.InfiniteLives).Describe("You never run out of lives."))
+                .AddItem(new XUIToggleButton("Water immunity", x.Cheat_IgnoreWaterDeath).Title("Water Immunity").Describe("Deep water doesn't kill you."))
+                .AddItem(new XUIToggleButton("Faster Chain Jump", x.Cheat_ChainJumpZeroDelay).Describe("Jump from a chain jump pad at any time, without waiting."))
+                .AddItem(new XUIToggleButton("Maxed Out Gems", x.MaxedOutGems).Describe("All of Sonic's gems are at their highest level. Switch it on inside a stage."))
+                .AddItem(new XUIFunctionButton("Get All Gems", () => XDebug.Cheats.GetAllGems()).Describe("Gives Sonic every gem."))
+                .AddItem(new XUIFunctionButton("Get Light Memory Shard", () => XDebug.Cheats.GetLightMemoryShard()).Describe("Gives you the Light Memory Shard."))
+                .AddItem(new XUIFunctionButton("Get Lotus of Resilience", () => XDebug.Cheats.GetLotus()).Describe("Gives you the Lotus of Resilience."))
+                .AddItem(new XUIFunctionButton("Get Flame of Control", () => XDebug.Cheats.GetFlame()).Describe("Gives you the Flame of Control."))
+                .AddItem(new XUIFunctionButton("Get Sigil of Awakening", () => XDebug.Cheats.GetSigil()).Describe("Gives you the Sigil of Awakening."));
+
+            this.Menu.AddSection(new XUISection("Settings"))
+                .AddItem(new XUIToggleButton("Load automatically", x.Saving_AutoLoad).Title("Load Automatically").Describe("Loads your settings when the game starts."))
+                .AddItem(new XUIToggleButton("Save automatically", x.Saving_AutoSave).Title("Save Automatically").Describe("Saves your settings when you close this menu."))
+                .AddItem(new XUIFunctionButton("Save Settings", () => x.SaveSettings()).Describe("Saves everything in this menu now."))
+                .AddItem(new XUIFunctionButton("Load Settings", () => x.LoadSettings()).Describe("Goes back to the last saved settings."))
+                .AddItem(new XUIFunctionButton("All Moves Off", () => this.SwitchMoves(false))
+                    .Describe("Switches off the moves in Boost & Drift, Moves, Walls and Speed & Objects, Wall Run too, so the characters move as in the normal game. Level, camera and display options are not touched."))
+                .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
+                    .Title("All Moves to Default").Describe("Puts the moves in Boost & Drift, Moves, Walls and Speed & Objects back to how they are in a fresh install."))
+                .AddItem(new XUIFunctionButton("Reset to Defaults", delegate
+                {
+                    this.Menu.ResetToDefault();
+                    x.Log("All options are back to <color=#00ee00>default</color>", 2f, 16f);
+                }).Describe("Puts every option back to how it is in a fresh install."))
+                .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
+
+            // Advanced: the number settings most players never need. To show them under Developer instead, pass developer to AddAdvancedRows.
+            XUISection advanced = this.Menu.AddSection(new XUISection("Advanced"));
+            AddAdvancedRows(advanced, x);
+
+            this.Menu.AddSection(new XUISection("Developer"))
+                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
+                .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
+                .AddItem(new XUIFunctionButton("Edit drift pose", delegate
+                {
+                    XSonicPose.CreateFile();
+                    x.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
+                }).Title("Edit Drift Pose").Describe("Creates drift_pose.txt in Plugins\\P06X. Changes in it show while you drift."))
+                .AddItem(new XUIToggleButton("Position Trace Log", x.Debug_PosTrace)
+                    .Describe("Writes pos_trace.log in Plugins\\P06X: where you are once a second of stage time, with the nearest way point in a bonus level and your state. The run before is kept as pos_trace_prev.log. For bug reports."))
+                .AddItem(new XUIToggleButton("Boost and Drift Stay Down Over Bumps", x.Moveset_StayDownOverBumps)
+                    .Title("Stay Down Over Bumps").Describe("At boost speed a seam, slab step or gentle crest in the floor no longer shoots Sonic off for a few frames or ends the drift. Ramps, real crests and edges still launch him."))
+                .AddItem(new XUIToggleButton("Light Dash Exit at Running Speed", x.Moveset_LightDashExit)
+                    .Describe("A light dash row is left at running speed (at most 1.3 times top speed), along the row, not upwards. Off: the game's 43 to 50 m/s exit."))
+                .AddItem(new XUIToggleButton("Rail Jump Fix", x.Other_RailJumpFix)
+                    .Describe("A jump off a rail is not caught by the same rail again while rising, and an {A} press in the rail's first moment is kept. Off: the game's rail jump."))
+                .AddItem(new XUIToggleButton("After Homing Unstick", x.Moveset_AfterHomingUnstick)
+                    .Describe("If a character hangs in the air after a homing attack for over 1.5 s without moving, they drop into the normal fall. Off: no safety."))
+                .AddItem(new XUIToggleButton("Double Jump Again After Homing", x.Moveset_DoubleJumpAfterHoming)
+                    .Describe("Sonic's double jump comes back after each homing hit, and once per air stretch after a jump dash. Off: one double jump until you land."))
+                .AddItem(new XUIToggleButton("Unstick from Stone", x.Levels_Unstick)
+                    .Describe("If you end up inside something solid in a bonus level for a quarter of a second, you are put back where you were free. Off: you can get stuck."))
+                .AddItem(new XUIToggleButton("Safe Stone Blocks", x.Levels_SafeBlocks)
+                    .Describe("Boosting head-on into solid stone in a bonus level stops you dead with a burst of sparks; no hurt, no rings lost. Off: it hurts and scatters your rings."))
+                .AddItem(new XUIToggleButton("Start Grace", x.Levels_StartGrace)
+                    .Describe("For the first seconds after a level start or respawn, and while you stand at the start, the shadow enemies near the start hold their fire. Off: they can shoot the moment you appear."))
+                .AddItem(new XUIToggleButton("Consistent Crystals", x.Levels_ConsistentCrystals)
+                    .Describe("Teal and blue crystal never hurts (it breaks or only stops you); only the corrupted violet-black crystal with a magenta glow hurts. Off: the hurting pools look like the breakable crystal."))
+                .AddItem(new XUIToggleButton("Waterfall Splash", x.Levels_WaterfallSplash)
+                    .Describe("Running or jumping through a waterfall in the bonus levels throws a burst of spray and mist with a splash sound, and drips trail you for a moment; waterfalls also get a soft roar. Off: you pass through silently."))
+                .AddItem(new XUIToggleButton("Water Tint (raised pools)", x.Levels_WaterTint)
+                    .Title("Water Tint").Describe("Raised pools and basins in Hidden Palace show a calm teal water surface instead of a broken mirror that slides around as the camera turns. Off: the game's own reflection on every pool."))
+                .AddItem(new XUIToggleButton("Book Piles", x.Levels_BookPiles)
+                    .Describe("Stacks of books in the library burst apart when you run through them, with a puff of golden dust and a thump, and never slow you down. Off: the piles are not placed."))
+                .AddItem(new XUIToggleButton("Compressed Pictures in Bonus Levels", x.Levels_CompressTextures)
+                    .Title("Compressed Pictures").Describe("The bonus levels' pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Takes effect at the next level load."))
+                .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
+                    .Title("Smooth Loading").Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
+                .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
+                    .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost stutters less. Off: they are made on the first boost."))
+                .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)
+                    .Describe("For finding boost problems: while boosting, every change between running, air and drift, and every correction of the curve hold, goes to boost_trace.log in the mod's files folder."))
+                .AddItem(new XUIToggleButton("Drift Shoes: Hide Behind Walls", x.Moveset_DriftShoesHideBehindWalls)
+                    .Describe("The shoes' glow, gem and drift effects fade out while a wall hides Sonic's feet from the camera. Not proven in play."))
+                .AddItem(new XUIToggleButton("Reflection Lookups Cached", x.Perf_ReflectionCache)
+                    .Describe("Field and method lookups by name are kept per type. Off: looked up every time (slower)."))
+                .AddItem(new XUIToggleButton("State Names Kept", x.Perf_StateNameCache)
+                    .Describe("Each character state name is made once. Off: made every time (more garbage)."))
+                .AddItem(new XUIToggleButton("Quiet Debug Helper", x.Perf_QuietDebug)
+                    .Describe("The debug helper makes less garbage each frame. Off: the old behaviour."));
+        }
+
+        // Every row of the Advanced section, in load order: the global multiplier has to stay above the others, it sets all of them, also while the settings are loaded
+        private static void AddAdvancedRows(XUISection s, XDebug x)
+        {
+            s
                 .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
                     .Describe("The speed of the first boost, in metres per second.")
                     .Title("Boost Base Speed (m/s)")
@@ -251,60 +337,19 @@ namespace P06X
                 .AddItem(new XUIFloatAdjuster("Drift exit burst", x.Drift_BurstPower, -0.1f, 0.1f, 1, 0f, NoLimit)
                     .Describe("Extra speed when you let go of the drift. 0 keeps the speed you have.")
                     .Title("Drift Exit Burst (x)")
-                    .Under(x.Moveset_Drift, v => v, false));
-
-            // The global multiplier has to stay above the others: it sets all of them, also while the settings are loaded
-            this.Menu.AddSection(new XUISection("Speed Multipliers"))
-                .AddItem(Multiplier("Global Speed Multiplier", x.EverySpeedMultiplier).Title("Everything")
-                    .Describe("Sets all the multipliers below at once. 1 is the normal speed."))
-                .AddItem(Multiplier("Ground", x.SM[SpeedType.Ground]).Describe("Running speed."))
-                .AddItem(Multiplier("Air", x.SM[SpeedType.Air]).Describe("Speed while jumping and falling."))
-                .AddItem(Multiplier("Spindash", x.SM[SpeedType.Spindash]).Title("Spin Dash").Describe("Spin dash speed."))
-                .AddItem(Multiplier("Flying", x.SM[SpeedType.Flying]).Describe("Flying and gliding speed."))
-                .AddItem(Multiplier("Climbing", x.SM[SpeedType.Climb]).Describe("Climbing speed."))
-                .AddItem(Multiplier("Homing", x.SM[SpeedType.Homing]).Title("Jump Dash").Describe("Speed of the dash in the air."))
-                .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing").Describe("How quickly you can turn after a homing attack."));
-
-            this.Menu.AddSection(new XUISection("Cheats"))
-                .AddItem(new XUIToggleButton("Always Invincible", x.Invincible).Describe("Nothing hurts you."))
-                .AddItem(new XUIToggleButton("Infinite Gauge", x.InfiniteGauge).Describe("The action gauge never runs out."))
-                .AddItem(new XUIToggleButton("Infinite Rings", x.InfiniteRings).Describe("You never run out of rings."))
-                .AddItem(new XUIToggleButton("Infinite Lives", x.InfiniteLives).Describe("You never run out of lives."))
-                .AddItem(new XUIToggleButton("Water immunity", x.Cheat_IgnoreWaterDeath).Title("Water Immunity").Describe("Deep water doesn't kill you."))
-                .AddItem(new XUIToggleButton("Faster Chain Jump", x.Cheat_ChainJumpZeroDelay).Describe("Jump from a chain jump pad at any time, without waiting."))
-                .AddItem(new XUIToggleButton("Maxed Out Gems", x.MaxedOutGems).Describe("All of Sonic's gems are at their highest level. Switch it on inside a stage."))
-                .AddItem(new XUIFunctionButton("Get All Gems", () => XDebug.Cheats.GetAllGems()).Describe("Gives Sonic every gem."))
-                .AddItem(new XUIFunctionButton("Get Light Memory Shard", () => XDebug.Cheats.GetLightMemoryShard()).Describe("Gives you the Light Memory Shard."))
-                .AddItem(new XUIFunctionButton("Get Lotus of Resilience", () => XDebug.Cheats.GetLotus()).Describe("Gives you the Lotus of Resilience."))
-                .AddItem(new XUIFunctionButton("Get Flame of Control", () => XDebug.Cheats.GetFlame()).Describe("Gives you the Flame of Control."))
-                .AddItem(new XUIFunctionButton("Get Sigil of Awakening", () => XDebug.Cheats.GetSigil()).Describe("Gives you the Sigil of Awakening."));
-
-            this.Menu.AddSection(new XUISection("Settings"))
-                .AddItem(new XUIToggleButton("Load automatically", x.Saving_AutoLoad).Title("Load Automatically").Describe("Loads your settings when the game starts."))
-                .AddItem(new XUIToggleButton("Save automatically", x.Saving_AutoSave).Title("Save Automatically").Describe("Saves your settings when you close this menu."))
-                .AddItem(new XUIFunctionButton("Save Settings", () => x.SaveSettings()).Describe("Saves everything in this menu now."))
-                .AddItem(new XUIFunctionButton("Load Settings", () => x.LoadSettings()).Describe("Goes back to the last saved settings."))
-                .AddItem(new XUIFunctionButton("All Moves Off", () => this.SwitchMoves(false))
-                    .Describe("Switches off the moves in Boost & Drift, Moves, Walls and Speed & Objects, Wall Run too, so the characters move as in the normal game. Level, camera and display options are not touched."))
-                .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
-                    .Title("All Moves to Default").Describe("Puts the moves in Boost & Drift, Moves, Walls and Speed & Objects back to how they are in a fresh install."))
-                .AddItem(new XUIFunctionButton("Reset to Defaults", delegate
-                {
-                    this.Menu.ResetToDefault();
-                    x.Log("All options are back to <color=#00ee00>default</color>", 2f, 16f);
-                }).Describe("Puts every option back to how it is in a fresh install."))
-                .AddItem(new XUIToggleButton("Version check", x.Other_CheckP06Version).Title("Version Check").Describe("Warns you when this P-06 version is not the one the mod was made for."));
-
-            this.Menu.AddSection(new XUISection("Developer"))
-                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
-                .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
-                .AddItem(new XUIFunctionButton("Edit drift pose", delegate
-                {
-                    XSonicPose.CreateFile();
-                    x.Log("Edit Plugins\\P06X\\drift_pose.txt, changes show while drifting", 5f, 14f);
-                }).Title("Edit Drift Pose").Describe("Creates drift_pose.txt in Plugins\\P06X. Changes in it show while you drift."))
-                .AddItem(new XUIToggleButton("Position Trace Log", x.Debug_PosTrace)
-                    .Describe("Writes pos_trace.log in Plugins\\P06X: where you are once a second of stage time, with the nearest way point in a bonus level and your state. The run before is kept as pos_trace_prev.log. For bug reports."));
+                    .Under(x.Moveset_Drift, v => v, false))
+                .AddItem(Multiplier("Global Speed Multiplier", x.EverySpeedMultiplier).Title("All Speeds (x)")
+                    .Describe("Sets all the speed multipliers below at once. 1 is the normal speed."))
+                .AddItem(Multiplier("Ground", x.SM[SpeedType.Ground]).Title("Ground Speed (x)").Describe("Running speed."))
+                .AddItem(Multiplier("Air", x.SM[SpeedType.Air]).Title("Air Speed (x)").Describe("Speed while jumping and falling."))
+                .AddItem(Multiplier("Spindash", x.SM[SpeedType.Spindash]).Title("Spin Dash Speed (x)").Describe("Spin dash speed."))
+                .AddItem(Multiplier("Flying", x.SM[SpeedType.Flying]).Title("Flying Speed (x)").Describe("Flying and gliding speed."))
+                .AddItem(Multiplier("Climbing", x.SM[SpeedType.Climb]).Title("Climbing Speed (x)").Describe("Climbing speed."))
+                .AddItem(Multiplier("Homing", x.SM[SpeedType.Homing]).Title("Jump Dash Speed (x)").Describe("Speed of the dash in the air."))
+                .AddItem(Multiplier("After H. Rotation", x.SMAfterHomingRotation).Title("Turning After Homing (x)").Describe("How quickly you can turn after a homing attack."))
+                .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
+                    .Describe("Experimental. Filters the camera's aim when the ground's slope changes. In our tests it made the aim jerkier when the frame rate is uneven, so it is off by default.")
+                    .Title("Smooth Slope Changes (Experimental)"));
         }
 
         // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
