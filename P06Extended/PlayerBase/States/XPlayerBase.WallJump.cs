@@ -272,10 +272,41 @@
             }
         }
 
-        /// <summary>Any wall can be clung to again, the same one too; the chain only makes each jump weaker.</summary>
+        // The floor last stood on, and when: running off its edge doesn't grab its own side
+        private static Collider lastGround;
+        private static float lastGroundTime = -1f;
+        public const float TallWallHeight = 1.5f;
+        public const float JustLeftTime = 0.6f;
+
+        public static void NoteGround()
+        {
+            if (!I.I.IsGrounded()) return;
+            RaycastHit below = I.RcH["RaycastHit"];
+            if (below.collider) { lastGround = below.collider; lastGroundTime = UnityEngine.Time.time; }
+        }
+
+        /// <summary>
+        /// Any wall can be clung to again, the same one too; the chain only makes each jump weaker. With the Realistic
+        /// style and "Only on Tall Walls", the wall must go on at least 1.5 m above the grab (so not a walkway's side
+        /// or a ledge just over the head), and it can't be the floor just run off.
+        /// </summary>
         public static bool WallAllowed(RaycastHit hit)
         {
-            return true;
+            if (!RealisticWallJump || XDebug.Instance.Moveset_WallJumpTallWalls == null || !XDebug.Instance.Moveset_WallJumpTallWalls.Value) return true;
+            if (hit.collider == null) return true;
+            Transform t = I.I.transform;
+            if (hit.collider == lastGround && UnityEngine.Time.time - lastGroundTime < JustLeftTime) return false;
+            // Straight at the wall, from higher up: the wall has to be there too
+            Vector3 into = -hit.normal; into.y = 0f;
+            if (into.sqrMagnitude < 0.01f) return false;
+            into.Normalize();
+            LayerMask mask = I.I.GetPropValue<LayerMask>("FrontalCol_Mask");
+            // Just behind the face: a top surface below that point means a ledge, not a wall
+            Vector3 behind = hit.point + Vector3.up * TallWallHeight - into * 0.3f;
+            if (Physics.Raycast(behind, Vector3.down, TallWallHeight - 0.2f, mask)) return false;
+            // In front of the face, 1.5 m up: the wall has to be hit there too
+            Vector3 front = hit.point + Vector3.up * TallWallHeight + into * -0.5f;
+            return Physics.Raycast(front, into, 1.2f, mask);
         }
 
         public void StateWallJumpEnd()

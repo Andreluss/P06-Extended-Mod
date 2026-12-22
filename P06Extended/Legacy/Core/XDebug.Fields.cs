@@ -167,6 +167,8 @@ namespace P06X
 
         /// <summary>0: Realistic (away from the wall, no climbing one wall). 1: Classic (as in 2.x).</summary>
         public XValue<int> Moveset_WallJumpStyle;
+        /// <summary>Realistic style: only walls that go on at least 1.5 m above the grab, never a ledge or the floor just left.</summary>
+        public XValue<bool> Moveset_WallJumpTallWalls;
 
         public XValue<bool> Moveset_Boost;
 

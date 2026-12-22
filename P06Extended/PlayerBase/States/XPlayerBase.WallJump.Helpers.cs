@@ -24,6 +24,7 @@
             // If is wall jumping already - I can't extend the state enum ...
             if (XI.WallJump.IsWallJumping) return false;
             if (I.I.IsGrounded()) XI.WallJump.Slipped = Vector3.zero;
+            NoteGround();
 
             if (!XDebug.Instance.Moveset_WallJumping.Value) return false;
 

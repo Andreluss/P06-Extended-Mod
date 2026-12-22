@@ -63,6 +63,8 @@ namespace P06X
                     .Hint("With the Realistic style you climb between two facing walls, not up a single one."))
                 .AddItem(new XUIChoice("Wall Jump Style", x.Moveset_WallJumpStyle, "Realistic", "Classic")
                     .Describe("Realistic: you jump clearly away from the wall, about as high as a normal jump, and less with each wall jump in a row; after three, or on the same wall twice, you have to land first. You slide down a wall after a short grip. Classic: the wall jump of P-06X 2.x, which climbs any wall."))
+                .AddItem(new XUIToggleButton("Wall Jump Only on Tall Walls", x.Moveset_WallJumpTallWalls)
+                    .Describe("Realistic style: you only hold on to a wall that goes on at least 1.5 m above your hands, so the side of a walkway, a low ledge or the edge of the floor you just ran off doesn't catch you. Off: any wall catches you."))
                 .AddItem(new XUIToggleButton("Spin Dash for Everyone", x.Moveset_SpinDash)
                     .HowTo("Tails, Knuckles, Rouge, Silver, Amy; Blaze, Omega; Elise", "Hold {Y} on the ground and let go. Blaze and Omega use {RT}, Elise uses {X}.")
                     .Describe("Charges up and rolls off at high speed, like Sonic's own spin dash.")
