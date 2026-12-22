@@ -272,6 +272,7 @@ namespace P06X
         public XValue<bool> Levels_FastRespawn;
         public XValue<bool> Levels_CompressTextures;
         public XValue<bool> Levels_SmoothLoading;
+        public XValue<bool> Levels_SettleHold; // read by the levels DLL by field name (Switches.Get, once per level build): play starts only after the level has finished setting up (off; missing = off)
         public XValue<bool> Effects_PreloadBoost;
         public XValue<bool> Levels_SafeBlocks;
         public XValue<bool> Levels_ConsistentCrystals;

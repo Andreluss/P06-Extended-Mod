@@ -301,6 +301,8 @@ namespace P06X
                     .Title("Compressed Pictures").Describe("The bonus levels' pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Takes effect at the next level load."))
                 .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
                     .Title("Smooth Loading").Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
+                .AddItem(new XUIToggleButton("Finish Loading Before Play", x.Levels_SettleHold)
+                    .Describe("In the Hidden Palace, play starts only when the level has finished setting up (boss, partner, water, sound), so the first seconds have no freezes. The loading screen stays up a few seconds longer, and after a death the picture stays black for those seconds. Takes effect at the next level load. Off: play starts as before."))
                 .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
                     .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost stutters less. Off: they are made on the first boost."))
                 .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)
