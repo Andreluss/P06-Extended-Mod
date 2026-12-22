@@ -67,7 +67,52 @@ namespace P06X
             if (!Physics.Raycast(pos, dir, out hit, reach, WallMask, QueryTriggerInteraction.Ignore)) return false;
             if (Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > Mathf.Sin(WallRunState.MaxWallTilt * Mathf.Deg2Rad)) return false;
             if (IsSlippery(hit.collider) || !WallAllowed(hit)) return false;
-            return true;
+            return IsRunWall(hit.collider);
+        }
+
+        // Only walls the level marks: a collider (or its object) named "wallrun_..." or a physics material named "P06X_WallRun...".
+        // Moveset_WallRunAnyWall (code only, default off) allows any tall wall, for tests.
+        public static bool IsRunWall(Collider c)
+        {
+            if (!c) return false;
+            if (XDebug.Instance.Moveset_WallRunAnyWall != null && XDebug.Instance.Moveset_WallRunAnyWall.Value) return true;
+            if (c.name.StartsWith("wallrun_", System.StringComparison.OrdinalIgnoreCase) || c.gameObject.name.StartsWith("wallrun_", System.StringComparison.OrdinalIgnoreCase)) return true;
+            return c.sharedMaterial && c.sharedMaterial.name.StartsWith("P06X_WallRun", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The run animation for the whole hold: the air state keeps asking for the fall, so every frame (after the game's own
+        // animation update, before the animator runs) its triggers are dropped and the run blend tree is held.
+        public void WallRunAnimate()
+        {
+            if (!WallRun.Active) return;
+            var anim = I.I.Animator;
+            foreach (var t in new[] { "On Air Fall", "On Jump", "On Land", "On Ground" }) anim.ResetTrigger(t);
+            anim.SetFloat("Y Vel", 0f); anim.SetFloat("Jump Animation", 0f); anim.SetFloat("Speed", WallRun.Speed); anim.SetFloat("Run Walk Animation", 0f);
+            var st = anim.GetCurrentAnimatorStateInfo(0); var next = anim.GetNextAnimatorStateInfo(0);
+            if (!st.IsName("Movement (Blend Tree)") && !next.IsName("Movement (Blend Tree)")) anim.CrossFadeInFixedTime("Movement (Blend Tree)", 0.08f, 0);
+        }
+
+        // Camera hold: upright, out from the wall and behind him, looking a little ahead along the run. Blends in over 0.25 s
+        // and back to the game's camera over 0.4 s after the hold.
+        static float camW; static Vector3 camN, camDir;
+        [HarmonyPatch(typeof(PlayerCamera), "LateUpdate")]
+        public class WallRun_Camera
+        {
+            public static void Postfix(PlayerCamera __instance)
+            {
+                if (XI == null || I == null || I.I == null) return;
+                var w = XI.WallRun;
+                if (w.Active) { camN = w.Normal; camDir = w.Dir; }
+                camW = Mathf.MoveTowards(camW, w.Active ? 1f : 0f, Time.deltaTime / (w.Active ? 0.25f : 0.4f));
+                if (camW <= 0f || camDir == Vector3.zero) return;
+                Vector3 p = I.I.transform.position;
+                Vector3 want = p - camDir * 5.2f + camN * 2.6f + Vector3.up * 0.9f; // near his height, so the lean reads
+                Quaternion look = Quaternion.LookRotation((p + camDir * 5f + Vector3.up * 0.7f) - want, Vector3.up);
+                var t = __instance.transform;
+                float k = Mathf.SmoothStep(0f, 1f, camW);
+                t.position = Vector3.Lerp(t.position, want, k);
+                t.rotation = Quaternion.Slerp(t.rotation, look, k);
+            }
         }
 
         void TryStartWallRun()
@@ -126,9 +171,7 @@ namespace P06X
             Vector3 lean = Vector3.Slerp(Vector3.up, n, WallRunState.Tilt / 90f);
             I.Vec["ForwardMeshRotation"] = w.Dir; I.Vec["UpMeshRotation"] = lean;
             I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(w.Dir, lean);
-            var anim = I.I.Animator;
-            anim.ResetTrigger("On Air Fall");
-            if (!anim.GetCurrentAnimatorStateInfo(0).IsName("Movement (Blend Tree)")) anim.SetTrigger("On Ground");
+            I.I.Animator.ResetTrigger("On Air Fall");
             w.Longest = Mathf.Max(w.Longest, t);
         }
 

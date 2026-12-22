@@ -174,11 +174,13 @@ namespace P06X
 
         public XValue<bool> Moveset_Drift;
         public XValue<bool> Moveset_HardDrift;
+        public XValue<int> Moveset_DriftShoes; // 0 off, 1 Gold Runes, 2 Energy Sole
         public XValue<bool> Moveset_BoostCurveStick;
         public XValue<bool> Debug_BoostTrace;
         public XValue<bool> Moveset_DriftGripAtSpeed;
         public XValue<bool> Moveset_StayDownOverBumps;
         public XValue<bool> Moveset_WallRun; // experiment, code only (XPlayerBase.WallRun)
+        public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
 
         public XValue<bool> Moveset_SpinDash;
 

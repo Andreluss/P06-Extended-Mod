@@ -181,6 +181,9 @@ namespace P06X
             {
                 this.Log("Wall jump only on tall walls " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
+            {
+            }, 1);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
             {
             }, 0);
@@ -383,6 +386,10 @@ namespace P06X
             this.Moveset_WallRun = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Wall Run (experiment) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, false);
+            this.Moveset_WallRunAnyWall = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Wall Run on any wall (test) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
             this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
             {
