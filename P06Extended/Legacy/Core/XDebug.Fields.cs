@@ -177,6 +177,7 @@ namespace P06X
         public XValue<int> Moveset_DriftShoes; // 0 off, 1 Gold Runes, 2 Energy Sole
         public XValue<bool> Moveset_BoostCurveStick;
         public XValue<bool> Debug_BoostTrace;
+        public XValue<bool> Debug_PosTrace; // code only, on for the playtests (off for the release): pos_trace.log, one line per second of stage time (XPosTrace)
         public XValue<bool> Moveset_DriftGripAtSpeed;
         public XValue<bool> Moveset_StayDownOverBumps;
         public XValue<bool> Moveset_WallRun; // experiment, code only (XPlayerBase.WallRun)
