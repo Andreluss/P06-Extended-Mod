@@ -38,9 +38,9 @@
             public int Runs; public float Longest; // for tests
             public string LastEnd = "";
             // Easy Wall Run (XPlayerBase.WallRun.Easy.cs)
-            public bool Easy, Books, FromGround;
+            public bool Easy, Books, FromGround, Leaving;
             public Vector3 Plane;
-            public float Lane, Bulge, Miss, Away, GroundRate, LastGround = float.NaN, HoldUntil = -1f;
+            public float Lane, Bulge, Miss, Away, GroundRate, LastGround = float.NaN, HoldUntil = -1f, LeaveT;
         }
         public WallRunState WallRun = new WallRunState();
 
@@ -123,7 +123,7 @@
                     }
                     else { camN = w.Normal; camDir = w.Dir; }
                 }
-                camW = Mathf.MoveTowards(camW, w.Active ? 1f : 0f, Time.deltaTime / (w.Active ? 0.25f : 0.4f));
+                camW = Mathf.MoveTowards(camW, w.Active && !(easy && w.Leaving) ? 1f : 0f, Time.deltaTime / (easy ? 0.6f : w.Active ? 0.25f : 0.4f)); // Easy: 0.6 s each way, so no single frame turns the aim far
                 if (camW <= 0f || camDir == Vector3.zero) { camAnchorOk = false; return; }
                 Vector3 p = I.I.transform.position;
                 if (easy)

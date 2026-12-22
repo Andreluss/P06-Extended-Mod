@@ -103,7 +103,7 @@
             var w = WallRun;
             w.Easy = true; w.Books = IsBooksWall(hit.collider); w.Plane = hit.point;
             w.Lane = Mathf.Max(Vector3.Dot(pos - hit.point, w.Normal), 0.3f); w.Bulge = 0f; w.Miss = 0f; w.Away = 0f;
-            w.GroundRate = 0f; w.LastGround = float.NaN; w.FromGround = false; w.HoldUntil = -1f;
+            w.GroundRate = 0f; w.LastGround = float.NaN; w.FromGround = false; w.HoldUntil = -1f; w.Leaving = false;
         }
 
         [HarmonyPatch(typeof(SonicNew), "StateGround")]
@@ -155,9 +155,41 @@
             KeepWallRunEasy();
         }
 
+        // Steering off a book wall: still held (no fall state), he moves out from the wall at LeaveOut m/s and down onto the surface
+        // below (the helix bank), following it while it is too steep to stand on, and lands running on the first ground he can
+        // stand on (normal y over 0.5) with his speed along it, so a drift held from the wall starts at once. After 1 s the air
+        // state takes over.
+        public const float LeaveOut = 7f, LeaveDown = 10f, LeaveMax = 1f;
+        void LeaveWall()
+        {
+            var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, k = Time.time - w.LeaveT;
+            if (k > LeaveMax) { EndWallRun("steered off (air)"); return; }
+            Vector3 cur = body.position, p = cur + w.Normal * (LeaveOut * dt);
+            RaycastHit g; bool ground = Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out g, 8f, WallMask, QueryTriggerInteraction.Ignore);
+            if (ground && cur.y - g.point.y <= 0.15f + LeaveDown * dt && g.normal.y > 0.5f)
+            {
+                // land: on the ground, running along it at his speed
+                p.y = g.point.y + 0.02f;
+                Vector3 along = Vector3.ProjectOnPlane(w.Dir, g.normal).normalized; Vector3 v = along * w.Speed;
+                EndWallRun("steered off");
+                body.position = p; I.I.transform.position = p; body.velocity = v;
+                I.Vec["AirMotionVelocity"] = v; I.Flt["CurSpeed"] = w.Speed;
+                I.I.transform.rotation = Quaternion.LookRotation(Flat(v) == Vector3.zero ? w.Dir : Flat(v), Vector3.up);
+                I.Vec["UpMeshRotation"] = g.normal; I.Vec["ForwardMeshRotation"] = along; I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(along, g.normal);
+                I.I.StateMachine.ChangeState(I.I.GetState("StateGround"));
+                return;
+            }
+            if (ground) p.y = Mathf.Max(g.point.y + 0.02f, cur.y - LeaveDown * dt); else p.y = cur.y - LeaveDown * dt;
+            body.position = p; I.I.transform.position = p;
+            Vector3 vel = w.Dir * w.Speed; body.velocity = vel; I.Vec["AirMotionVelocity"] = vel; I.Flt["CurSpeed"] = w.Speed;
+            Vector3 lean = Vector3.Slerp(Vector3.up, w.Normal, WallRunState.Tilt / 90f * Mathf.Clamp01(1f - k / 0.25f));
+            I.Vec["ForwardMeshRotation"] = w.Dir; I.Vec["UpMeshRotation"] = lean; I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(w.Dir, lean);
+        }
+
         void KeepWallRunEasy()
         {
             var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime; ReadBand();
+            if (w.Leaving) { LeaveWall(); return; }
             Vector3 cur = body.position, pos = I.I.transform.position + Vector3.up * 0.4f;
             int mask = WallMask;
 
@@ -237,13 +269,7 @@
                 if (w.FromGround && t < 0.3f) w.Vy = Mathf.Max(w.Vy, 3f);
                 // the stick held away from the wall drops him back to the floor, running along the wall
                 w.Away = Vector3.Dot(StickWorld(), w.Normal) > 0.5f ? w.Away + dt : 0f;
-                if (w.Away > AwayTime)
-                {
-                    Vector3 off = w.Dir * w.Speed + w.Normal * 2f + Vector3.up * Mathf.Min(w.Vy, 0f);
-                    EndWallRun("steered off"); body.velocity = off; I.Vec["AirMotionVelocity"] = off; I.Flt["CurSpeed"] = w.Speed;
-                    I.I.transform.rotation = Quaternion.LookRotation(w.Dir, Vector3.up);
-                    return;
-                }
+                if (w.Away > AwayTime) { w.Leaving = true; w.LeaveT = Time.time; LeaveWall(); return; }
             }
             else
             {
