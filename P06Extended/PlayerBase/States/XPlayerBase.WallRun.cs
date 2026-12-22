@@ -40,7 +40,7 @@
             // Easy Wall Run (XPlayerBase.WallRun.Easy.cs)
             public bool Easy, Books, FromGround;
             public Vector3 Plane;
-            public float Lane, Bulge, Miss, Away, GroundRate, LastGround = float.NaN;
+            public float Lane, Bulge, Miss, Away, GroundRate, LastGround = float.NaN, HoldUntil = -1f;
         }
         public WallRunState WallRun = new WallRunState();
 

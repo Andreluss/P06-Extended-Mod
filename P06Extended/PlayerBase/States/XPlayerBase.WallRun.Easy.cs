@@ -17,11 +17,12 @@
     ///     floor, and a capsule sweep from the old to the new position ends the run in place if it would cross a collider.
     /// On walls named "wallrun_books_..." (the helix book walls) also:
     ///  3b. no same-wall lockout between pieces;
-    ///  4. no time limit and no returning gravity: he settles into a band 1.5-3 m above the ground under him and follows the
-    ///     ramp down; low drag (BooksDrag), so boost speed lasts. Ends on A (jump off), the stick held away from the wall for
+    ///  4. no time limit and no returning gravity: his feet settle 4.3-5.2 m above the floor 2.5 m out from the wall (the helix
+    ///     ramp; never above 6.4) and follow the ramp down; things sticking out every few metres keep the wider lane between them; low drag (BooksDrag), so boost speed lasts. Ends on A (jump off), the stick held away from the wall for
     ///     0.25 s (he drops back to the carpet, running along it), too slow, or the wall really ending;
     ///  5. starting from the ground: running at the wall run's Min Speed or more, a book wall within reach at a grazing angle,
-    ///     and boosting or the stick leaning toward the wall: he rides up onto it over a short rise. Running alongside with no
+    ///     and boosting or the stick leaning toward the wall: he rides up onto it over a short rise. Running up a steep bank (ground
+    ///     steeper than ~53 deg) whose top meets a book wall starts it too, with his own upward speed and no hop. Running alongside with no
     ///     boost and the stick neutral or away never starts it.
     /// For the levels DLL (falling books): WallRunActive, WallRunPoint, WallRunNormal, WallRunDir, updated every physics step.
     /// </summary>
@@ -35,7 +36,20 @@
         public const float EasyTurnRate = 240f;  // deg/s
         public const float EasyGrace = 0.2f;     // s of missed rays
         public const float BooksDrag = 1f;       // m/s lost per second on book walls
-        public const float BandLow = 1.5f, BandHigh = 3f; // m above the ground under him, book walls
+        // book walls: his feet settle between BandLow and BandHigh above the floor 2.5 m out from the wall (the helix ramp, not the
+        // bank at the wall's foot) and never go above BandTop. Test override: env P06X_WALLRUN_BAND="low,high,top".
+        public static float BandLow = 4.3f, BandHigh = 5.2f, BandTop = 6.4f;
+        public const float FloorOut = 2.5f;
+        public const float BulgeHold = 1f;       // s the wider lane is kept after the last thing sticking out (pilasters every 8 m: no bobbing)
+        public const float SteepY = 0.6f;        // ground normal y under this (steeper than ~53 deg) whose top meets a book wall: start from it
+        static bool bandRead;
+        static void ReadBand()
+        {
+            if (bandRead) return; bandRead = true;
+            var e = System.Environment.GetEnvironmentVariable("P06X_WALLRUN_BAND"); if (string.IsNullOrEmpty(e)) return;
+            var p = e.Split(','); float a, b, c;
+            if (p.Length == 3 && float.TryParse(p[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out a) && float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out b) && float.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out c)) { BandLow = a; BandHigh = b; BandTop = c; }
+        }
         public const float AwayTime = 0.25f;     // s of stick away from the wall to drop off
         public const float MaxBulge = 0.75f;     // m, how far out from the wall something may stick and still be passed
         const float WidenRate = 8f, NarrowRate = 3f, LookAheadTime = 0.15f;
@@ -71,7 +85,7 @@
             var w = WallRun;
             w.Easy = true; w.Books = IsBooksWall(hit.collider); w.Plane = hit.point;
             w.Lane = Mathf.Max(Vector3.Dot(pos - hit.point, w.Normal), 0.3f); w.Bulge = 0f; w.Miss = 0f; w.Away = 0f;
-            w.GroundRate = 0f; w.LastGround = float.NaN; w.FromGround = false;
+            w.GroundRate = 0f; w.LastGround = float.NaN; w.FromGround = false; w.HoldUntil = -1f;
         }
 
         [HarmonyPatch(typeof(SonicNew), "StateGround")]
@@ -87,36 +101,45 @@
 
         void TryStartFromGround()
         {
-            var w = WallRun;
+            var w = WallRun; ReadBand();
             if (Time.time - w.EndTime < 0.5f || I.I.GetState() != "Ground") return;
             var body = I.I._Rigidbody; Vector3 v = body.velocity, flat = new Vector3(v.x, 0, v.z); float speed = flat.magnitude;
             if (speed < WallRunState.MinSpeed) return;
             Vector3 fwd = flat / speed, side = Vector3.Cross(Vector3.up, fwd);
             Vector3 pos = I.I.transform.position + Vector3.up * 0.6f;
             float ahead = Mathf.Max(WallRunState.Reach * 1.5f, speed * Time.fixedDeltaTime * 4f);
-            RaycastHit hit = default(RaycastHit); bool found = false;
-            foreach (var s in new[] { 1f, -1f })
+            RaycastHit hit = default(RaycastHit); bool found = false, steep = false;
+            // running up a steep bank whose top meets a book wall (the helix): the wall is up the slope
+            Vector3 gn = I.RcH["RaycastHit"].normal;
+            if (gn.y < SteepY && gn.y > 0.1f)
             {
-                if ((FindRunWall(pos, side * s, WallRunState.Reach + 0.4f, out hit) || FindRunWall(pos, (fwd * 0.866f + side * s * 0.5f).normalized, ahead, out hit)) && IsBooksWall(hit.collider)) { found = true; break; }
+                Vector3 upSlope = -Flat(gn);
+                foreach (float hgt in new[] { 0.6f, 1.6f, 2.6f })
+                    if (FindRunWall(I.I.transform.position + Vector3.up * hgt, upSlope, 3.5f, out hit) && IsBooksWall(hit.collider)) { found = steep = true; break; }
             }
+            if (!found)
+                foreach (var s in new[] { 1f, -1f })
+                {
+                    if ((FindRunWall(pos, side * s, WallRunState.Reach + 0.4f, out hit) || FindRunWall(pos, (fwd * 0.866f + side * s * 0.5f).normalized, ahead, out hit)) && IsBooksWall(hit.collider)) { found = true; break; }
+                }
             if (!found) return;
             Vector3 n = Flat(hit.normal); if (n == Vector3.zero) return;
             float into = -Vector3.Dot(fwd, n);
             if (into < -0.2f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return;
             bool boosting = BoostState != null && BoostState.IsBoosting;
             bool lean = Vector3.Dot(StickWorld(), -n) > 0.35f;
-            if (!boosting && !lean) return;
+            if (!boosting && !lean && !steep) return;
             I.I.StateMachine.ChangeState(I.I.GetState("StateAir"));
             w.Active = true; w.Wall = hit.collider; w.Normal = n; w.StartTime = Time.time; w.Runs++;
-            w.Dir = Flat(Vector3.ProjectOnPlane(fwd, n)); w.Speed = speed; w.Vy = 3f;
-            InitEasy(hit, pos); w.FromGround = true;
-            Vector3 p = body.position + Vector3.up * 0.15f; body.position = p; I.I.transform.position = p;
+            w.Dir = Flat(Vector3.ProjectOnPlane(fwd, n)); w.Speed = speed; w.Vy = steep ? Mathf.Clamp(v.y, 0f, 8f) : 3f;
+            InitEasy(hit, pos); w.FromGround = !steep; w.Lane = Mathf.Max(w.Lane, Vector3.Dot(body.position - hit.point, n));
+            if (!steep) { Vector3 p = body.position + Vector3.up * 0.15f; body.position = p; I.I.transform.position = p; }
             KeepWallRunEasy();
         }
 
         void KeepWallRunEasy()
         {
-            var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime;
+            var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime; ReadBand();
             Vector3 cur = body.position, pos = I.I.transform.position + Vector3.up * 0.4f;
             int mask = WallMask;
 
@@ -164,6 +187,8 @@
                 need = w.Bulge; // a wall across, still far: keep the lane, it ends when it is near
             }
             if (beside > 0f) need = Mathf.Max(need, w.Bulge);
+            if (need > 0.01f) w.HoldUntil = Time.time + BulgeHold;
+            if (need < w.Bulge && Time.time < w.HoldUntil) need = w.Bulge; // several in a row: keep the wider lane between them
             w.Bulge = Mathf.MoveTowards(w.Bulge, Mathf.Min(need, MaxBulge + 0.1f), (need > w.Bulge ? WidenRate : NarrowRate) * dt);
             float lane = WallRunState.Gap + w.Bulge;
             w.Lane = w.Lane > lane ? Mathf.MoveTowards(w.Lane, lane, 15f * dt) : lane;
@@ -174,12 +199,13 @@
             if (w.Books)
             {
                 RaycastHit g;
-                if (Physics.Raycast(cur + Vector3.up * 0.5f, Vector3.down, out g, 8f, mask, QueryTriggerInteraction.Ignore))
+                if (Physics.Raycast(cur + w.Normal * FloorOut + Vector3.up * 1f, Vector3.down, out g, 14f, mask, QueryTriggerInteraction.Ignore) || Physics.Raycast(cur + Vector3.up * 0.5f, Vector3.down, out g, 10f, mask, QueryTriggerInteraction.Ignore))
                 {
                     if (!float.IsNaN(w.LastGround)) w.GroundRate = Mathf.Lerp(w.GroundRate, (g.point.y - w.LastGround) / dt, 1f - Mathf.Exp(-dt / 0.15f));
                     w.LastGround = g.point.y;
                     float h = cur.y - g.point.y, want = (Mathf.Clamp(h, BandLow, BandHigh) - h) / 0.3f + w.GroundRate;
                     w.Vy = Mathf.MoveTowards(w.Vy, Mathf.Clamp(want, -8f, 7f), 30f * dt);
+                    if (h > BandTop - 0.3f && w.Vy > w.GroundRate) w.Vy = w.GroundRate;
                 }
                 else { w.Vy -= 25f * 0.3f * dt; w.LastGround = float.NaN; }
                 if (w.FromGround && t < 0.3f) w.Vy = Mathf.Max(w.Vy, 3f);
@@ -207,9 +233,17 @@
             RaycastHit c;
             if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.up, out c, 2f, mask, QueryTriggerInteraction.Ignore)) { p.y = Mathf.Min(p.y, c.point.y - 0.9f); if (w.Vy > 0f) w.Vy = 0f; }
             if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out c, 0.6f, mask, QueryTriggerInteraction.Ignore)) p.y = Mathf.Max(p.y, c.point.y);
+            if (w.Books && !float.IsNaN(w.LastGround)) p.y = Mathf.Min(p.y, w.LastGround + BandTop);
             Vector3 move = p - cur;
             if (move.sqrMagnitude > 1e-6f && Physics.CapsuleCast(cur + Vector3.up * 0.05f, cur + Vector3.up * 0.55f, 0.2f, move.normalized, move.magnitude, mask, QueryTriggerInteraction.Ignore))
-            { EndWallRun("blocked"); return; }
+            {
+                // keep his distance from the wall this step (coming up off the bank, or something the rays missed) and try again
+                float dc = Vector3.Dot(cur - w.Plane, w.Normal), dp = Vector3.Dot(p - w.Plane, w.Normal);
+                if (dp < dc) { p += w.Normal * (dc - dp); w.Lane = Mathf.Max(w.Lane, dc); }
+                move = p - cur;
+                if (move.sqrMagnitude > 1e-6f && Physics.CapsuleCast(cur + Vector3.up * 0.05f, cur + Vector3.up * 0.55f, 0.2f, move.normalized, move.magnitude, mask, QueryTriggerInteraction.Ignore))
+                { EndWallRun("blocked"); return; }
+            }
             body.position = p; I.I.transform.position = p;
             Vector3 vel = w.Dir * w.Speed + Vector3.up * w.Vy;
             body.velocity = vel; I.Vec["AirMotionVelocity"] = vel; I.Flt["CurSpeed"] = w.Speed;
