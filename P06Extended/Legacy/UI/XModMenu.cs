@@ -139,6 +139,8 @@ namespace P06X
                     .Describe("Switches on everything in this section."));
 
             this.Menu.AddSection(new XUISection("Boost"))
+                .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
+                    .Describe("While boosting, ground that curves up into you (a loop, a half-pipe, a banked wall) holds you on it, harder the faster you go. Flat ground, ramp tops and crests are not changed, so you still launch off them."))
                 .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)
                     .Describe("The speed of the first boost, in metres per second."))
                 .AddItem(new XUIFloatAdjuster("Speed Limit", x.Boost_MaxSpeed, -2f, 2f, 0, 0f, NoLimit)
