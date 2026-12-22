@@ -100,6 +100,8 @@ namespace P06X
                     .Describe("In sharp turns of the bonus levels the camera swings smoothly round ahead of you, so you see the bend before you reach it. Moving the camera yourself pauses it for 2 seconds. Off: the normal camera."))
                 .AddItem(new XUIToggleButton("Guided Camera: Lock Stick Direction", x.Levels_GuidedCameraLock)
                     .Describe("While the guided camera turns, a held stick keeps pointing the same way in the world (as in Generations and Unleashed) until you let go or move it. Off: the stick follows the camera as usual."))
+                .AddItem(new XUIToggleButton("Waterfall Splash", x.Levels_WaterfallSplash)
+                    .Describe("Running or jumping through a waterfall in the bonus levels throws a burst of spray and mist with a splash sound, and drips trail you for a moment; waterfalls also get a soft roar. Off: you pass through silently."))
                 .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
                     .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase."))
                 .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
