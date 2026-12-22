@@ -185,6 +185,7 @@ namespace P06X
             this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
             {
             }, 1);
+            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 3);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
             {
             }, 0);

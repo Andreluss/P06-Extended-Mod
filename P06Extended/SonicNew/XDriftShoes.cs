@@ -284,6 +284,7 @@
                 glowR.sharedMaterial = GlowMat(glowTex); glowR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; glowR.receiveShadows = false; go.layer = effectsLayer;
             }
             catch (Exception e) { Note("glow mesh: " + e.Message); }
+            try { BuildEchoes(tris[soleSlot], foot, local, shoe.sharedMesh.uv); } catch (Exception e) { Note("echoes: " + e.Message); }
             // the rest of the shoe, depth only, on the same layer just before the glow: so the far shoe's glow never shows through the near shoe
             try
             {
@@ -394,6 +395,7 @@
                 var mats = shoe.sharedMaterials; if (mats.Length > soleSlot && mats[soleSlot] == solePaint) { mats[soleSlot] = soleOrig; shoe.sharedMaterials = mats; }
             }
             if (glowR) { Destroy(glowR.sharedMaterial); Destroy(glowR.gameObject); } glowR = null;
+            if (echoMesh != null) foreach (var m in echoMesh) if (m) Destroy(m); echoMesh = null; if (echoMat) Destroy(echoMat); echoMat = null; echoLogged = false;
             if (depthR) { Destroy(depthR.sharedMaterial); Destroy(depthR.gameObject); } depthR = null;
             if (solePaint) Destroy(solePaint); // the painted textures stay cached for the next Sonic (one style at a time)
             solePaint = null; paintTex = glowTex = null; soleSlot = -1; feet = null; built = -1;
@@ -446,6 +448,86 @@
             seenK = Mathf.MoveTowards(seenK, want, Time.deltaTime / .08f);
             return seenK;
         }
+        // ---- Sole Echoes (F12 "Sole Echoes" under Drift Shoes, Moveset_DriftShoeEchoes: Off / 1 / 2 / 4 / 6) ----
+        // While drifting, today's glow shell shows as a pale outline just off the shoe: the effects camera that draws it does not get
+        // the drift's FOV kick and roll (they go to the main, skybox and outline cameras only), so it projects the sole a little
+        // further out from the screen centre. That offset is intended (the author likes it) and stays. The echoes continue it: copy i
+        // is the sole outline mapped i more times by the same screen mapping (scale and roll about the screen centre, measured each
+        // frame from the two cameras at the feet's depth), so shoe, outline, echo 1, echo 2... read as one evenly spaced fan, each
+        // copy fainter and 8% smaller. With no measurable offset they fall back to one shoe length apart along the velocity.
+        // The copies are rigid per foot (the sole in its foot bone's space, from the build pose) and drawn with Graphics.DrawMesh on
+        // the effects layer: no skinning, no per-frame allocations, nothing at all while the echoes, the shoes or the drift are off.
+        Mesh[] echoMesh; Vector3[] echoCentre; Material echoMat; MaterialPropertyBlock echoProps; Camera effCam, mainCam; Rigidbody body; bool echoLogged;
+        public static float EchoShrink = .08f, EchoSpacingTime = .0063f, EchoMaxSpacing = .3f;
+        static readonly int ColorId = Shader.PropertyToID("_Color"), TintId = Shader.PropertyToID("_TintColor");
+        static int EchoCount()
+        {
+            var v = XDebug.Instance?.Moveset_DriftShoeEchoes; int c = v == null ? 3 : v.Value;
+            return c <= 0 ? 0 : c == 1 ? 1 : c == 2 ? 2 : c == 3 ? 4 : 6;
+        }
+        void BuildEchoes(int[] soleTris, int[] foot, Vector3[] local, Vector2[] uv)
+        {
+            if (!glowR) return;
+            echoMesh = new Mesh[feet.Length]; echoCentre = new Vector3[feet.Length];
+            for (int k = 0; k < feet.Length; k++)
+            {
+                var map = new Dictionary<int, int>(); var vs = new List<Vector3>(); var us = new List<Vector2>(); var ts = new List<int>();
+                for (int t = 0; t + 2 < soleTris.Length; t += 3)
+                {
+                    if (foot[soleTris[t]] != k || foot[soleTris[t + 1]] != k || foot[soleTris[t + 2]] != k) continue;
+                    for (int q = 0; q < 3; q++)
+                    {
+                        int o = soleTris[t + q], n;
+                        if (!map.TryGetValue(o, out n)) { n = vs.Count; map[o] = n; vs.Add(local[o]); us.Add(uv.Length == local.Length ? uv[o] : Vector2.zero); }
+                        ts.Add(n);
+                    }
+                }
+                if (vs.Count == 0) continue;
+                var m = new Mesh { name = "X_DriftSoleEcho" }; m.SetVertices(vs); m.SetUVs(0, us); m.colors = Enumerable.Repeat(Color.white, vs.Count).ToArray(); m.SetTriangles(ts, 0); m.RecalculateBounds();
+                echoMesh[k] = m; echoCentre[k] = m.bounds.center;
+            }
+            echoMat = new Material(glowR.sharedMaterial); echoProps = new MaterialPropertyBlock();
+            effCam = Camera.allCameras.FirstOrDefault(cm => cm.name == "EffectsCamera"); var pb = GetComponent<PlayerBase>(); body = pb ? pb._Rigidbody : null;
+            Note("echoes built: " + string.Join(", ", echoMesh.Select(m => m ? m.vertexCount + " verts" : "none").ToArray()) + ", effects camera " + (effCam ? "found" : "missing"));
+        }
+        void DrawEchoes(float seen)
+        {
+            int n = EchoCount();
+            if (n == 0 || echoMesh == null || !echoMat || !glowR || !glowR.enabled || drift < .05f || seen <= 0) return;
+            if (!mainCam || !mainCam.isActiveAndEnabled) mainCam = Camera.main;
+            // the screen mapping from the main camera to the effects camera at the feet's depth, as a complex number z = scale * e^(i roll)
+            float zr = 1, zi = 0; bool screen = false;
+            if (mainCam && effCam && effCam.isActiveAndEnabled)
+            {
+                Vector3 c0 = feet[0].Bone ? feet[0].Bone.position : transform.position; float d = mainCam.WorldToViewportPoint(c0).z;
+                if (d > .1f)
+                {
+                    var w = mainCam.ViewportToWorldPoint(new Vector3(.75f, .5f, d)); var e = effCam.WorldToViewportPoint(w);
+                    float ux = .25f * mainCam.aspect, ex = (e.x - .5f) * effCam.aspect, ey = e.y - .5f;
+                    zr = ex / ux; zi = ey / ux; float lam = Mathf.Sqrt(zr * zr + zi * zi);
+                    screen = Mathf.Abs(lam - 1) > .004f || Mathf.Abs(zi) > .004f;
+                    if (!echoLogged) { echoLogged = true; Note("echoes: main fov " + mainCam.fieldOfView.ToString("0.0") + ", effects fov " + effCam.fieldOfView.ToString("0.0") + ", main roll " + mainCam.transform.eulerAngles.z.ToString("0.0") + ", effects roll " + effCam.transform.eulerAngles.z.ToString("0.0") + ", screen scale " + lam.ToString("0.000") + ", turn " + (Mathf.Atan2(zi, zr) * Mathf.Rad2Deg).ToString("0.00") + " deg"); }
+                }
+            }
+            float lamAll = Mathf.Sqrt(zr * zr + zi * zi), turn = Mathf.Atan2(zi, zr) * Mathf.Rad2Deg;
+            Vector3 vel = body ? body.velocity : Vector3.zero; float sp = vel.magnitude;
+            if (!screen && sp < 3f) return;
+            Color baseC = glowR.sharedMaterial.GetColor(glowCull ? ColorId : TintId);
+            for (int k = 0; k < feet.Length; k++)
+            {
+                var mesh = echoMesh[k]; if (!mesh || !feet[k].Bone) continue;
+                Matrix4x4 bone = feet[k].Bone.localToWorldMatrix; Vector3 cl = echoCentre[k];
+                for (int i = 1; i <= n; i++)
+                {
+                    float lam = screen ? Mathf.Pow(lamAll, i) : 1, s = Mathf.Max(.2f, 1 - EchoShrink * i) / lam, a = drift * (1 - i / (float)(n + 1));
+                    Matrix4x4 m = bone * Matrix4x4.Translate(cl) * Matrix4x4.Scale(new Vector3(s, s, s)) * Matrix4x4.Translate(-cl);
+                    if (screen) m = effCam.cameraToWorldMatrix * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, turn * i), new Vector3(lam, lam, 1)) * effCam.worldToCameraMatrix * m;
+                    else m = Matrix4x4.Translate(-vel / sp * Mathf.Min(sp * EchoSpacingTime, EchoMaxSpacing) * i) * m;
+                    echoProps.SetColor(glowCull ? ColorId : TintId, new Color(baseC.r * a, baseC.g * a, baseC.b * a, baseC.a));
+                    Graphics.DrawMesh(mesh, m, echoMat, effectsLayer, null, 0, echoProps, false, false);
+                }
+            }
+        }
         int checkAt;
         void Tick()
         {
@@ -465,6 +547,7 @@
                 float k = Mathf.Lerp(GlowAddIdle, GlowAddDrift, drift) * GlowScale * (1 - .1f * drift + .1f * drift * Mathf.Sin(Time.time * 9)) * seen;
                 glowR.sharedMaterial.SetColor(glowCull ? "_Color" : "_TintColor", glowCull ? new Color(k, k, k, 1) : new Color(k * .5f, k * .5f, k * .5f, 1));
             }
+            DrawEchoes(seen);
             // the painted sole itself a little over-bright (the shader takes colours over 1), more while drifting
             if (solePaint && solePaint.HasProperty("_Color")) { float l = Mathf.Lerp(LitIdle, LitDrift, drift); solePaint.SetColor("_Color", new Color(l, l, l, 1)); }
             if (solePaint && hasGlow) { float b = Mathf.Lerp(GlowIdle, GlowDrift, drift) * GlowScale * (1 - .12f * drift + .12f * drift * Mathf.Sin(Time.time * 9)); solePaint.SetColor("_GlowColor", new Color(b, b, b, 1)); }

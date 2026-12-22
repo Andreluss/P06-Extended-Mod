@@ -175,6 +175,7 @@ namespace P06X
         public XValue<bool> Moveset_Drift;
         public XValue<bool> Moveset_HardDrift;
         public XValue<int> Moveset_DriftShoes; // 0 off, 1 Gold Runes, 2 Energy Sole
+        public XValue<int> Moveset_DriftShoeEchoes; // F12 "Sole Echoes": 0 off (today's single outline), extra copies 1, 2, 4 (default), 6
         public XValue<bool> Moveset_DriftShoesHideBehindWalls; // code only: the shoes' glow, gem and drift effects fade out while a wall hides Sonic's feet from the camera (off: not proven in play, the look is final)
         public XValue<bool> Moveset_BoostCurveStick;
         public XValue<bool> Debug_BoostTrace;
