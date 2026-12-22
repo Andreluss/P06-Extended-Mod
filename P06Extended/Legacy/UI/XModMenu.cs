@@ -158,10 +158,7 @@ namespace P06X
                     .Title("Smooth Zoom at Walls"))
                 .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
                     .Describe("Being tested. On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
-                    .Title("Smooth Camera on Slopes and Steps"))
-                .AddItem(new XUIToggleButton("Camera: Soft Height Follow", x.Camera_SoftHeight)
-                    .Describe("Being tested. On slopes and steps the camera's height follows you smoothly instead of copying every step at once. It never falls more than a metre further behind than the normal camera. Off: the game's camera height.")
-                    .Title("Soft Height Follow"));
+                    .Title("Smooth Camera on Slopes and Steps"));
 
             this.Menu.AddSection(new XUISection("Bonus Levels"))
                 .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)

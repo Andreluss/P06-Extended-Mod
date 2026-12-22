@@ -198,7 +198,7 @@ namespace P06X
         public XValue<bool> Moveset_DoubleJump;
         public XValue<int> Moveset_DoubleJumpStyle; // F12 "Double Jump Style": 0 Back Flip (default), 1 Twist, 2 Grind Trick (was Somersault: Sonic has no "Flip" state, it fell back to the back flip), 3 Rainbow Pose, 4 Spring Pose
         public XValue<bool> Camera_NormalSmooth; // F12 "Camera: Smooth Slope Changes", OFF (bot: more aim jolts, not fewer): the point the camera looks at no longer jumps when the ground normal changes (XCameraNormalSmooth)
-        public XValue<bool> Camera_SoftHeight; // F12 "Camera: Soft Height Follow", off until proven: the camera height band follows a smoothed target height (XCameraSoftHeight)
+        public XValue<bool> Camera_SoftHeight; // no longer read (merged into Camera_NormalSmooth 23 Dec; kept so saved settings load). Was: F12 "Camera: Soft Height Follow", off until proven: the camera height band follows a smoothed target height (XCameraSoftHeight)
         public XValue<bool> Camera_CollisionEase; // F12 "Camera: Ease Collision Zoom", on: after the camera is pulled in front of a wall it comes back out at 6 m/s, and a one-step pull-in is ignored (XCameraCollisionEase)
         public XValue<bool> Moveset_AfterHomingUnstick; // code only, on: a player held in After Homing for over 1.5 s without moving drops into the normal fall
         public XValue<bool> Moveset_DoubleJumpAfterHoming; // code only, on: the double jump comes back after each homing hit, and once per air stretch after a jump dash
