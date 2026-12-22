@@ -20,7 +20,7 @@
             private const float BufferFor = 0.15f;  // s an early A press is kept
             // A short hop (e.g. A with the stick to the side where no rail is to switch to) peaked 0.2 m up and the same rail took
             // him back 0.2 s after the press, while already falling (bot T34, rail at (103, 216, -1268)). So for this long the rail
-            // just left is not taken again at all while he is still within this distance of where he left it, across the rail.
+            // just left is not taken again at all, while he is in the jump and still within this distance of where he left it, across the rail.
             // Other rails stay open, so a switch or a jump to a rail beside it works as before.
             private const float NoRecatchAtAll = 0.35f, NearRail = 0.6f;
 
@@ -54,7 +54,7 @@
                 {
                     if (!On || RailSys == null || RailSys != left || Time.time - leftAt > NoRecatch) return true;
                     if (__instance.GetState() == "Grinding") return true;
-                    if (Time.time - leftAt < NoRecatchAtAll &&
+                    if (Time.time - leftAt < NoRecatchAtAll && __instance.GetState() == "Jump" &&
                         Vector3.ProjectOnPlane(__instance.transform.position - leftPos, leftAlong).magnitude < NearRail) return false;
                     return __instance._Rigidbody.velocity.y <= 0.5f; // still going up: not caught again
                 }
