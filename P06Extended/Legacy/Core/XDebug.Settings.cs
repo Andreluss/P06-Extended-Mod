@@ -228,6 +228,14 @@ namespace P06X
             {
                 this.Log("Unstick from stone " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_VoidNet = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Void net " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+            }, false);
+            this.Levels_FloorGuard = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Floor guard " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_FallSlabs = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Falling floor slabs " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

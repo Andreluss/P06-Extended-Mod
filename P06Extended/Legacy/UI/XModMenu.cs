@@ -136,6 +136,11 @@ namespace P06X
                 .AddItem(new XUIFunctionButton("All Moves On", () => this.SwitchMoves(true))
                     .Describe("Switches on everything in this section."));
 
+            this.Menu.AddSection(new XUISection("Levels: Safety"))
+                .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
+                    .Describe("In the bonus levels, if you fall out behind a wall or through a gap into the void, you are put back where you left the level. Takes effect from the next level load or retry. Off: such falls are only logged."))
+                .AddItem(new XUIToggleButton("Floor Guard", x.Levels_FloorGuard)
+                    .Describe("In the bonus levels, if you slip through a floor or step through a wall with nothing under you, you are put back on the floor next to it. Off: no rescue."));
             this.Menu.AddSection(new XUISection("Boost"))
                 .AddItem(new XUIToggleButton("Drift Grip Holds at Speed", x.Moveset_DriftGripAtSpeed)
                     .Describe("Above 35 m/s the drift turns faster in step with the speed (up to twice), so the same stick angle makes the same arc at boost speed instead of a wider one."))

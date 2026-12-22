@@ -272,6 +272,8 @@ namespace P06X
         public XValue<bool> Levels_ConsistentCrystals;
         public XValue<bool> Levels_Unstick;
         public XValue<bool> Levels_FallSlabs;
+        public XValue<bool> Levels_VoidNet; // read by the levels DLL (by field name) when a level is built: on = the void net returns you from falls behind walls, off = it only logs (off)
+        public XValue<bool> Levels_FloorGuard; // read by the levels DLL every physics step: off switches its whole floor guard off (rescue, wall rule, logs) (on)
         public XValue<bool> Levels_AggressiveShadows;
         public XValue<bool> Levels_CameraHints;
         public XValue<bool> Levels_GuidedCamera;
