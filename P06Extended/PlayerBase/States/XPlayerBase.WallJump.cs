@@ -27,12 +27,12 @@
             public static readonly float GripTime = 0.25f;      // held still, then sliding down
             public static readonly float SlideSpeed = 3f;       // reached at the end of the hold
             // Height of each wall jump since the last landing, as a share of a normal jump's; after these, no kick up at all
-            public static readonly float[] ChainHeight = { 1f, 0.7f, 0.45f, 0.25f };
+            public static readonly float[] ChainHeight = { 1.15f, 0.8f, 0.5f, 0.25f };
             public static readonly float SlideTiring = 0.35f;   // the slide gets this much faster per wall jump in the chain
             public static readonly float NoSteerTime = 0.2f;    // after the jump the stick can't turn you back to the wall yet
             // Push away from the wall: weaker than the Classic 25 m/s, so you only reach another wall if you steer to it
             // (about 2.8 m before the stick works again; a wall 5 m away is reached only by holding toward it)
-            public static readonly float PushStrength = 14f;
+            public static readonly float PushStrength = 16f;
 
             // Instance state
             public bool IsWallJumping = false;
@@ -277,6 +277,9 @@
         private static float lastGroundTime = -1f;
         public const float TallWallHeight = 1.5f;
         public const float JustLeftTime = 0.6f;
+        // Dropping off an edge slowly, the face just below it can still be grabbed for a moment, to save yourself
+        public const float GraceTime = 0.3f;
+        public const float GraceSpeed = 12f;
 
         public static void NoteGround()
         {
@@ -295,7 +298,12 @@
             if (!RealisticWallJump || XDebug.Instance.Moveset_WallJumpTallWalls == null || !XDebug.Instance.Moveset_WallJumpTallWalls.Value) return true;
             if (hit.collider == null) return true;
             Transform t = I.I.transform;
-            if (hit.collider == lastGround && UnityEngine.Time.time - lastGroundTime < JustLeftTime) return false;
+            if (hit.collider == lastGround && UnityEngine.Time.time - lastGroundTime < JustLeftTime)
+            {
+                // Run off at speed: never its lip. Dropped off slowly: its face can be grabbed for a moment.
+                float flat = new Vector2(I.I._Rigidbody.velocity.x, I.I._Rigidbody.velocity.z).magnitude;
+                return flat < GraceSpeed && UnityEngine.Time.time - lastGroundTime < GraceTime;
+            }
             // Straight at the wall, from higher up: the wall has to be there too
             Vector3 into = -hit.normal; into.y = 0f;
             if (into.sqrMagnitude < 0.01f) return false;
@@ -303,7 +311,7 @@
             LayerMask mask = I.I.GetPropValue<LayerMask>("FrontalCol_Mask");
             // Just behind the face: a top surface below that point means a ledge, not a wall
             Vector3 behind = hit.point + Vector3.up * TallWallHeight - into * 0.3f;
-            if (Physics.Raycast(behind, Vector3.down, TallWallHeight - 0.2f, mask)) return false;
+            if (Physics.Raycast(behind, Vector3.down, TallWallHeight + 0.15f, mask)) return false;
             // In front of the face, 1.5 m up: the wall has to be hit there too
             Vector3 front = hit.point + Vector3.up * TallWallHeight + into * -0.5f;
             return Physics.Raycast(front, into, 1.2f, mask);
