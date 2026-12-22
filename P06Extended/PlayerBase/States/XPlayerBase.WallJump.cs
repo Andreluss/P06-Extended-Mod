@@ -160,7 +160,23 @@
             {
                 float part = Mathf.Clamp01((Time.time - WallJump.Time - WallJumpState.GripTime) / Mathf.Max(0.01f, WallJumpState.MaxWaitTime - WallJumpState.GripTime));
                 float tired = 1f + WallJumpState.SlideTiring * WallJump.Chain;
-                held += Vector3.down * (WallJumpState.SlideSpeed * tired * part * dt);
+                float drop = WallJumpState.SlideSpeed * tired * part * dt;
+                // The slide moves the player by hand, so it must not go through a floor under the feet (a breakable
+                // glass floor, a deck): on reaching one the cling ends there and the player lands on it as usual
+                RaycastHit floor;
+                LayerMask ground = I.I.GetPropValue<LayerMask>("Collision_Mask");
+                if (Physics.Raycast(held + Vector3.up * 0.3f, Vector3.down, out floor, 0.3f + 0.25f + drop + 0.05f, ground, QueryTriggerInteraction.Ignore)
+                    && floor.collider != WallJump.WallCollider && floor.normal.y > 0.5f)
+                {
+                    held.y = Mathf.Max(held.y - drop, floor.point.y + 0.25f);
+                    I.I.transform.position = held;
+                    I.I._Rigidbody.position = held;
+                    WallJump.LastPosition = held;
+                    WallJump.Slipped = WallJump.Normal;
+                    LetGoOfWall();
+                    return false;
+                }
+                held += Vector3.down * drop;
                 WallJump.LocalPosition = WallJump.Wall.InverseTransformPoint(held);
             }
             WallJump.LastPosition = held;
