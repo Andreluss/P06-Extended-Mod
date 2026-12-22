@@ -79,6 +79,31 @@ namespace P06X
             {
                 this.Speedo_GameObject.SetActive(true);
                 float num = X_GetActualPlayerSpeedForward();
+                if (this.Perf_QuietDebug != null && this.Perf_QuietDebug.Value)
+                {
+                    // Same text as below, but only rebuilt when the shown number changes, and without new strings:
+                    // one format per colour step (101 steps, made once), filled in by TextMeshPro itself.
+                    if (num == this._speedoShown) return;
+                    this._speedoShown = num;
+                    if (this._speedoFormats == null)
+                    {
+                        this._speedoFormats = new string[101];
+                        for (int i = 0; i <= 100; i++)
+                        {
+                            float k = i / 100f;
+                            this._speedoFormats[i] = "Speed: <color=#" + ColorUtility.ToHtmlStringRGB(new Color(2f * (1f - k), 2f * k, 0f)) + ">{0:2}</color>";
+                        }
+                        this._speedoMax = "Speed: <color=#" + ColorUtility.ToHtmlStringRGB(new Color(2f * (1f - 1f), 2f * 1f, 0f)) + ">" + XDebug.Cfg.Speedo.MaxDisplayableSpeed.ToString("0.0") + "+</color>";
+                    }
+                    if (num > XDebug.Cfg.Speedo.MaxDisplayableSpeed)
+                    {
+                        if (!ReferenceEquals(this.Speedo_Text.text, this._speedoMax)) this.Speedo_Text.text = this._speedoMax;
+                        return;
+                    }
+                    int step = Mathf.Clamp(Mathf.RoundToInt(num), 0, 100);
+                    this.Speedo_Text.SetText(this._speedoFormats[step], num);
+                    return;
+                }
                 float num2 = num / 100f;
                 string text = ColorUtility.ToHtmlStringRGB(new Color(2f * (1f - num2), 2f * num2, 0f));
                 string text2 = ((num <= XDebug.Cfg.Speedo.MaxDisplayableSpeed) ? num.ToString("0.00") : (XDebug.Cfg.Speedo.MaxDisplayableSpeed.ToString("0.0") + "+"));
@@ -89,6 +114,12 @@ namespace P06X
                 this.Speedo_GameObject.SetActive(false);
             }
         }
+
+        private float _speedoShown = -1f;
+        private string[] _speedoFormats;
+        private string _speedoMax;
+        private Rewired.Player _rinput;
+        private RInput _rinputOwner;
 
         private float ActualSpeed = 0f;
         private static readonly int PositionSampleCount = 10;
@@ -138,6 +169,12 @@ namespace P06X
 
         private Rewired.Player GetRInput()
         {
+            if (this.Perf_QuietDebug != null && this.Perf_QuietDebug.Value)
+            {
+                RInput ri = Singleton<RInput>.Instance;
+                if (this._rinput == null || !ReferenceEquals(ri, this._rinputOwner)) { this._rinputOwner = ri; this._rinput = ri.Get<Rewired.Player>("P"); }
+                return this._rinput;
+            }
             return Singleton<RInput>.Instance.Get<Rewired.Player>("P");
         }
     }

@@ -391,6 +391,18 @@ namespace P06X
             {
                 this.Log("Wall Run on any wall (test) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
+            this.Perf_ReflectionCache = new XValue<bool>(delegate (bool on)
+            {
+                P06X.Helpers.ReflectionExtensions.CacheLookups = on;
+            }, true);
+            this.Perf_StateNameCache = new XValue<bool>(delegate (bool on)
+            {
+                XStateNames.On = on;
+            }, true);
+            this.Perf_QuietDebug = new XValue<bool>(delegate (bool on)
+            {
+                this._speedoShown = -1f;
+            }, true);
             this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost Trace Log " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

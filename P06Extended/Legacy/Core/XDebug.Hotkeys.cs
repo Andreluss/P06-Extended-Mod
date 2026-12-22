@@ -150,10 +150,10 @@ namespace P06X
 
         private void HandleCharacterSwitch()
         {
-            if (Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetButton("Left Trigger"))
+            if (this.GetRInput().GetButton("Left Trigger"))
             {
                 bool flag = false;
-                if (this.Other_CharacterSwitch.Value && this.PrevDPadX == 0f && Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X") != 0f)
+                if (this.Other_CharacterSwitch.Value && this.PrevDPadX == 0f && this.GetRInput().GetAxis("D-Pad X") != 0f)
                 {
                     this.CurrentCharIdx = 0;
                     for (int i = 0; i < this.Characters.Length; i++)
@@ -164,7 +164,7 @@ namespace P06X
                             break;
                         }
                     }
-                    this.CurrentCharIdx = (this.CurrentCharIdx + ((Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X") > 0f) ? 1 : (this.Characters.Length - 1))) % this.Characters.Length;
+                    this.CurrentCharIdx = (this.CurrentCharIdx + ((this.GetRInput().GetAxis("D-Pad X") > 0f) ? 1 : (this.Characters.Length - 1))) % this.Characters.Length;
                     flag = true;
                 }
                 if (flag)
@@ -173,11 +173,11 @@ namespace P06X
                     this.XSwitchTo(this.Characters[this.CurrentCharIdx].Item1, this.Characters[this.CurrentCharIdx].Item2, XDebug.Finder<PlayerBase>.Instance);
                 }
             }
-            else if (!Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetButtonUp("Left Trigger"))
+            else if (!this.GetRInput().GetButtonUp("Left Trigger"))
             {
                 this.JustUsedLeftTrigger = false;
             }
-            this.PrevDPadX = Singleton<RInput>.Instance.Get<Rewired.Player>("P").GetAxis("D-Pad X");
+            this.PrevDPadX = this.GetRInput().GetAxis("D-Pad X");
             if (!this.Other_CharacterSwitch.Value)
             {
                 // the number keys do nothing

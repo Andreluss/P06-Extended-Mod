@@ -45,6 +45,9 @@ namespace P06X
             private void Update()
             {
                 if (!XSingleton<XDebug>.Instance.Other_Hotkeys.Value) return;
+                // Perf_QuietDebug: read the bound value only while its keys are held (reading it each frame made garbage)
+                if (XSingleton<XDebug>.Instance.Perf_QuietDebug != null && XSingleton<XDebug>.Instance.Perf_QuietDebug.Value
+                    && this.LogType != XDebug.DebugFloat.LogT.Constant && !Input.GetKey(this.Plus) && !Input.GetKey(this.Minus)) return;
                 this.Value = this.BindToVariable();
                 bool flag = false;
                 if (Input.GetKey(this.Plus))

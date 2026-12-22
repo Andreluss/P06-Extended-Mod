@@ -198,6 +198,7 @@
     <Compile Include="PlayerBase\XPlayerBase.cs" />
     <Compile Include="SonicNew\XSonicNew.cs" />
     <Compile Include="XSplashScreens.cs" />
+    <Compile Include="XStateNames.cs" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
