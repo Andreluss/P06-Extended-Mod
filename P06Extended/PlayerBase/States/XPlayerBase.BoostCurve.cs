@@ -18,10 +18,14 @@ namespace P06X
         /// If he lifts off a concave surface without jumping, the surface is looked for within 2 m along the last normal and
         /// the hold goes on while it is there. Never while jumping (0.3 s), after a spring, dash panel or launcher (0.5 s), on a
         /// rail, clinging, hurt or stomping.
+        /// The drift counts as being on the ground. Over a gentle crest or kink (the ground ahead within 1.5 m below
+        /// and turned less than 12° away) the boost follows the ground instead of flying off it; a ramp top, a real crest
+        /// or an edge (more than 12°, or nothing below) launches as before.
         /// </summary>
         public class BoostCurve
         {
-            public const float MaxPull = 40f, FullHoldKappa = 1f / 30f, Window = 3f, Crease = 25f, Reach = 2f;
+            public const float MaxPull = 40f, FullHoldKappa = 1f / 30f, Window = 3f, Crease = 25f, Reach = 2f, GlueAngle = 12f, GlueDepth = 1.5f;
+            public int Glued; // for tests
             public Vector3 Normal;
             public Vector3[] Ns = new Vector3[16], Ps = new Vector3[16]; public int Count; // the last ground samples, newest last
             public float Kappa, JumpTime = -9f, LaunchTime = -9f;
@@ -53,6 +57,27 @@ namespace P06X
             c.Kappa = Vector3.Dot(n1 - n0, along) < 0f ? k : -k;
         }
 
+        /// <summary>Over a gentle convex kink the boost would carry him straight on into the air: turn the velocity onto the ground ahead instead.</summary>
+        private void FollowGentleCrest(BoostCurve c, Rigidbody body, RaycastHit hit)
+        {
+            Vector3 v = body.velocity; float speed = v.magnitude;
+            if (speed < 1f) return;
+            Vector3 n = hit.normal;
+            Vector3 ahead = transform.position + v * Time.fixedDeltaTime;
+            LayerMask mask = I.I.GetPropValue<LayerMask>("Collision_Mask");
+            RaycastHit next;
+            if (!Physics.Raycast(ahead + n * 0.5f, -n, out next, 0.5f + 0.25f + BoostCurve.GlueDepth, mask, QueryTriggerInteraction.Ignore)) return; // an edge: off he goes
+            float turn = Vector3.Angle(n, next.normal);
+            if (turn < 0.5f || turn > BoostCurve.GlueAngle) return;                // flat, or a real crest or ramp top
+            if (Vector3.Dot(next.normal - n, v) <= 0f) return;                       // concave: the hold above handles it
+            Vector3 along = Vector3.ProjectOnPlane(v, next.normal);
+            if (along.sqrMagnitude < 0.01f) return;
+            Vector3 nv = along.normalized * speed;
+            float change = (nv - v).magnitude;
+            body.velocity = nv; c.Glued++;
+            c.MaxCorrection = Mathf.Max(c.MaxCorrection, change); c.Total += change; c.Steps++;
+        }
+
         private void HugCurvedGround()
         {
             var c = CurveState;
@@ -62,13 +87,15 @@ namespace P06X
             if (!XDebug.Instance.Moveset_BoostCurveStick.Value || I.I is SnowBoard) return;
             var body = I.I._Rigidbody;
 
-            if (state == "Ground" && I.I.IsGrounded())
+            bool drifting = XSonicNew.XInstance != null && XSonicNew.XInstance.Drift.Active;
+            if ((state == "Ground" || drifting) && I.I.IsGrounded())
             {
                 c.LeftByJump = false;
                 RaycastHit hit = I.RcH["RaycastHit"];
                 if (hit.normal == Vector3.zero) return;
                 c.Normal = hit.normal;
                 AddSample(c, hit.normal, hit.point);
+                if (Time.time - c.JumpTime > 0.3f && Time.time - c.LaunchTime > 0.5f) FollowGentleCrest(c, body, hit);
             }
             else if (state == "Air" && !c.LeftByJump && c.Kappa > 0f && Time.time - c.JumpTime > 0.3f)
             {
