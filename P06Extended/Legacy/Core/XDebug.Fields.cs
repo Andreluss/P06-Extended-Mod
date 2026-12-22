@@ -176,6 +176,8 @@ namespace P06X
         public XValue<bool> Moveset_HardDrift;
         public XValue<bool> Moveset_BoostCurveStick;
         public XValue<bool> Debug_BoostTrace;
+        public XValue<bool> Moveset_DriftGripAtSpeed;
+        public XValue<bool> Moveset_StayDownOverBumps;
 
         public XValue<bool> Moveset_SpinDash;
 
@@ -261,6 +263,9 @@ namespace P06X
         public XValue<bool> Levels_GuidedCamera;
         public XValue<bool> Levels_GuidedCameraLock;
         public XValue<bool> Levels_WaterfallSplash;
+        public XValue<bool> Levels_WaterTint;
+        public XValue<bool> Levels_BookPiles;
+        public XValue<bool> Levels_StartGrace;
 
         // Read by the bonus-level DLL through reflection; keep the names
         public XValue<bool> Levels_ChaseCheckpoints;

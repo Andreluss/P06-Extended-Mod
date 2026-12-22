@@ -248,6 +248,18 @@ namespace P06X
             {
                 this.Log("Waterfall splash " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_WaterTint = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Water tint " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_BookPiles = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Book piles " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_StartGrace = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Start grace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_ChaseCheckpoints = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Chase Checkpoints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
@@ -359,6 +371,14 @@ namespace P06X
             this.Moveset_Drift = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_DriftGripAtSpeed = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Drift Grip Holds at Speed " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Moveset_StayDownOverBumps = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Boost and Drift Stay Down Over Bumps " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
             {

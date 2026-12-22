@@ -24,12 +24,13 @@ namespace P06X
         /// </summary>
         public class BoostCurve
         {
-            public const float MaxPull = 40f, FullHoldKappa = 1f / 30f, Window = 3f, Crease = 25f, Reach = 2f, GlueAngle = 12f, GlueDepth = 1.5f;
+            public const float MaxPull = 40f, FullHoldKappa = 1f / 30f, Window = 3f, Crease = 25f, Reach = 2f, GlueAngle = 15f, GlueDepth = 1.5f;
             public int Glued; // for tests
             public Vector3 Normal;
             public Vector3[] Ns = new Vector3[16], Ps = new Vector3[16]; public int Count; // the last ground samples, newest last
             public float Kappa, JumpTime = -9f, LaunchTime = -9f;
             public bool LeftByJump;
+            public float GroundTime = -9f;
             public float MaxCorrection, Total; public int Steps; // for tests: the biggest velocity change made, and how many steps acted
         }
         public BoostCurve CurveState = new BoostCurve();
@@ -102,6 +103,73 @@ namespace P06X
             c.MaxCorrection = Mathf.Max(c.MaxCorrection, change); c.Total += change; c.Steps++;
         }
 
+        /// <summary>
+        /// "Boost and Drift Stay Down Over Bumps" (Moveset_StayDownOverBumps): the game's ground check reaches 0.5 m and
+        /// does not grow with speed, so at boost speed a seam, a slab step or a gentle crest lifts him off for a few frames
+        /// (Ground/Air flicker, and a drift ends there). When the ground is still under him, within 0.6 m plus how far a
+        /// 20° drop falls away in one step at his speed, and he moves along it (under GlueAngle, 15°, off its surface,
+        /// its tilt within 25° of the last ground), he is put back on it at the same speed. Ramps, real crests and edges
+        /// with nothing below still launch.
+        /// </summary>
+        public bool StayDownOverBump(Vector3 up)
+        {
+            if (!XDebug.Instance.Moveset_StayDownOverBumps.Value || up == Vector3.zero) return false;
+            var body = I.I._Rigidbody;
+            Vector3 v = body.velocity;
+            float speed = v.magnitude;
+            if (speed < 1f) return false;
+            float reach = 0.6f + speed * Time.fixedDeltaTime * 0.364f; // tan 20°
+            LayerMask mask = I.I.GetPropValue<LayerMask>("Collision_Mask");
+            RaycastHit hit;
+            if (!Physics.Raycast(body.position + up * 0.3f, -up, out hit, reach + 0.3f, mask, QueryTriggerInteraction.Ignore)) return false;
+            if (Vector3.Angle(hit.normal, up) > 25f || Vector3.Angle(hit.normal, Vector3.up) > 75f) return false;
+            if (Mathf.Abs(Vector3.Dot(v / speed, hit.normal)) > Mathf.Sin(BoostCurve.GlueAngle * Mathf.Deg2Rad)) return false;
+            Vector3 p = hit.point + hit.normal * 0.25f;
+            I.I.transform.position = p; body.position = p;
+            body.velocity = Vector3.ProjectOnPlane(v, hit.normal).normalized * speed;
+            I.RcH["RaycastHit"] = hit;
+            return true;
+        }
+
+        /// <summary>
+        /// The game's ground check is one 0.5 m ray straight down from the pivot. While boosting or drifting on the ground,
+        /// when it misses (a crack between floor slabs, a small step down, a gentle crest at speed), look again with the
+        /// speed-scaled reach of StayDownOverBump; if the ground is there, he counts as grounded and the running or drift
+        /// state puts him on it, so he does not flip to the air for a frame.
+        /// </summary>
+        [HarmonyLib.HarmonyPatch(typeof(PlayerBase), "IsGrounded")]
+        public class StayDown_IsGrounded
+        {
+            public static void Postfix(PlayerBase __instance, ref bool __result)
+            {
+                if (__result || XI == null || I == null || I.I != __instance || !XDebug.Instance.Moveset_StayDownOverBumps.Value) return;
+                bool drifting = XSonicNew.XInstance != null && XSonicNew.XInstance.Drift.Active;
+                if (!drifting && !XI.BoostState.IsBoosting) return;
+                string state = __instance.GetState();
+                if (state != "Ground" && !(drifting && state == "Slide")) return;
+                RaycastHit hit;
+                if (!XI.FindGroundBelow(__instance.transform.up, out hit)) return;
+                I.RcH["RaycastHit"] = hit;
+                __result = true;
+            }
+        }
+
+        public bool FindGroundBelow(Vector3 up, out RaycastHit hit)
+        {
+            hit = default(RaycastHit);
+            var body = I.I._Rigidbody;
+            Vector3 v = body.velocity;
+            float speed = v.magnitude;
+            if (speed < 1f) return false;
+            float reach = 0.6f + speed * Time.fixedDeltaTime * 0.364f; // tan 20°
+            LayerMask mask = I.I.GetPropValue<LayerMask>("Collision_Mask");
+            Vector3 from = I.I.transform.position + up * 0.3f;
+            if (!Physics.Raycast(from, -up, out hit, reach + 0.3f, mask, QueryTriggerInteraction.Ignore)
+                && !Physics.SphereCast(from, 0.2f, -up, out hit, reach + 0.1f, mask, QueryTriggerInteraction.Ignore)) return false;
+            if (Vector3.Angle(hit.normal, up) > 25f || Vector3.Angle(hit.normal, Vector3.up) > 75f) return false;
+            return Mathf.Abs(Vector3.Dot(v / speed, hit.normal)) <= Mathf.Sin(BoostCurve.GlueAngle * Mathf.Deg2Rad);
+        }
+
         private void HugCurvedGround()
         {
             var c = CurveState;
@@ -121,12 +189,18 @@ namespace P06X
             bool airborne = false;
             if ((state == "Ground" || drifting) && I.I.IsGrounded())
             {
-                c.LeftByJump = false;
+                c.LeftByJump = false; c.GroundTime = Time.time;
                 RaycastHit hit = I.RcH["RaycastHit"];
                 if (hit.normal == Vector3.zero) return;
                 c.Normal = hit.normal;
                 AddSample(c, hit.normal, hit.point);
                 if (c.Kappa <= 0f && Time.time - c.JumpTime > 0.3f && Time.time - c.LaunchTime > 0.5f) FollowGentleCrest(c, body, hit); // not inside a curve: a facet edge there is not a crest
+            }
+            else if (state == "Air" && !c.LeftByJump && Time.time - c.GroundTime < 0.25f && Time.time - c.JumpTime > 0.3f
+                     && Time.time - c.LaunchTime > 0.5f && StayDownOverBump(c.Normal))
+            {
+                Trace("stayed down over a bump", traceVel, body.velocity);
+                return; // the game lands him on the next step
             }
             else if (state == "Air" && !c.LeftByJump && c.Kappa > 0f && Time.time - c.JumpTime > 0.3f)
             {

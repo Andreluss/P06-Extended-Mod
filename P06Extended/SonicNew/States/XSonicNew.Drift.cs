@@ -28,6 +28,7 @@ namespace P06X
             // Steering
             public const float FullSteerAngle = 45f;
             public const float WideTurnSpeed = 25f;
+            public const float GripSpeed = 35f, GripMax = 2f;
             public const float TurnResponse = 9f;
             public const float SwingThreshold = -0.5f;
             public const float SwingTime = 0.12f;
@@ -169,7 +170,7 @@ namespace P06X
             FollowDriftWithCamera();
             DriftEffects.UpdateDrift(Drift.Side, Drift.Speed, Drift.Charge);
 
-            if (!II.IsGrounded())
+            if (!II.IsGrounded() && !XPlayerBase.XI.StayDownOverBump(normal))
             {
                 II.StateMachine.ChangeState(II.GetState("StateAir"));
             }
@@ -246,6 +247,10 @@ namespace P06X
             if (!hard) Drift.StickSide = 0;
             Drift.Hard = hard ? Mathf.Clamp01((Drift.HardTime - DriftState.HardHold) / DriftState.HardRamp)
                               : Mathf.MoveTowards(Drift.Hard, 0f, Time.fixedDeltaTime / DriftState.HardRamp);
+            // "Drift Grip Holds at Speed": a fixed turn rate makes the arc wider the faster he goes (radius = speed / rate),
+            // so above GripSpeed the rate grows with the speed and each stick angle keeps its radius, up to GripMax times
+            if (XDebug.Instance.Moveset_DriftGripAtSpeed.Value)
+                turnSpeed *= Mathf.Clamp(Drift.Speed / DriftState.GripSpeed, 1f, DriftState.GripMax);
             turnSpeed = Mathf.Lerp(turnSpeed, Mathf.Max(turnSpeed, DriftState.HardTurnSpeed), Drift.Hard);
 
             Drift.TurnRate = Mathf.Lerp(Drift.TurnRate, turnSpeed * Drift.Side,

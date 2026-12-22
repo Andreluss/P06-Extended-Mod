@@ -102,6 +102,12 @@ namespace P06X
                     .Describe("While the guided camera turns, a held stick keeps pointing the same way in the world (as in Generations and Unleashed) until you let go or move it. Off: the stick follows the camera as usual."))
                 .AddItem(new XUIToggleButton("Waterfall Splash", x.Levels_WaterfallSplash)
                     .Describe("Running or jumping through a waterfall in the bonus levels throws a burst of spray and mist with a splash sound, and drips trail you for a moment; waterfalls also get a soft roar. Off: you pass through silently."))
+                .AddItem(new XUIToggleButton("Water Tint (raised pools)", x.Levels_WaterTint)
+                    .Describe("Raised pools and basins in Hidden Palace show a calm teal water surface instead of a broken mirror that slides around as the camera turns. Off: the game's own reflection on every pool."))
+                .AddItem(new XUIToggleButton("Book Piles", x.Levels_BookPiles)
+                    .Describe("Stacks of books in the library burst apart when you run through them, with a puff of golden dust and a thump, and never slow you down. Off: the piles are not placed."))
+                .AddItem(new XUIToggleButton("Start Grace", x.Levels_StartGrace)
+                    .Describe("For the first seconds after a level start or respawn, and while you stand at the start, the shadow enemies near the start hold their fire. Off: they can shoot the moment you appear."))
                 .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
                     .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase."))
                 .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
@@ -141,6 +147,10 @@ namespace P06X
                     .Describe("Switches on everything in this section."));
 
             this.Menu.AddSection(new XUISection("Boost"))
+                .AddItem(new XUIToggleButton("Boost and Drift Stay Down Over Bumps", x.Moveset_StayDownOverBumps)
+                    .Describe("At boost speed a seam, slab step or gentle crest in the floor no longer shoots Sonic off for a few frames or ends the drift. Ramps, real crests and edges still launch him."))
+                .AddItem(new XUIToggleButton("Drift Grip Holds at Speed", x.Moveset_DriftGripAtSpeed)
+                    .Describe("Above 35 m/s the drift turns faster in step with the speed (up to twice), so the same stick angle makes the same arc at boost speed instead of a wider one."))
                 .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)
                     .Describe("For finding boost problems: while boosting, every change between running, air and drift, and every correction of the curve hold, goes to boost_trace.log in the mod's files folder."))
                 .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
