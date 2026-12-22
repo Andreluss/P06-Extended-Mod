@@ -1,0 +1,224 @@
+﻿namespace P06X
+{
+    using HarmonyLib;
+    using UnityEngine;
+    using Helpers;
+
+    /// <summary>
+    /// "Easy Wall Run" (Moveset_WallRunEasy, F12 under Wall Run, default on; off = the wall run exactly as before). The author
+    /// and their sister: running on the helix library's book walls should be effortless, with no snapping, stopping or flipping
+    /// through surfaces, and boosting along the wall should put you on it. On every wall run:
+    ///  1. the wall normal turns toward the hit normal at most EasyTurnRate deg/s instead of copying it (facet and pilaster
+    ///     changes no longer snap the direction, the lean or the camera); the camera hold also low-passes its offsets;
+    ///  2. something sticking out of the wall up to MaxBulge (0.75 m) is passed: the gap to the wall widens smoothly before it
+    ///     and closes after it; only a real wall across the path ends the run ("blocked ahead");
+    ///  3. 0.2 s of missed rays before "wall ended" (he keeps going along the wall meanwhile);
+    ///  6. never through a surface: the position stays at the lane from the filtered wall plane, under any ceiling and above the
+    ///     floor, and a capsule sweep from the old to the new position ends the run in place if it would cross a collider.
+    /// On walls named "wallrun_books_..." (the helix book walls) also:
+    ///  3b. no same-wall lockout between pieces;
+    ///  4. no time limit and no returning gravity: he settles into a band 1.5-3 m above the ground under him and follows the
+    ///     ramp down; low drag (BooksDrag), so boost speed lasts. Ends on A (jump off), the stick held away from the wall for
+    ///     0.25 s (he drops back to the carpet, running along it), too slow, or the wall really ending;
+    ///  5. starting from the ground: running at the wall run's Min Speed or more, a book wall within reach at a grazing angle,
+    ///     and boosting or the stick leaning toward the wall: he rides up onto it over a short rise. Running alongside with no
+    ///     boost and the stick neutral or away never starts it.
+    /// For the levels DLL (falling books): WallRunActive, WallRunPoint, WallRunNormal, WallRunDir, updated every physics step.
+    /// </summary>
+    public partial class XPlayerBase : MonoBehaviour
+    {
+        static bool EasyOn => XDebug.Instance?.Moveset_WallRunEasy != null && XDebug.Instance.Moveset_WallRunEasy.Value;
+
+        public static bool WallRunActive;
+        public static Vector3 WallRunPoint, WallRunNormal, WallRunDir;
+
+        public const float EasyTurnRate = 240f;  // deg/s
+        public const float EasyGrace = 0.2f;     // s of missed rays
+        public const float BooksDrag = 1f;       // m/s lost per second on book walls
+        public const float BandLow = 1.5f, BandHigh = 3f; // m above the ground under him, book walls
+        public const float AwayTime = 0.25f;     // s of stick away from the wall to drop off
+        public const float MaxBulge = 0.75f;     // m, how far out from the wall something may stick and still be passed
+        const float WidenRate = 8f, NarrowRate = 3f, LookAheadTime = 0.15f;
+
+        // test only: env P06X_WALLRUN_BOOKS_ANY=1 treats every run wall as a book wall (botWALL on the test stage)
+        static readonly bool booksAny = System.Environment.GetEnvironmentVariable("P06X_WALLRUN_BOOKS_ANY") == "1";
+        public static bool IsBooksWall(Collider c)
+        {
+            if (!c) return false;
+            if (booksAny) return true;
+            return c.name.StartsWith("wallrun_books_", System.StringComparison.OrdinalIgnoreCase) || c.gameObject.name.StartsWith("wallrun_books_", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-8f ? v.normalized : Vector3.zero; }
+
+        void PublishWallRun()
+        {
+            var w = WallRun; WallRunActive = w.Active;
+            if (w.Active && I != null && I.I != null) { WallRunPoint = I.I.transform.position; WallRunNormal = w.Normal; WallRunDir = w.Dir; }
+        }
+
+        // the stick, turned into the world by the camera (zero when under half way)
+        static Vector3 StickWorld()
+        {
+            var cam = Camera.main; if (!cam) return Vector3.zero;
+            float x = XInput.Controls.GetAxis("Left Stick X"), y = XInput.Controls.GetAxis("Left Stick Y");
+            Vector3 f = Flat(cam.transform.forward), r = Flat(cam.transform.right);
+            Vector3 s = f * y + r * x; return s.magnitude < 0.5f ? Vector3.zero : s.normalized;
+        }
+
+        void InitEasy(RaycastHit hit, Vector3 pos)
+        {
+            var w = WallRun;
+            w.Easy = true; w.Books = IsBooksWall(hit.collider); w.Plane = hit.point;
+            w.Lane = Mathf.Max(Vector3.Dot(pos - hit.point, w.Normal), 0.3f); w.Bulge = 0f; w.Miss = 0f; w.Away = 0f;
+            w.GroundRate = 0f; w.LastGround = float.NaN; w.FromGround = false;
+        }
+
+        [HarmonyPatch(typeof(SonicNew), "StateGround")]
+        public class WallRun_StateGround
+        {
+            public static void Postfix(SonicNew __instance)
+            {
+                if (XI == null || I == null || I.I != __instance || !WallRunOn || !EasyOn || XI.WallRun.Active) return;
+                XI.TryStartFromGround();
+                XI.PublishWallRun();
+            }
+        }
+
+        void TryStartFromGround()
+        {
+            var w = WallRun;
+            if (Time.time - w.EndTime < 0.5f || I.I.GetState() != "Ground") return;
+            var body = I.I._Rigidbody; Vector3 v = body.velocity, flat = new Vector3(v.x, 0, v.z); float speed = flat.magnitude;
+            if (speed < WallRunState.MinSpeed) return;
+            Vector3 fwd = flat / speed, side = Vector3.Cross(Vector3.up, fwd);
+            Vector3 pos = I.I.transform.position + Vector3.up * 0.6f;
+            float ahead = Mathf.Max(WallRunState.Reach * 1.5f, speed * Time.fixedDeltaTime * 4f);
+            RaycastHit hit = default(RaycastHit); bool found = false;
+            foreach (var s in new[] { 1f, -1f })
+            {
+                if ((FindRunWall(pos, side * s, WallRunState.Reach + 0.4f, out hit) || FindRunWall(pos, (fwd * 0.866f + side * s * 0.5f).normalized, ahead, out hit)) && IsBooksWall(hit.collider)) { found = true; break; }
+            }
+            if (!found) return;
+            Vector3 n = Flat(hit.normal); if (n == Vector3.zero) return;
+            float into = -Vector3.Dot(fwd, n);
+            if (into < -0.2f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return;
+            bool boosting = BoostState != null && BoostState.IsBoosting;
+            bool lean = Vector3.Dot(StickWorld(), -n) > 0.35f;
+            if (!boosting && !lean) return;
+            I.I.StateMachine.ChangeState(I.I.GetState("StateAir"));
+            w.Active = true; w.Wall = hit.collider; w.Normal = n; w.StartTime = Time.time; w.Runs++;
+            w.Dir = Flat(Vector3.ProjectOnPlane(fwd, n)); w.Speed = speed; w.Vy = 3f;
+            InitEasy(hit, pos); w.FromGround = true;
+            Vector3 p = body.position + Vector3.up * 0.15f; body.position = p; I.I.transform.position = p;
+            KeepWallRunEasy();
+        }
+
+        void KeepWallRunEasy()
+        {
+            var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime;
+            Vector3 cur = body.position, pos = I.I.transform.position + Vector3.up * 0.4f;
+            int mask = WallMask;
+
+            // the wall: along the filtered normal, and a little ahead (curved walls)
+            RaycastHit hit; bool got = FindRunWall(pos, -w.Normal, 3f, out hit) || FindRunWall(pos + w.Dir * w.Speed * dt, -w.Normal, 3f, out hit);
+            // anything nearer than the lane beside him is something sticking out, not the wall
+            RaycastHit any; float beside = 0f;
+            if (Physics.Raycast(pos, -w.Normal, out any, w.Lane + 0.5f, mask, QueryTriggerInteraction.Ignore) && any.distance < w.Lane - 0.12f) beside = w.Lane - any.distance;
+            if (got && !(beside > 0f && hit.distance < w.Lane - 0.12f))
+            {
+                Vector3 rn = Flat(hit.normal);
+                if (rn != Vector3.zero)
+                {
+                    w.Normal = Flat(Vector3.RotateTowards(w.Normal, rn, EasyTurnRate * Mathf.Deg2Rad * dt, 0f));
+                    w.Plane = hit.point; w.Wall = hit.collider;
+                }
+                w.Miss = 0f;
+            }
+            else if (!got)
+            {
+                w.Miss += dt;
+                if (w.Miss > EasyGrace) { EndWallRun("wall ended"); return; }
+            }
+            w.Dir = Flat(Vector3.ProjectOnPlane(w.Dir, w.Normal)); if (w.Dir == Vector3.zero) { EndWallRun("wall ended"); return; }
+
+            // what is ahead: rays along the run at the lane and further out; the wall itself curving ahead doesn't count
+            float planeD = Vector3.Dot(pos - w.Plane, w.Normal); Vector3 onPlane = pos - w.Normal * planeD;
+            // (rays at his inner side, 0.25 m from the wall, at his feet and chest; floors and ceilings don't count)
+            float look = Mathf.Max(1.2f, w.Speed * LookAheadTime), need = -1f, nearest = float.MaxValue;
+            onPlane.y = cur.y;
+            for (float o = 0f; o <= MaxBulge + 0.01f; o += 0.25f)
+            {
+                bool block = false;
+                foreach (float up in new[] { 0.15f, 0.65f })
+                {
+                    RaycastHit h; Vector3 from = onPlane + w.Normal * (0.25f + o) + Vector3.up * up;
+                    if (Physics.Raycast(from, w.Dir, out h, look, mask, QueryTriggerInteraction.Ignore) && Mathf.Abs(h.normal.y) < 0.7f && Vector3.Angle(Flat(h.normal), w.Normal) > 50f)
+                    { block = true; nearest = Mathf.Min(nearest, h.distance); }
+                }
+                if (!block) { need = o > 0f ? o + 0.05f : 0f; break; }
+            }
+            if (need < 0f)
+            {
+                if (nearest < 0.6f + w.Speed * dt * 2f) { EndWallRun("blocked ahead"); return; }
+                need = w.Bulge; // a wall across, still far: keep the lane, it ends when it is near
+            }
+            if (beside > 0f) need = Mathf.Max(need, w.Bulge);
+            w.Bulge = Mathf.MoveTowards(w.Bulge, Mathf.Min(need, MaxBulge + 0.1f), (need > w.Bulge ? WidenRate : NarrowRate) * dt);
+            float lane = WallRunState.Gap + w.Bulge;
+            w.Lane = w.Lane > lane ? Mathf.MoveTowards(w.Lane, lane, 15f * dt) : lane;
+
+            // speed and height
+            w.Speed -= (w.Books ? BooksDrag : WallRunState.DragAt(w.Speed)) * dt;
+            if (w.Speed < WallRunState.KeepSpeed) { EndWallRun("slow"); return; }
+            if (w.Books)
+            {
+                RaycastHit g;
+                if (Physics.Raycast(cur + Vector3.up * 0.5f, Vector3.down, out g, 8f, mask, QueryTriggerInteraction.Ignore))
+                {
+                    if (!float.IsNaN(w.LastGround)) w.GroundRate = Mathf.Lerp(w.GroundRate, (g.point.y - w.LastGround) / dt, 1f - Mathf.Exp(-dt / 0.15f));
+                    w.LastGround = g.point.y;
+                    float h = cur.y - g.point.y, want = (Mathf.Clamp(h, BandLow, BandHigh) - h) / 0.3f + w.GroundRate;
+                    w.Vy = Mathf.MoveTowards(w.Vy, Mathf.Clamp(want, -8f, 7f), 30f * dt);
+                }
+                else { w.Vy -= 25f * 0.3f * dt; w.LastGround = float.NaN; }
+                if (w.FromGround && t < 0.3f) w.Vy = Mathf.Max(w.Vy, 3f);
+                // the stick held away from the wall drops him back to the floor, running along the wall
+                w.Away = Vector3.Dot(StickWorld(), w.Normal) > 0.5f ? w.Away + dt : 0f;
+                if (w.Away > AwayTime)
+                {
+                    Vector3 off = w.Dir * w.Speed + w.Normal * 2f + Vector3.up * Mathf.Min(w.Vy, 0f);
+                    EndWallRun("steered off"); body.velocity = off; I.Vec["AirMotionVelocity"] = off; I.Flt["CurSpeed"] = w.Speed;
+                    I.I.transform.rotation = Quaternion.LookRotation(w.Dir, Vector3.up);
+                    return;
+                }
+            }
+            else
+            {
+                float k = Mathf.Clamp01(t / WallRunState.HoldTime);
+                w.Vy -= 25f * Mathf.Lerp(0.15f, 0.7f, k) * dt;
+                if (t > WallRunState.HoldTime) { EndWallRun("tired"); return; }
+                if (I.I.IsGrounded() && I.RcH["RaycastHit"].normal.y > 0.5f) { EndWallRun("landed"); return; }
+            }
+
+            // the new position: the lane from the filtered wall plane, under any ceiling, above the floor, and never across a collider
+            Vector3 p = cur;
+            if (w.Miss <= 0f) { float d = Vector3.Dot(cur - w.Plane, w.Normal); p = cur + w.Normal * (w.Lane - d); p.y = cur.y; }
+            RaycastHit c;
+            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.up, out c, 2f, mask, QueryTriggerInteraction.Ignore)) { p.y = Mathf.Min(p.y, c.point.y - 0.9f); if (w.Vy > 0f) w.Vy = 0f; }
+            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out c, 0.6f, mask, QueryTriggerInteraction.Ignore)) p.y = Mathf.Max(p.y, c.point.y);
+            Vector3 move = p - cur;
+            if (move.sqrMagnitude > 1e-6f && Physics.CapsuleCast(cur + Vector3.up * 0.05f, cur + Vector3.up * 0.55f, 0.2f, move.normalized, move.magnitude, mask, QueryTriggerInteraction.Ignore))
+            { EndWallRun("blocked"); return; }
+            body.position = p; I.I.transform.position = p;
+            Vector3 vel = w.Dir * w.Speed + Vector3.up * w.Vy;
+            body.velocity = vel; I.Vec["AirMotionVelocity"] = vel; I.Flt["CurSpeed"] = w.Speed;
+            I.I.transform.rotation = Quaternion.LookRotation(w.Dir, Vector3.up);
+            Vector3 leanUp = Vector3.Slerp(Vector3.up, w.Normal, WallRunState.Tilt / 90f);
+            I.Vec["ForwardMeshRotation"] = w.Dir; I.Vec["UpMeshRotation"] = leanUp;
+            I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(w.Dir, leanUp);
+            I.I.Animator.ResetTrigger("On Air Fall");
+            w.Longest = Mathf.Max(w.Longest, t);
+        }
+    }
+}

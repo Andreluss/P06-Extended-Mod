@@ -37,6 +37,10 @@
             public Collider Wall, LastWall;
             public int Runs; public float Longest; // for tests
             public string LastEnd = "";
+            // Easy Wall Run (XPlayerBase.WallRun.Easy.cs)
+            public bool Easy, Books, FromGround;
+            public Vector3 Plane;
+            public float Lane, Bulge, Miss, Away, GroundRate, LastGround = float.NaN;
         }
         public WallRunState WallRun = new WallRunState();
 
@@ -46,6 +50,8 @@
         [HarmonyPatch(typeof(SonicNew), "StateAir")]
         public class WallRun_StateAir
         {
+            // Easy Wall Run on a book wall: the air state's own step (landing check, gravity, fall triggers) is left out
+            public static bool Prefix(SonicNew __instance) => !(XI != null && I != null && I.I == __instance && XI.WallRun.Active && XI.WallRun.Easy && XI.WallRun.Books && WallRunOn);
             public static void Postfix(SonicNew __instance) { Step(__instance); }
         }
         // jumping along a wall: the jump becomes the Air state when the hold starts
@@ -60,7 +66,8 @@
             if (!WallRunOn) { if (XI.WallRun.Active) XI.EndWallRun("off"); return; }
             string st = s.GetState();
             if (st != "Air" && st != "Jump") { if (XI.WallRun.Active) XI.EndWallRun("state"); return; }
-            if (XI.WallRun.Active) XI.KeepWallRun(); else XI.TryStartWallRun();
+            if (XI.WallRun.Active) { if (XI.WallRun.Easy) XI.KeepWallRunEasy(); else XI.KeepWallRun(); } else XI.TryStartWallRun();
+            XI.PublishWallRun();
         }
 
         LayerMask WallMask => I.I.GetPropValue<LayerMask>("Collision_Mask");
@@ -97,7 +104,7 @@
 
         // Camera hold: upright, out from the wall and behind him, looking a little ahead along the run. Blends in over 0.25 s
         // and back to the game's camera over 0.4 s after the hold.
-        static float camW; static Vector3 camN, camDir;
+        static float camW; static Vector3 camN, camDir, camAnchor; static bool camAnchorOk;
         [HarmonyPatch(typeof(PlayerCamera), "LateUpdate")]
         public class WallRun_Camera
         {
@@ -105,10 +112,28 @@
             {
                 if (XI == null || I == null || I.I == null) return;
                 var w = XI.WallRun;
-                if (w.Active) { camN = w.Normal; camDir = w.Dir; }
+                bool easy = w.Easy && EasyOn;
+                if (w.Active)
+                {
+                    if (easy && camW > 0f && camDir != Vector3.zero)
+                    {
+                        // Easy Wall Run: the hold's side and run directions, and his height and distance from the wall, are low-passed
+                        float a = 1f - Mathf.Exp(-Time.deltaTime / 0.12f);
+                        camN = Vector3.Slerp(camN, w.Normal, a).normalized; camDir = Vector3.Slerp(camDir, w.Dir, a).normalized;
+                    }
+                    else { camN = w.Normal; camDir = w.Dir; }
+                }
                 camW = Mathf.MoveTowards(camW, w.Active ? 1f : 0f, Time.deltaTime / (w.Active ? 0.25f : 0.4f));
-                if (camW <= 0f || camDir == Vector3.zero) return;
+                if (camW <= 0f || camDir == Vector3.zero) { camAnchorOk = false; return; }
                 Vector3 p = I.I.transform.position;
+                if (easy)
+                {
+                    if (!camAnchorOk || (p - camAnchor).sqrMagnitude > 9f) { camAnchor = p; camAnchorOk = true; }
+                    Vector3 d = p - camAnchor; float along = Vector3.Dot(d, camDir);
+                    camAnchor += camDir * along + (d - camDir * along) * (1f - Mathf.Exp(-Time.deltaTime / 0.1f));
+                    p = camAnchor;
+                }
+                else camAnchorOk = false;
                 Vector3 want = p - camDir * 5.2f + camN * 2.6f + Vector3.up * 0.9f; // near his height, so the lean reads
                 Quaternion look = Quaternion.LookRotation((p + camDir * 5f + Vector3.up * 0.7f) - want, Vector3.up);
                 var t = __instance.transform;
@@ -142,11 +167,13 @@
             Vector3 n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
             float into = -Vector3.Dot(fwd, n); // sin of his angle to the wall plane, > 0 when moving toward it
             if (into < -0.05f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return; // head-on keeps the old behaviour
-            if (hit.collider == w.LastWall && Time.time - w.EndTime < 1f) return; // no second hold on the same wall without a jump
+            bool easy = EasyOn;
+            if (hit.collider == w.LastWall && Time.time - w.EndTime < 1f && !(easy && IsBooksWall(hit.collider))) return; // no second hold on the same wall without a jump (book walls: no lockout)
             w.Active = true; w.Wall = hit.collider; w.Normal = n; w.StartTime = Time.time; w.Runs++;
             w.Dir = Vector3.ProjectOnPlane(fwd, n).normalized; w.Speed = speed; w.Vy = Mathf.Clamp(v.y, -2f, 6f);
+            w.Easy = easy; if (easy) InitEasy(hit, pos);
             if (I.I.GetState() == "Jump") I.I.StateMachine.ChangeState(I.I.GetState("StateAir"));
-            KeepWallRun();
+            if (easy) KeepWallRunEasy(); else KeepWallRun();
         }
 
         // the stick, turned into the world by the camera, points (roughly) the way he flies
@@ -193,7 +220,7 @@
         public void EndWallRun(string why)
         {
             var w = WallRun; if (!w.Active) return;
-            w.Active = false; w.EndTime = Time.time; w.LastWall = w.Wall; w.LastEnd = why;
+            w.Active = false; w.EndTime = Time.time; w.LastWall = w.Wall; w.LastEnd = why; WallRunActive = false;
             I.I.Animator.ResetTrigger("On Ground");
         }
 

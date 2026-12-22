@@ -186,6 +186,7 @@ namespace P06X
         public XValue<int> Moveset_WallRunMode; // F12 "Wall Run": 0 Off, 1 Marked Walls, 2 Any Tall Wall; sets the two below
         public XValue<float> Moveset_WallRunMinSpeed; // F12 "Wall Run Min Speed": the speed a wall run starts at (default 28); it lets go at 0.65 of it, at most 18
         public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
+        public XValue<bool> Moveset_WallRunEasy; // F12 "Easy Wall Run" (default on): smooth, forgiving wall run, long runs on book walls (XPlayerBase.WallRun.Easy)
         public XValue<bool> Perf_ReflectionCache; // code only, on: field/method lookups by name are kept per type (ReflectionExtensions)
         public XValue<bool> Perf_StateNameCache; // code only, on: each character state name is made once (XStateNames)
         public XValue<bool> Moveset_LightDashExit; // code only, on: a light dash row is left at running speed (at most 1.3x top speed), along the row, not upwards (XPlayerBase.ObjectSpeed)

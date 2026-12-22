@@ -425,6 +425,10 @@ namespace P06X
             {
                 this.Log("Wall Run Min Speed: " + value.ToString("0"), 1.5f, 16f);
             }, 28f);
+            this.Moveset_WallRunEasy = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Easy Wall Run " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Perf_ReflectionCache = new XValue<bool>(delegate (bool on)
             {
                 P06X.Helpers.ReflectionExtensions.CacheLookups = on;
