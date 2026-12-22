@@ -131,6 +131,19 @@
                 sonic.Set("ReleasedKey", true);
                 sonic._Rigidbody.velocity = velocity;
                 XEffects.Instance.CreateSecondJumpFX(sonic.transform);
+                PlayStyle(sonic);
+            }
+
+            // F12 "Double Jump Style" (Moveset_DoubleJumpStyle): only the animation; the jump, its height, timing, control and the ball
+            // state underneath are the same for every style. A clip Sonic's animator doesn't have falls back to the back flip.
+            private static readonly string[] StyleStates = { null, null, "Flip", "Rainbow Trick", "Spring Jump" };
+            private static void PlayStyle(SonicNew sonic)
+            {
+                var sw = XDebug.Instance?.Moveset_DoubleJumpStyle; int style = sw == null ? 0 : sw.Value;
+                string env = System.Environment.GetEnvironmentVariable("P06X_DJ_STYLE"); int e;
+                if (!string.IsNullOrEmpty(env) && int.TryParse(env, out e)) style = e;
+                if (style == 1) { AirTrick.Play(sonic, AirTrick.Twist, 0.8f); return; }
+                if (style >= 2 && style < StyleStates.Length && AirTrick.PlayState(sonic, StyleStates[style], 0.05f, 0.8f)) return;
                 AirTrick.Play(sonic, AirTrick.Moonsault, 0.8f);
             }
         }

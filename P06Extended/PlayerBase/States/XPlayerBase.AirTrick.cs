@@ -30,6 +30,20 @@ namespace P06X
             until = Time.time + time;
         }
 
+        /// <summary>Another clip of the character's own animator, by its state name (layer 0), held the same way. False when the
+        /// animator has no such state.</summary>
+        public static bool PlayState(PlayerBase player, string state, float fade, float time)
+        {
+            Animator animator = player.Animator;
+            if (animator == null || !animator.HasState(0, Animator.StringToHash(state))) return false;
+            animator.ResetTrigger("On Jump");
+            animator.ResetTrigger("On Air Fall");
+            animator.CrossFadeInFixedTime(state, fade, 0);
+            who = player;
+            until = Time.time + time;
+            return true;
+        }
+
         [HarmonyPatch(typeof(PlayerBase), nameof(PlayerBase.PlayAnimation))]
         private static class Hold
         {
