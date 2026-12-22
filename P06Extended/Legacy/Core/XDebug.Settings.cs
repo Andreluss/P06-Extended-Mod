@@ -407,6 +407,9 @@ namespace P06X
             {
                 XStateNames.On = on;
             }, true);
+            this.Moveset_LightDashExit = new XValue<bool>(delegate (bool on)
+            {
+            }, true);
             this.Other_RailJumpFix = new XValue<bool>(delegate (bool on)
             {
             }, true);

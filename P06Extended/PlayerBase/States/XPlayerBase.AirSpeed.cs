@@ -1,4 +1,4 @@
-namespace P06X
+﻿namespace P06X
 {
     using HarmonyLib;
     using System.Collections.Generic;
@@ -30,6 +30,12 @@ namespace P06X
             public static void Hold(PlayerBase player, float speed)
             {
                 if (Applies(player)) Held = Mathf.Max(Held, speed);
+            }
+
+            /// <summary>A kept speed no higher than this (the end of a light dash row, XPlayerBase.ObjectSpeed).</summary>
+            public static void Limit(float speed)
+            {
+                if (Held > speed) Held = speed;
             }
 
             private static bool Applies(PlayerBase player)

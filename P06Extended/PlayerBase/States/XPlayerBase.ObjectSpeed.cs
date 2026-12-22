@@ -1,4 +1,4 @@
-namespace P06X
+﻿namespace P06X
 {
     using HarmonyLib;
     using System;
@@ -274,7 +274,8 @@ namespace P06X
 
                 public static void Prefix(PlayerBase __instance, out float __state)
                 {
-                    __state = On ? EntrySpeed(__instance) : 0f;
+                    BroughtIn = EntrySpeed(__instance);
+                    __state = On ? BroughtIn : 0f;
                 }
 
                 public static void Postfix(float __state, ref float ___Speed)
@@ -304,10 +305,50 @@ namespace P06X
                 {
                     if (__state >= 0f) SetCap(__instance, __state);
 
+                    string state = __instance.GetState();
+                    if (state == "LightDash") return;
+                    if (ExitOn) { Exit(__instance, state); return; }
+
                     // Leaving the row on the ground sets the game's exit speed, which can be lower
-                    if (DashEntry > 0f && __instance.GetState() != "LightDash" && __instance.Get<float>("CurSpeed") < DashEntry)
+                    if (DashEntry > 0f && __instance.Get<float>("CurSpeed") < DashEntry)
                         __instance.Set("CurSpeed", DashEntry);
                 }
+            }
+
+            // ---- the end of a light dash row (Moveset_LightDashExit, code only, on when missing) ----
+            // The game leaves a row at (top speed + 50) / 1.75 = 43 m/s on the ground and 50 m/s in the air, so at the
+            // end of a row the player shot 14-19 m on past the last ring on the ground and, with the kept air speed, 67-69 m in 1.5 s
+            // when the row ends in the air (bot, palace rows). Now he leaves at his running
+            // speed (the top speed, or the speed he brought in, at most 1.3 times the top speed), along the row and not upwards.
+            private const float ExitMost = 1.3f;
+            private static float BroughtIn;
+            private static readonly FieldInfo fSlowFallSpeed = AccessTools.Field(typeof(PlayerBase), "SlowFallSpeed");
+            private static readonly FieldInfo fAirVelocity = AccessTools.Field(typeof(PlayerBase), "AirVelocity");
+            private static bool ExitOn => XDebug.Instance == null || XDebug.Instance.Moveset_LightDashExit == null || XDebug.Instance.Moveset_LightDashExit.Value;
+
+            private static void Exit(PlayerBase player, string state)
+            {
+                float top = player.Get<float>("TopSpeed");
+                if (top <= 0f) return;
+                float speed = Mathf.Clamp(BroughtIn, top, top * ExitMost);
+                if (player.Get<float>("CurSpeed") > speed) player.Set("CurSpeed", speed);
+                if (state == "SlowFall")
+                {
+                    if (fSlowFallSpeed != null && (float)fSlowFallSpeed.GetValue(player) > speed) fSlowFallSpeed.SetValue(player, speed);
+                    // "Keep Speed on Objects" and "Keep Speed in the Air" held the fall at the dash's 50 m/s (67-69 m in 1.5 s)
+                    if (SlowKeep > speed) SlowKeep = speed;
+                    AirSpeed.Limit(speed);
+                    if (fAirVelocity != null)
+                    {
+                        Vector3 air = (Vector3)fAirVelocity.GetValue(player);
+                        if (air.y > 0f) { air.y = 0f; fAirVelocity.SetValue(player, air); }
+                    }
+                    Vector3 v = player._Rigidbody.velocity;
+                    if (v.y > 0f) { v.y = 0f; player._Rigidbody.velocity = v; }
+                }
+                // facing along the row, level: what the player runs or falls on with
+                Vector3 ahead = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
+                if (state == "SlowFall" && ahead.sqrMagnitude > 0.01f) player.transform.rotation = Quaternion.LookRotation(ahead.normalized);
             }
         }
     }

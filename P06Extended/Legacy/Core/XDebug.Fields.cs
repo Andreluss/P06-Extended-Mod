@@ -184,6 +184,7 @@ namespace P06X
         public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
         public XValue<bool> Perf_ReflectionCache; // code only, on: field/method lookups by name are kept per type (ReflectionExtensions)
         public XValue<bool> Perf_StateNameCache; // code only, on: each character state name is made once (XStateNames)
+        public XValue<bool> Moveset_LightDashExit; // code only, on: a light dash row is left at running speed (at most 1.3x top speed), along the row, not upwards (XPlayerBase.ObjectSpeed)
         public XValue<bool> Other_RailJumpFix; // code only, on: a jump off a rail is not caught by the same rail again while rising; an A press in the rail's first 0.05 s is kept (XPlayerBase.RailJump)
         public XValue<bool> Perf_QuietDebug; // code only, on: the debug helper makes no garbage each frame (speedometer text only when it changes, input player kept)
 
