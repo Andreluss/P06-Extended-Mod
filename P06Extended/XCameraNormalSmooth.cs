@@ -31,7 +31,7 @@ namespace P06X
         private static readonly System.Reflection.FieldInfo camState = AccessTools.Field(typeof(PlayerCamera), "CameraState");
         private static readonly int normalState = System.Convert.ToInt32(System.Enum.Parse(camState.FieldType, "Normal"));
 
-        private static bool On => XDebug.Instance?.Camera_NormalSmooth == null || XDebug.Instance.Camera_NormalSmooth.Value;
+        private static bool On => XDebug.Instance?.Camera_NormalSmooth != null && XDebug.Instance.Camera_NormalSmooth.Value;
 
         [HarmonyPatch(typeof(PlayerBase), "UpdateCameraTarget")]
         private static class Patch
