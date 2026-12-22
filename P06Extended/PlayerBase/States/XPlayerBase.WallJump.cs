@@ -29,7 +29,10 @@
             // Height of each wall jump since the last landing, as a share of a normal jump's; after these, no kick up at all
             public static readonly float[] ChainHeight = { 1f, 0.7f, 0.45f, 0.25f };
             public static readonly float SlideTiring = 0.35f;   // the slide gets this much faster per wall jump in the chain
-            public static readonly float NoSteerTime = 0.3f;    // after the jump the stick can't turn you back to the wall yet
+            public static readonly float NoSteerTime = 0.2f;    // after the jump the stick can't turn you back to the wall yet
+            // Push away from the wall: weaker than the Classic 25 m/s, so you only reach another wall if you steer to it
+            // (about 2.8 m before the stick works again; a wall 5 m away is reached only by holding toward it)
+            public static readonly float PushStrength = 14f;
 
             // Instance state
             public bool IsWallJumping = false;
@@ -218,7 +221,7 @@
                 WallJump.LastPoint = I.I.transform.position;
             }
 
-            Vector3 away = Vector3.ProjectOnPlane(normal, Vector3.up).normalized * WallJumpState.JumpStrength + new Vector3(carry.x, 0f, carry.z);
+            Vector3 away = Vector3.ProjectOnPlane(normal, Vector3.up).normalized * (realistic ? WallJumpState.PushStrength : WallJumpState.JumpStrength) +new Vector3(carry.x, 0f, carry.z);
             I.Flt["CurSpeed"] = away.magnitude;
             I.I.transform.forward = away.sqrMagnitude > 0.01f ? away.normalized : normal;
             // og note: weird hack to keep vector for jumping in direction opposite to the wall
