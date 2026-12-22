@@ -45,7 +45,7 @@ namespace P06X
 
         Foot[] feet; int built = -1, effectsLayer; float drift; // 0..1, eased
         // the sole glow's strength (the material's glow colour) standing and drifting; GlowScale is for tests
-        public static float GlowIdle = 1.1f, GlowDrift = 2.2f, GlowScale = 1f, GlowAddIdle = .6f, GlowAddDrift = 1.5f, LitIdle = 1.12f, LitDrift = 1.4f;
+        public static float GlowIdle = 1.1f, GlowDrift = 2.2f, GlowScale = 1f, GlowAddIdle = .6f, GlowAddDrift = 1.5f, LitIdle = 1f, LitDrift = 1.2f;
         static Texture2D cachePaint, cacheGlow; static Mesh glowMesh, depthMesh; static int glowMeshSrc, depthMeshSrc; SkinnedMeshRenderer glowR, depthR;
         public static int GlowMode = 1; // tests: 0 no glow shell, 1 the glow shell (front faces only), 2 the same with the back faces
         static int cacheStyle = -1, cacheSrc;
@@ -353,15 +353,15 @@ namespace P06X
                 else
                 {
                     var gold = new Color(1f, .72f, .2f); var deep = new Color(.62f, .38f, .08f); var hi = new Color(1f, .93f, .62f);
-                    c = Color.Lerp(hi, gold, Smooth(.04f, .17f, h)); c = Color.Lerp(c, deep, Smooth(.8f, 1f, h)); c *= Mathf.Lerp(.92f, 1.04f, detail - .7f);
-                    g = new Color(.3f, .18f, .04f) * (1 - .4f * h) + new Color(.75f, .5f, .14f) * (1 - Smooth(.04f, .2f, h)); // a warm halo on the whole wall, brightest along the top edge
+                    c = Color.Lerp(hi, gold, Smooth(.14f, .26f, h)); c = Color.Lerp(c, deep, Smooth(.8f, 1f, h)); c *= Mathf.Lerp(.92f, 1.04f, detail - .7f);
+                    g = new Color(.3f, .18f, .04f) * (1 - .4f * h) + new Color(.75f, .5f, .14f) * (1 - Smooth(.14f, .28f, h)); // a warm halo on the whole wall, brightest along the top edge
                     // a thin engraved line under the bright top band, and runes along the side that glow amber
-                    float groove = Mathf.Exp(-Mathf.Pow((h - .22f) / .02f, 2)); c = Color.Lerp(c, new Color(.45f, .26f, .05f), groove * .85f);
+                    float groove = Mathf.Exp(-Mathf.Pow((h - .3f) / .018f, 2)); c = Color.Lerp(c, new Color(.45f, .26f, .05f), groove * .85f);
                     const int K = 24; float u = ang * K; int id = Mathf.FloorToInt(u); float fu = u - id;
-                    const float lo = .31f, hiH = .77f, runeW = .5f; // the rune's box: its share of the cell's width, and the band it stands in
+                    const float lo = .37f, hiH = .78f, runeW = .5f; // the rune's box: its share of the cell's width, and the band it stands in
                     if (h > lo - .03f && h < hiH + .03f && Mathf.Abs(fu - .5f) < runeW * .5f + .08f)
                     {
-                        float a = Rune(id, (fu - .5f) / runeW + .5f, (h - lo) / (hiH - lo), .016f, .022f, .0015f);
+                        float a = Rune(id, (fu - .5f) / runeW + .5f, (h - lo) / (hiH - lo), .015f, .02f, .0014f);
                         c = Color.Lerp(c, new Color(.36f, .17f, .02f), a); g = Color.Lerp(g, new Color(1f, .62f, .16f), a);
                     }
                 }
@@ -375,11 +375,14 @@ namespace P06X
                     c = Color.Lerp(new Color(.2f, .55f, 1f), new Color(.06f, .26f, .85f), Smooth(.15f, .5f, h)); c = Color.Lerp(c, new Color(.03f, .1f, .38f), Smooth(.7f, 1f, h));
                     c *= Mathf.Lerp(.92f, 1.04f, detail - .7f);
                     g = new Color(.12f, .36f, .85f) * (1 - h * .5f); // the whole sole glows softly
-                    float band = Mathf.Exp(-Mathf.Pow((h - .06f) / .07f, 2)), line = Mathf.Exp(-Mathf.Pow((h - .48f) / .03f, 2));
+                    float band = Mathf.Exp(-Mathf.Pow((h - .2f) / .05f, 2)), line = Mathf.Exp(-Mathf.Pow((h - .52f) / .03f, 2));
                     var cy = new Color(.72f, .96f, 1f);
                     c = Color.Lerp(c, cy, Mathf.Max(band, line * .85f)); g += new Color(.55f, .95f, 1f) * Mathf.Max(band, line);
                 }
             }
+            // the original white rims stay: the top line against the red shoe and the bottom edge, so the shoe keeps Sonic's outline;
+            // the colour and the glow sit only between them
+            if (!tread) { float w = Smooth(.07f, .13f, h) * (1 - Smooth(.84f, .9f, h)); c = Color.Lerp(basePx, c, w); g *= w; }
             glow = C(g); return C(c);
         }
 
