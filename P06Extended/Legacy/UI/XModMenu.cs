@@ -80,6 +80,8 @@ namespace P06X
                     .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time."))
                 .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
                     .Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
+                .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
+                    .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost doesn't stutter. Off: they are made on the first boost."))
                 .AddItem(new XUIToggleButton("Safe Stone Blocks", x.Levels_SafeBlocks)
                     .Describe("Boosting head-on into solid stone in a bonus level stops you dead with a burst of sparks; no hurt, no rings lost. Off: it hurts and scatters your rings."))
                 .AddItem(new XUIToggleButton("Consistent Crystals", x.Levels_ConsistentCrystals)

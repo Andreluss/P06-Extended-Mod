@@ -16,6 +16,7 @@
                 XInstance = __instance.gameObject.AddComponent<XSonicNew>();
                 I = new ISonicNew(__instance);
                 Debug.Log("XSonicNew attached");
+                if (XDebug.Instance.Effects_PreloadBoost.Value) XSingleton<XEffects>.Instance.PreloadDodgeFX();
             }
         }
 

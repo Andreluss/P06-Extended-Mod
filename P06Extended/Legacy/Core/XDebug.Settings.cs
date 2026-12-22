@@ -200,6 +200,10 @@ namespace P06X
             {
                 this.Log("Smooth Loading in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Effects_PreloadBoost = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Preload Boost Effect " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Levels_SafeBlocks = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Safe stone blocks " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

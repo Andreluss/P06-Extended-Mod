@@ -30,16 +30,42 @@ namespace P06X
             emission.rateOverTimeMultiplier = 0f;
         }
 
+        /// <summary>
+        /// Makes the boost and dodge streaks at the start of a stage and draws one invisible particle, so the first
+        /// boost doesn't pay for building them and for their first draw.
+        /// </summary>
+        public void PreloadDodgeFX()
+        {
+            if (this.DodgeFX != null || !BuildDodgeFX()) return;
+            ParticleSystem particles = this.DodgeFX.GetComponent<ParticleSystem>();
+            if (particles == null) return;
+            ParticleSystem.EmissionModule rate = particles.emission;
+            rate.rateOverTimeMultiplier = 0f;
+            particles.Emit(new ParticleSystem.EmitParams { startColor = new Color32(0, 0, 0, 0), startLifetime = 0.1f }, 1);
+        }
+
         public void CreateDodgeFX()
+        {
+            if (!BuildDodgeFX()) return;
+            // Characters without the usual model get no streaks
+            ParticleSystem particles = this.DodgeFX.GetComponent<ParticleSystem>();
+            if (particles == null) return;
+            particles.Emit(XEffects.DodgeParams.Burst);
+            ParticleSystem.EmissionModule rate = particles.emission;
+            rate.rateOverTime = XEffects.DodgeParams.Rate;
+        }
+
+        // False when there is no player yet
+        private bool BuildDodgeFX()
         {
             if (this.DodgeFX == null)
             {
-                this.DodgeFX = new GameObject("X_DodgeFX");
                 PlayerBase instance = XDebug.Finder<PlayerBase>.Instance;
                 if (instance == null)
                 {
-                    return;
+                    return false;
                 }
+                this.DodgeFX = new GameObject("X_DodgeFX");
                 GameObject gameObject = instance.gameObject;
                 this.DodgeFX.transform.SetParent(gameObject.transform, false);
                 string playerName = instance.Get<string>("PlayerName");
@@ -51,7 +77,7 @@ namespace P06X
                 }
                 catch (Exception)
                 {
-                    return;
+                    return true;
                 }
                 ParticleSystem particleSystem = this.DodgeFX.AddComponent<ParticleSystem>();
                 ParticleSystem.MainModule main = particleSystem.main;
@@ -105,12 +131,7 @@ namespace P06X
                 component.trailMaterial = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended Premultiply"));
                 component.trailMaterial.mainTexture = XSingleton<XFiles>.Instance.Particle;
             }
-            // Characters without the usual model get no streaks
-            ParticleSystem particles = this.DodgeFX.GetComponent<ParticleSystem>();
-            if (particles == null) return;
-            particles.Emit(XEffects.DodgeParams.Burst);
-            ParticleSystem.EmissionModule rate = particles.emission;
-            rate.rateOverTime = XEffects.DodgeParams.Rate;
+            return true;
         }
 
         public void DestroyStompFX(bool quickMode = false)
