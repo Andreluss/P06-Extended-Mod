@@ -153,6 +153,7 @@
     <Compile Include="PlayerBase\States\XPlayerBase.WaterSlide.State.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WaterSlide.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WaterRun.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.RailJump.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.Helpers.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.SpeedPanels.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.VDodge.cs" />

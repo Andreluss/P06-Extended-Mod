@@ -360,6 +360,9 @@ namespace P06X
             {
                 this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_DoubleJumpAfterHoming = new XValue<bool>(delegate (bool on)
+            {
+            }, true);
             this.Moveset_DoubleJumpButton = new XValue<int>(delegate (int button)
             {
             }, 0);
@@ -403,6 +406,9 @@ namespace P06X
             this.Perf_StateNameCache = new XValue<bool>(delegate (bool on)
             {
                 XStateNames.On = on;
+            }, true);
+            this.Other_RailJumpFix = new XValue<bool>(delegate (bool on)
+            {
             }, true);
             this.Perf_QuietDebug = new XValue<bool>(delegate (bool on)
             {

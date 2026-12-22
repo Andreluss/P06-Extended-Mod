@@ -184,11 +184,13 @@ namespace P06X
         public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
         public XValue<bool> Perf_ReflectionCache; // code only, on: field/method lookups by name are kept per type (ReflectionExtensions)
         public XValue<bool> Perf_StateNameCache; // code only, on: each character state name is made once (XStateNames)
+        public XValue<bool> Other_RailJumpFix; // code only, on: a jump off a rail is not caught by the same rail again while rising; an A press in the rail's first 0.05 s is kept (XPlayerBase.RailJump)
         public XValue<bool> Perf_QuietDebug; // code only, on: the debug helper makes no garbage each frame (speedometer text only when it changes, input player kept)
 
         public XValue<bool> Moveset_SpinDash;
 
         public XValue<bool> Moveset_DoubleJump;
+        public XValue<bool> Moveset_DoubleJumpAfterHoming; // code only, on: the double jump comes back after each homing hit, and once per air stretch after a jump dash
 
         /// <summary>0: A with the stick let go. 1: RB (the air side dodge then is LB only).</summary>
         public XValue<int> Moveset_DoubleJumpButton;
