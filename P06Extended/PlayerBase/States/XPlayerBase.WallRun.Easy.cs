@@ -90,6 +90,15 @@
         }
 
         // the stick, turned into the world by the camera (zero when under half way)
+        // During the hold the stick is read against the run, not the camera: up is along the run, left/right is off or into the
+        // wall, so a player holding forward never drops off because the camera swung out from the wall.
+        static Vector3 StickRunRelative(Vector3 dir)
+        {
+            float x = XInput.Controls.GetAxis("Left Stick X"), y = XInput.Controls.GetAxis("Left Stick Y");
+            Vector3 f = Flat(dir); if (f == Vector3.zero) return Vector3.zero; Vector3 r = Vector3.Cross(Vector3.up, f);
+            Vector3 s = f * y + r * x; return s.magnitude < 0.5f ? Vector3.zero : s.normalized;
+        }
+
         static Vector3 StickWorld()
         {
             var cam = Camera.main; if (!cam) return Vector3.zero;
@@ -269,7 +278,7 @@
                 else { w.Vy -= 25f * 0.3f * dt; w.LastGround = float.NaN; }
                 if (w.FromGround && t < 0.3f) w.Vy = Mathf.Max(w.Vy, 3f);
                 // the stick held away from the wall drops him back to the floor, running along the wall
-                w.Away = Vector3.Dot(StickWorld(), w.Normal) > 0.5f ? w.Away + dt : 0f;
+                w.Away = Vector3.Dot(StickRunRelative(w.Dir), w.Normal) > 0.5f ? w.Away + dt : 0f;
                 if (w.Away > AwayTime) { w.Leaving = true; w.LeaveT = Time.time; LeaveWall(); return; }
             }
             else
