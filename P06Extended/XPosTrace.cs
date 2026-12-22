@@ -19,6 +19,7 @@
         private static int lastSecond = -1;
         private static PlayerBase player;
         private static readonly System.Reflection.FieldInfo fFollowed = AccessTools.Field(typeof(PlayerCamera), "PlayerBase");
+        private static readonly System.Reflection.FieldInfo fTarget = AccessTools.Field(typeof(PlayerCamera), "Target");
         private static List<Vector3> way; private static bool lookedForWay;
 
         private static bool On => XDebug.Instance == null || XDebug.Instance.Debug_PosTrace == null || XDebug.Instance.Debug_PosTrace.Value;
@@ -60,9 +61,18 @@
                 try
                 {
                     // the player the camera follows (a level can hold more than one PlayerBase, and the first one found stood still at the start)
+                    // (the camera's target is the surest: a partner, e.g. Knuckles, is a PlayerBase too and can be far behind)
                     Camera cam = Camera.main;
                     PlayerCamera rig = cam ? cam.GetComponentInParent<PlayerCamera>() : null;
-                    if (rig) player = fFollowed.GetValue(rig) as PlayerBase;
+                    if (!rig) rig = UnityEngine.Object.FindObjectOfType<PlayerCamera>();
+                    PlayerBase seen = null;
+                    if (rig)
+                    {
+                        Transform tgt = fTarget.GetValue(rig) as Transform;
+                        if (tgt) seen = tgt.GetComponentInParent<PlayerBase>();
+                        if (!seen) seen = fFollowed.GetValue(rig) as PlayerBase;
+                    }
+                    if (seen) player = seen;
                     if (!player) player = UnityEngine.Object.FindObjectOfType<PlayerBase>();
                     if (!player) return;
                     if (!lookedForWay)
