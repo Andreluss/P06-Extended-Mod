@@ -49,21 +49,38 @@ namespace P06X
         /// the player walks, and deeper; a wall or a raised rim in front is not a ledge.
         /// </summary>
         // The game's collision layers, without water: a slow player sinks in it, so water below is a drop too
-        private static int Mask => LayerMask.GetMask("Ignore Raycast", "UI", "PlayerCollision", "PlayerCollisionObject",
+        private static int Mask => LayerMask.GetMask("Default", "Ignore Raycast", "UI", "PlayerCollision", "PlayerCollisionObject",
                                                      "BreakableObj", "Object/PlayerOnlyCol", "Vehicle");
 
+        // False positives are much worse than misses: teetering in the middle of a floor freezes the player.
+        // So every check below must agree before it counts as an edge, and anything unclear means "no edge".
         public static bool AtEdge(PlayerBase player, float speed)
         {
             if (!player.IsGrounded() || player.InvokeFunc<bool>("ShouldAlignOrFall", true)) return false;
 
             Transform t = player.transform;
+            // Only on near-level ground: tubes, loops, walls and slopes never teeter
+            if (Vector3.Angle(t.up, Vector3.up) > 20f) return false;
+
+            Vector3 from = t.position + t.up * 0.5f;
+            // The floor under the player must be one this probe can see; if not, it can't judge an edge either
+            if (!Physics.Raycast(from, -t.up, 1.5f, Mask, QueryTriggerInteraction.Ignore)) return false;
+
             Vector3 dir = Vector3.ProjectOnPlane(player._Rigidbody.velocity, t.up);
             dir = dir.magnitude > 0.5f ? dir.normalized : t.forward;
             float ahead = 0.45f + speed * 0.1f;
-            Vector3 from = t.position + t.up * 0.5f;
             if (Physics.Linecast(from, from + dir * (ahead + 0.3f), Mask, QueryTriggerInteraction.Ignore)) return false;
-            return !Physics.Raycast(from + dir * ahead, -t.up, 1.5f, Mask, QueryTriggerInteraction.Ignore);
+
+            // A real drop: nothing within 3 m below, straight ahead and a little to both sides
+            Vector3 side = Vector3.Cross(t.up, dir).normalized * 0.35f;
+            foreach (Vector3 offset in new[] { Vector3.zero, side, -side })
+                if (Physics.Raycast(from + dir * ahead + offset, -t.up, 3f, Mask, QueryTriggerInteraction.Ignore)) return false;
+            return true;
         }
+
+        // The edge must be seen this many physics frames in a row
+        private const int ConfirmFrames = 4;
+        private static int Seen;
 
         [HarmonyPatch]
         public class Check
@@ -92,13 +109,15 @@ namespace P06X
                 }
                 if (Resting && (LastPlayer != __instance || (__instance.transform.position - LastSpot).magnitude > RestDistance))
                     Resting = false;
-                if (state != "Ground" || Resting) return;
+                if (state != "Ground" || Resting) { Seen = 0; return; }
 
                 float speed = __instance.Get<float>("CurSpeed");
-                if (speed > SlowSpeed) return;
+                if (speed > SlowSpeed) { Seen = 0; return; }
 
                 MethodInfo[] methods = Of(__instance.GetType());
-                if (methods == null || !AtEdge(__instance, speed)) return;
+                if (methods == null || !AtEdge(__instance, speed)) { Seen = 0; return; }
+                if (++Seen < ConfirmFrames) return;
+                Seen = 0;
 
                 var edge = (StateMachine.PlayerState)Delegate.CreateDelegate(typeof(StateMachine.PlayerState), __instance, methods[0]);
                 __instance.StateMachine.ChangeState(edge);
