@@ -215,7 +215,7 @@ namespace P06X
             this.Menu.AddSection(new XUISection("Display and Controls"))
                 .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
                 .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
-                .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
+                .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Title("Ultra Smooth FPS (Experimental)").Describe("Runs the physics at your monitor's refresh rate for smoother motion above 60 Hz. Side effects: some moves behave a little differently (for example the Spin Dash slows down faster)."))
                 .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS.")
                     .Under(x.UltraSmoothFPS, v => v))
                 .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
@@ -369,7 +369,7 @@ namespace P06X
         // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
         private const string Hotkeys =
             "Keys for the options of this menu:\n\n" +
-            "<b>F1</b>  Ultra Smooth FPS\n" +
+            "<b>F1</b>  Ultra Smooth FPS (experimental: some moves behave a little differently)\n" +
             "<b>F2</b> / <b>F3</b>  all speeds down / up\n" +
             "<b>F10</b> / <b>F11</b>  custom / normal music\n" +
             "<b>Ctrl + F1</b>  50 rings, hold for more\n" +
