@@ -211,6 +211,8 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Describe("Runs the game at the refresh rate of your monitor."))
                 .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Mach Speed Fix (Beta)").Describe("Corrects Mach Speed Sonic's steering with Ultra Smooth FPS."))
                 .AddItem(new XUIToggleButton("LB/RB Camera", x.Other_OgCameraControls).Describe("{LB} and {RB} turn the camera, as in the normal game. The side dodge moves to {LT} with {LB} or {RB}."))
+                .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
+                    .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a single-frame graze. It still moves in at once so it never goes through a wall. Off: the game's instant zoom."))
                 .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
                     .HowTo("In any stage", "Hold {LT} and press left or right on the D-pad, or press 1 to 0, - and = on the keyboard.")
                     .Describe("Changes the character while you play."))

@@ -194,6 +194,7 @@ namespace P06X
         public XValue<bool> Moveset_SpinDash;
 
         public XValue<bool> Moveset_DoubleJump;
+        public XValue<bool> Camera_CollisionEase; // F12 "Camera: Ease Collision Zoom", on: after the camera is pulled in front of a wall it comes back out at 6 m/s, and a one-step pull-in is ignored (XCameraCollisionEase)
         public XValue<bool> Moveset_AfterHomingUnstick; // code only, on: a player held in After Homing for over 1.5 s without moving drops into the normal fall
         public XValue<bool> Moveset_DoubleJumpAfterHoming; // code only, on: the double jump comes back after each homing hit, and once per air stretch after a jump dash
 
