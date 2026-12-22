@@ -120,14 +120,14 @@ namespace P06X
                 if (f.Rim == null) f.Rim = Ellipse(.09f, .19f);
                 if (style == 3)
                 {
-                    Loop(f, "energy sole", .05f, .024f, .07f, new Color(.1f, .38f, 1f, .8f), true);
-                    Loop(f, "rim low", .03f, .027f, .026f, new Color(.3f, .7f, 1f, 1f));
-                    Loop(f, "rim high", .085f, .025f, .02f, new Color(.35f, .75f, 1f, 1f));
+                    Loop(f, "energy sole", .018f, .014f, .036f, new Color(.1f, .38f, 1f, .8f), true);
+                    Loop(f, "rim low", .004f, .016f, .012f, new Color(.3f, .7f, 1f, 1f));
+                    Loop(f, "rim high", .036f, .015f, .009f, new Color(.35f, .75f, 1f, 1f));
                 }
                 else if (style == 2)
                 {
-                    Loop(f, "band glow", .05f, .02f, .07f, new Color(1f, .7f, .2f, 1f));
-                    Loop(f, "band", .05f, .021f, .018f, new Color(.55f, .43f, .12f, 1f), true);
+                    Loop(f, "band glow", .02f, .012f, .036f, new Color(1f, .7f, .2f, 1f));
+                    Loop(f, "band", .02f, .013f, .011f, new Color(.55f, .43f, .12f, 1f), true);
                     // rune marks along both sides of the band: short strokes, some upright, some slanted
                     int n = f.Rim.Length, mark = 0;
                     foreach (int centre in new[] { 0, n / 2 })
@@ -135,9 +135,9 @@ namespace P06X
                         {
                             int i = (centre + k + n) % n; var p = f.Rim[i]; var tan = (f.Rim[(i + 1) % n] - f.Rim[(i + n - 1) % n]).normalized;
                             var g = Piece(f, "glyph " + mark++, PrimitiveType.Cube, new Color(.56f, .45f, .14f, 1f), null, true);
-                            g.transform.localPosition = Out(p, .016f, k % 2 == 0 ? .07f : .066f); f.Faces[g.GetComponent<Renderer>()] = new Vector3(p.x, 0, p.z).normalized;
+                            g.transform.localPosition = Out(p, .0145f, .02f); f.Faces[g.GetComponent<Renderer>()] = new Vector3(p.x, 0, p.z).normalized;
                             g.transform.localRotation = Quaternion.LookRotation(tan, Vector3.up) * Quaternion.Euler(0, 0, 0) * Quaternion.AngleAxis(k % 3 == 0 ? 0 : k % 3 == 1 ? 30 : -30, Vector3.right);
-                            g.transform.localScale = new Vector3(.005f, k % 2 == 0 ? .016f : .011f, .006f);
+                            g.transform.localScale = new Vector3(.0035f, k % 2 == 0 ? .009f : .006f, .004f);
                         }
                     { var gem = Piece(f, "buckle gem", PrimitiveType.Cube, new Color(.08f, .6f, .2f, 1f), null, true); f.Faces[gem.GetComponent<Renderer>()] = Vector3.zero; }
                 }
@@ -318,7 +318,7 @@ namespace P06X
                 {
                     var t = r.transform; var n = r.name;
                     if (n.StartsWith("sole strip")) { int sd = n.EndsWith("-1") ? -1 : 1; t.localPosition = new Vector3(sd * (width * .97f), .022f, 0); t.localScale = new Vector3(.02f, .016f, len * .95f); }
-                    else if (n == "buckle gem") { t.localPosition = f.Measured && f.Buckle != Vector3.zero ? f.Root.transform.InverseTransformPoint(f.Bone.TransformPoint(f.Buckle)) * 1.08f : new Vector3(0, .095f * s, .02f * len); t.localRotation = Quaternion.Euler(45, 0, 45); t.localScale = Vector3.one * .045f; f.Faces[r] = new Vector3(t.localPosition.x, 0, t.localPosition.z).normalized; }
+                    else if (n == "buckle gem") { t.localPosition = f.Measured && f.Buckle != Vector3.zero ? f.Root.transform.InverseTransformPoint(f.Bone.TransformPoint(f.Buckle)) * 1.08f : new Vector3(0, .095f * s, .02f * len); t.localRotation = Quaternion.Euler(45, 0, 45); t.localScale = Vector3.one * .034f; f.Faces[r] = new Vector3(t.localPosition.x, 0, t.localPosition.z).normalized; }
                     float k = n.StartsWith("energy sole") ? .36f + .26f * drift : n.StartsWith("glyph") || n == "buckle gem" || n == "band" ? 1f : n.StartsWith("band") || n.StartsWith("rim") ? Mathf.Lerp(.7f, 1f, drift) * pulse : a;
                     var tc = r.sharedMaterial.GetColor("_TintColor"); tc.a = k; r.sharedMaterial.SetColor("_TintColor", tc);
                 }
