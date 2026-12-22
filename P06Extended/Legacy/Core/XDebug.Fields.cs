@@ -248,6 +248,7 @@ namespace P06X
         public XValue<bool> Moveset_SlipperyWalls;
         public XValue<bool> Levels_LightDashReach;
         public XValue<bool> Levels_FastRespawn;
+        public XValue<bool> Levels_CompressTextures;
         public XValue<bool> Levels_SmoothLoading;
         public XValue<bool> Effects_PreloadBoost;
         public XValue<bool> Levels_SafeBlocks;

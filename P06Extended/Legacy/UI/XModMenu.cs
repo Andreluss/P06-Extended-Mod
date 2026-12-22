@@ -80,6 +80,8 @@ namespace P06X
                     .Describe("At high speed a light dash starts from up to 14 m away from a ring row, not just 5 m. Off: the game's normal reach."))
                 .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
                     .Describe("After a death or retry in a bonus level, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time."))
+                .AddItem(new XUIToggleButton("Compressed Pictures in Bonus Levels", x.Levels_CompressTextures)
+                    .Describe("The bonus levels' pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Takes effect at the next level load."))
                 .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
                     .Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
                 .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
