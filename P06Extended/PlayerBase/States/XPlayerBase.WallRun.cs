@@ -168,6 +168,7 @@
             float into = -Vector3.Dot(fwd, n); // sin of his angle to the wall plane, > 0 when moving toward it
             if (into < -0.05f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return; // head-on keeps the old behaviour
             bool easy = EasyOn;
+            if (easy && Vector3.Dot(StickWorld(), n) > 0.5f) return; // Easy: never while the stick points away from the wall
             if (hit.collider == w.LastWall && Time.time - w.EndTime < 1f && !(easy && IsBooksWall(hit.collider))) return; // no second hold on the same wall without a jump (book walls: no lockout)
             w.Active = true; w.Wall = hit.collider; w.Normal = n; w.StartTime = Time.time; w.Runs++;
             w.Dir = Vector3.ProjectOnPlane(fwd, n).normalized; w.Speed = speed; w.Vy = Mathf.Clamp(v.y, -2f, 6f);
