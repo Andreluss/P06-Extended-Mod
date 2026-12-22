@@ -88,6 +88,7 @@ namespace P06X
             var body = I.I._Rigidbody;
 
             bool drifting = XSonicNew.XInstance != null && XSonicNew.XInstance.Drift.Active;
+            bool airborne = false;
             if ((state == "Ground" || drifting) && I.I.IsGrounded())
             {
                 c.LeftByJump = false;
@@ -95,7 +96,7 @@ namespace P06X
                 if (hit.normal == Vector3.zero) return;
                 c.Normal = hit.normal;
                 AddSample(c, hit.normal, hit.point);
-                if (Time.time - c.JumpTime > 0.3f && Time.time - c.LaunchTime > 0.5f) FollowGentleCrest(c, body, hit);
+                if (c.Kappa <= 0f && Time.time - c.JumpTime > 0.3f && Time.time - c.LaunchTime > 0.5f) FollowGentleCrest(c, body, hit); // not inside a curve: a facet edge there is not a crest
             }
             else if (state == "Air" && !c.LeftByJump && c.Kappa > 0f && Time.time - c.JumpTime > 0.3f)
             {
@@ -106,6 +107,7 @@ namespace P06X
                     || Vector3.Angle(hit.normal, c.Normal) > BoostCurve.Crease) { ResetBoostCurve(); return; }
                 c.Normal = hit.normal;
                 AddSample(c, hit.normal, hit.point);
+                airborne = true;
             }
             else { ResetBoostCurve(); return; }
 
@@ -118,8 +120,13 @@ namespace P06X
             Vector3 before = v;
             float off = Vector3.Dot(v, up);
             if (off > 0f) v -= up * (off * Mathf.Clamp01(c.Kappa / BoostCurve.FullHoldKappa)); // the part leaving the surface: more of it taken out, the tighter the curve
-            float pull = Mathf.Min(speed * speed * c.Kappa, BoostCurve.MaxPull);
-            v -= up * (pull * Time.fixedDeltaTime);      // into it, harder when faster
+            // On the ground the game itself keeps him on the surface each step; a pull there only drives him into it and the
+            // contact bounces him off. So the pull acts only once he has lifted off a concave surface.
+            if (airborne)
+            {
+                float pull = Mathf.Min(speed * speed * c.Kappa, BoostCurve.MaxPull);
+                v -= up * (pull * Time.fixedDeltaTime);  // into it, harder when faster
+            }
             body.velocity = v;
             float change = (v - before).magnitude;
             c.MaxCorrection = Mathf.Max(c.MaxCorrection, change); c.Total += change; c.Steps++;
