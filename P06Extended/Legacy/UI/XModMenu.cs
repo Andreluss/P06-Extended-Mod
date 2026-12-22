@@ -27,6 +27,8 @@ namespace P06X
                     .HowTo("Sonic", "Hold {B} while running fast and steer into the corner.")
                     .Describe("Slides around sharp corners without losing speed. The sparks change colour as the drift charges.")
                     .Hint("Press {A} to jump out of a drift."))
+                .AddItem(new XUIChoice("Drift Shoes", x.Moveset_DriftShoes, "Off", "Gold Runes", "Energy Sole")
+                    .Describe("Sonic's shoes get an upgrade with the drift: a gold band and rune lines round the sole and an emerald gem on the buckle, with gold dust off the heels while drifting; or a glowing see-through blue sole, with a ring of light under each shoe and short blue streaks while drifting. Only while the drift is on."))
                 .AddItem(new XUIToggleButton("Hard Drift", x.Moveset_HardDrift)
                     .HowTo("Sonic", "While drifting: keyboard, hold only the side arrow. Stick: push fully sideways.")
                     .Describe("The drift turns much tighter, about 300 degrees a second, and sheds speed for it, down to about 60% at the tightest, so right-angle corners can be taken. Up and a side arrow together, or the stick only partly sideways, is the normal drift. Off: the drift never turns tighter than the Drift Turn Speed setting."))

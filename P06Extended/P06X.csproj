@@ -176,6 +176,7 @@
     <Compile Include="SonicNew\States\XSonicNew.DoubleJump.cs" />
     <Compile Include="SonicNew\States\XSonicNew.Drift.cs" />
     <Compile Include="SonicNew\XDriftEffects.cs" />
+    <Compile Include="SonicNew\XDriftShoes.cs" />
     <Compile Include="SonicNew\XSonicPose.cs" />
     <Compile Include="SonicNew\XSonicPose.Boost.cs" />
     <Compile Include="SonicNew\States\XSonicNew.Boost.cs" />
