@@ -80,7 +80,7 @@ namespace P06X
             if (speed < WallRunState.MinSpeed || HasGroundBelow(1f)) return;
             Vector3 fwd = flat / speed, side = Vector3.Cross(Vector3.up, fwd);
             Vector3 pos = I.I.transform.position + Vector3.up * 0.4f;
-            float ahead = Mathf.Max(WallRunState.Reach, speed * Time.fixedDeltaTime * 2f);
+            float ahead = Mathf.Max(WallRunState.Reach * 1.5f, speed * Time.fixedDeltaTime * 4f); // he meets the wall within two steps
             RaycastHit hit = default(RaycastHit); bool found = false;
             foreach (var s in new[] { 1f, -1f })
             {
@@ -88,6 +88,7 @@ namespace P06X
                 if (FindRunWall(pos, side * s, WallRunState.Reach, out hit) || FindRunWall(pos, (fwd * 0.866f + side * s * 0.5f).normalized, ahead, out hit)) { found = true; break; }
             }
             if (!found) return;
+            RaycastHit tall; if (!Physics.Raycast(pos + Vector3.up * 2.5f, -hit.normal, out tall, hit.distance + 1f, WallMask, QueryTriggerInteraction.Ignore)) return;
             Vector3 n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
             float into = -Vector3.Dot(fwd, n); // sin of his angle to the wall plane, > 0 when moving toward it
             if (into < -0.05f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return; // head-on keeps the old behaviour
@@ -104,7 +105,7 @@ namespace P06X
             Vector3 pos = I.I.transform.position + Vector3.up * 0.4f;
             RaycastHit hit;
             // the wall again, along the last normal, and a little ahead (curved walls)
-            if (!FindRunWall(pos, -w.Normal, WallRunState.Gap + 0.8f, out hit) && !FindRunWall(pos + w.Dir * w.Speed * dt, -w.Normal, WallRunState.Gap + 0.8f, out hit)) { EndWallRun("wall ended"); return; }
+            if (!FindRunWall(pos, -w.Normal, 3f, out hit) && !FindRunWall(pos + w.Dir * w.Speed * dt, -w.Normal, 3f, out hit)) { EndWallRun("wall ended"); return; }
             Vector3 n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
             w.Normal = n; w.Wall = hit.collider;
             w.Dir = Vector3.ProjectOnPlane(w.Dir, n).normalized;
@@ -116,7 +117,8 @@ namespace P06X
             if (t > WallRunState.HoldTime) { EndWallRun("tired"); return; }
             if (I.I.IsGrounded() && I.RcH["RaycastHit"].normal.y > 0.5f) { EndWallRun("landed"); return; }
 
-            Vector3 p = new Vector3(hit.point.x, body.position.y, hit.point.z) + n * WallRunState.Gap;
+            float gap = Mathf.MoveTowards(hit.distance, WallRunState.Gap, 15f * dt); // slides in to the wall when it was seen a step ahead
+            Vector3 p = new Vector3(hit.point.x, body.position.y, hit.point.z) + n * gap;
             body.position = p; I.I.transform.position = p;
             Vector3 vel = w.Dir * w.Speed + Vector3.up * w.Vy;
             body.velocity = vel; I.Vec["AirMotionVelocity"] = vel; I.Flt["CurSpeed"] = w.Speed;
