@@ -27,7 +27,8 @@
             }
 
             /// <summary>0: A with the stick let go (the jump dash and homing stay on A with the stick pushed). 1: RB.</summary>
-            public static bool OnRB => XDebug.Instance.Moveset_DoubleJumpButton != null && XDebug.Instance.Moveset_DoubleJumpButton.Value == 1;
+            // The RB choice is off for now (author, 22 Dec): A with the stick let go is the only double jump button, so both bumpers dodge in the air.
+            public static bool OnRB => false;
 
             private static bool CanJump(SonicNew sonic) =>
                 !used && XDebug.Instance.Moveset_DoubleJump.Value && Time.time - XPlayerBase.LastWallJumpTime > 0.15f &&
