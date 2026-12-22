@@ -273,6 +273,9 @@ namespace P06X
         public XValue<bool> Levels_FallSlabs;
         public XValue<bool> Levels_VoidNet; // read by the levels DLL (by field name) when a level is built: on = the void net returns you from falls behind walls, off = it only logs (off)
         public XValue<bool> Levels_FloorGuard; // read by the levels DLL every physics step: off switches its whole floor guard off (rescue, wall rule, logs) (on)
+        public XValue<bool> Levels_VoidNetCost; // read by the levels DLL (_k on): the void-net put-back has a 0.2 s dark fade and costs up to 10 rings; off = instant and free (on)
+        public XValue<bool> Levels_FloorRescue; // read by the levels DLL (_j on): put back on top of the floor after slipping through it; off = only logs (on)
+        public XValue<bool> Levels_WallRescue; // read by the levels DLL (_j on): put back after a step through a wall face with nothing under him; off = only logs (on)
         public XValue<bool> Levels_AggressiveShadows;
         public XValue<bool> Levels_CameraHints;
         public XValue<bool> Levels_GuidedCamera;

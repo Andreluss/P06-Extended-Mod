@@ -138,9 +138,15 @@ namespace P06X
 
             this.Menu.AddSection(new XUISection("Levels: Safety"))
                 .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
-                    .Describe("In the bonus levels, if you fall out behind a wall or through a gap into the void, you are put back where you left the level. Takes effect from the next level load or retry. Off: such falls are only logged."))
+                    .Describe("In the bonus levels, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Takes effect from the next level load or retry. Off: such falls are only logged."))
+                .AddItem(new XUIToggleButton("Void Net: Fade and Ring Cost", x.Levels_VoidNetCost)
+                    .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free. Works with the levels update from 23 December."))
                 .AddItem(new XUIToggleButton("Floor Guard", x.Levels_FloorGuard)
-                    .Describe("In the bonus levels, if you slip through a floor or step through a wall with nothing under you, you are put back on the floor next to it. Off: no rescue."));
+                    .Describe("Master switch for the bonus levels' floor checks: off switches the floor and wall rescues below off as well. Off: no rescue."))
+                .AddItem(new XUIToggleButton("Floor Rescue", x.Levels_FloorRescue)
+                    .Describe("If you slip through a floor in the bonus levels, you are put back on top of it. Off: it is only logged. Works with the levels update from 23 December."))
+                .AddItem(new XUIToggleButton("Wall Rescue", x.Levels_WallRescue)
+                    .Describe("If you step through a wall in the bonus levels with nothing under you, you are put back on the floor next to it. Off: it is only logged. Works with the levels update from 23 December."));
             this.Menu.AddSection(new XUISection("Boost"))
                 .AddItem(new XUIToggleButton("Drift Grip Holds at Speed", x.Moveset_DriftGripAtSpeed)
                     .Describe("Above 35 m/s the drift turns faster in step with the speed (up to twice), so the same stick angle makes the same arc at boost speed instead of a wider one."))
