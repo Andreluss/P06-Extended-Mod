@@ -1,4 +1,4 @@
-namespace P06X
+﻿namespace P06X
 {
     using System;
     using System.Collections.Generic;
@@ -423,6 +423,29 @@ namespace P06X
                 var e = f.Root.transform.InverseTransformPoint(eye); f.Gem.enabled = Vector3.Dot(f.GemNormal, (e - gemAt[k]).normalized) > .1f;
             }
         }
+        // The glow shell, gem, dust, streak and floor ring are drawn by the effects camera, which has no depth from the world: a wall
+        // between the camera and Sonic would not hide them. So they fade out (in 0.08 s) while both feet are behind world collision
+        // seen from the camera. Code switch Moveset_DriftShoesHideBehindWalls (on when missing).
+        float seenK = 1; int seenMask;
+        float Seen()
+        {
+            var sw = XDebug.Instance?.Moveset_DriftShoesHideBehindWalls; bool on = sw == null || sw.Value;
+            float want = 1;
+            var cam = Camera.main;
+            if (on && cam && feet != null && feet.Length > 0)
+            {
+                if (seenMask == 0) { var pb = GetComponent<PlayerBase>(); seenMask = pb ? P06X.Helpers.ReflectionExtensions.GetPropValue<LayerMask>(pb, "Collision_Mask").value : ~0; } int mask = seenMask;
+                Vector3 eye = cam.transform.position; bool any = false;
+                foreach (var f in feet)
+                {
+                    if (!f.Bone) continue; var to = f.Bone.position - eye; float d = to.magnitude; if (d < .05f) { any = true; break; }
+                    if (!Physics.Raycast(eye, to / d, d - .25f, mask, QueryTriggerInteraction.Ignore)) { any = true; break; }
+                }
+                want = any ? 1 : 0;
+            }
+            seenK = Mathf.MoveTowards(seenK, want, Time.deltaTime / .08f);
+            return seenK;
+        }
         int checkAt;
         void Tick()
         {
@@ -434,11 +457,12 @@ namespace P06X
             var x = XSonicNew.XInstance; bool drifting = x != null && x.Drift != null && x.Drift.Active;
             drift = Mathf.MoveTowards(drift, drifting ? 1 : 0, Time.deltaTime * (drifting ? 8 : 3));
             var c = Tint(style);
+            float seen = Seen();
             // the painted glow mask times the material's glow colour: faint while standing, bright while drifting
             if (glowR)
             {
-                glowR.enabled = GlowMode != 0; if (depthR) depthR.enabled = GlowMode != 0; if (glowCull && glowR.sharedMaterial.HasProperty("_Cull")) glowR.sharedMaterial.SetFloat("_Cull", GlowMode == 2 ? 1 : 2);
-                float k = Mathf.Lerp(GlowAddIdle, GlowAddDrift, drift) * GlowScale * (1 - .1f * drift + .1f * drift * Mathf.Sin(Time.time * 9));
+                glowR.enabled = GlowMode != 0 && seen > 0; if (depthR) depthR.enabled = GlowMode != 0; if (glowCull && glowR.sharedMaterial.HasProperty("_Cull")) glowR.sharedMaterial.SetFloat("_Cull", GlowMode == 2 ? 1 : 2);
+                float k = Mathf.Lerp(GlowAddIdle, GlowAddDrift, drift) * GlowScale * (1 - .1f * drift + .1f * drift * Mathf.Sin(Time.time * 9)) * seen;
                 glowR.sharedMaterial.SetColor(glowCull ? "_Color" : "_TintColor", glowCull ? new Color(k, k, k, 1) : new Color(k * .5f, k * .5f, k * .5f, 1));
             }
             // the painted sole itself a little over-bright (the shader takes colours over 1), more while drifting
@@ -449,12 +473,13 @@ namespace P06X
                 var f = feet[k]; if (!f.Bone || !f.Root) continue;
                 if (f.Gem) { var t = f.Gem.transform; t.localPosition = gemAt[k]; t.localRotation = Quaternion.LookRotation(f.GemNormal, Vector3.right) * Quaternion.Euler(0, 0, 45); t.localScale = new Vector3(.013f, .013f, .005f); }
                 var heelAt = f.Bone.TransformPoint(f.Heel);
-                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting ? (style == 2 ? 45 : 30) : 0; }
-                if (f.Trail) { f.Trail.transform.position = heelAt; f.Trail.emitting = drift > .5f; }
+                if (f.Gem) f.Gem.gameObject.SetActive(seen > .5f);
+                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting && seen > .5f ? (style == 2 ? 45 : 30) : 0; }
+                if (f.Trail) { f.Trail.transform.position = heelAt; f.Trail.emitting = drift > .5f && seen > .5f; }
                 if (f.Ring)
                 {
                     RaycastHit h = default(RaycastHit); bool ground = drift > .05f && Physics.Raycast(heelAt + Vector3.up * .2f, Vector3.down, out h, 1.2f, ~LayerMask.GetMask("Player", "PlayerCollision"), QueryTriggerInteraction.Ignore);
-                    f.RingR.enabled = ground;
+                    f.RingR.enabled = ground && seen > .5f;
                     if (ground)
                     {
                         var fwd = Vector3.ProjectOnPlane(f.Toe.position - f.Bone.position, h.normal); if (fwd == Vector3.zero) fwd = transform.forward;

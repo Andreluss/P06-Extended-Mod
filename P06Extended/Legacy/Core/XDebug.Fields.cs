@@ -175,6 +175,7 @@ namespace P06X
         public XValue<bool> Moveset_Drift;
         public XValue<bool> Moveset_HardDrift;
         public XValue<int> Moveset_DriftShoes; // 0 off, 1 Gold Runes, 2 Energy Sole
+        public XValue<bool> Moveset_DriftShoesHideBehindWalls; // code only: the shoes' glow, gem and drift effects fade out while a wall hides Sonic's feet from the camera (on)
         public XValue<bool> Moveset_BoostCurveStick;
         public XValue<bool> Debug_BoostTrace;
         public XValue<bool> Debug_PosTrace; // code only, on for the playtests (off for the release): pos_trace.log, one line per second of stage time (XPosTrace)
