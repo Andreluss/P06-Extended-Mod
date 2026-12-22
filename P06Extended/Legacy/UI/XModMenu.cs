@@ -141,6 +141,8 @@ namespace P06X
                     .Describe("Switches on everything in this section."));
 
             this.Menu.AddSection(new XUISection("Boost"))
+                .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)
+                    .Describe("For finding boost problems: while boosting, every change between running, air and drift, and every correction of the curve hold, goes to boost_trace.log in the mod's files folder."))
                 .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
                     .Describe("While boosting, ground that curves up into you (a loop, a half-pipe, a banked wall) holds you on it, harder the faster you go. Flat ground, ramp tops and crests are not changed, so you still launch off them."))
                 .AddItem(new XUIFloatAdjuster("Base Speed", x.Boost_BaseSpeed, -2f, 2f, 0, 0f, NoLimit)

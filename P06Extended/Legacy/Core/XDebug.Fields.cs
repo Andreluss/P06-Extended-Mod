@@ -175,6 +175,7 @@ namespace P06X
         public XValue<bool> Moveset_Drift;
         public XValue<bool> Moveset_HardDrift;
         public XValue<bool> Moveset_BoostCurveStick;
+        public XValue<bool> Debug_BoostTrace;
 
         public XValue<bool> Moveset_SpinDash;
 

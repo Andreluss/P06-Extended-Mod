@@ -93,7 +93,7 @@
             XDebug settings = XDebug.Instance;
 
             BoostState.IsBoosting = true;
-            ResetBoostCurve();
+            ResetBoostCurve(); traceState = "";
             BoostState.StartTime = Time.time;
             BoostState.StartSpeed = GetForwardSpeed();
 

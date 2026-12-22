@@ -360,6 +360,10 @@ namespace P06X
             {
                 this.Log("Drift " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Boost Trace Log " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
             this.Moveset_BoostCurveStick = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost Hugs Curved Ground " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

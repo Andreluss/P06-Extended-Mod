@@ -34,6 +34,29 @@ namespace P06X
         }
         public BoostCurve CurveState = new BoostCurve();
 
+        // "Boost Trace Log" (Debug_BoostTrace): while boosting, one line per state change and per hold correction over 1 m/s,
+        // written to <mod files>/boost_trace.log, to find what lifts the player in a level.
+        string traceState = ""; float traceSecond; int traceLines; Vector3 traceVel;
+        private void Trace(string what, Vector3 before, Vector3 after)
+        {
+            if (!XDebug.Instance.Debug_BoostTrace.Value) return;
+            if ((int)Time.time != (int)traceSecond) { traceSecond = Time.time; traceLines = 0; }
+            if (++traceLines > 25) return;
+            try
+            {
+                var p = I.I.transform.position; RaycastHit h = I.RcH["RaycastHit"];
+                var input = Singleton<RInput>.Instance.Get<Rewired.Player>("P");
+                string line = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0:0.00} {1} pos ({2:0.0},{3:0.0},{4:0.0}) speed {5:0.0} vy {6:0.0}->{7:0.0} ground tilt {8:0} deg kappa {9:0.000} drift {10} B {11} stick ({12:0.00},{13:0.00}) {14}",
+                    Time.time, Levels(), p.x, p.y, p.z, after.magnitude, before.y, after.y, h.normal == Vector3.zero ? -1f : Vector3.Angle(h.normal, Vector3.up),
+                    CurveState.Kappa, XSonicNew.XInstance != null && XSonicNew.XInstance.Drift.Active ? "on" : "off", input.GetButton(XInput.REWIRED_B) ? "held" : "-",
+                    input.GetAxis("Left Stick X"), input.GetAxis("Left Stick Y"), what);
+                System.IO.File.AppendAllText(XCommon.ModFilesPath + "boost_trace.log", line + "\n");
+            }
+            catch { }
+        }
+        private static string Levels() { return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name; }
+
         private void ResetBoostCurve() { var c = CurveState; c.Count = 0; c.Kappa = 0f; }
 
         private static void AddSample(BoostCurve c, Vector3 n, Vector3 p)
@@ -75,6 +98,7 @@ namespace P06X
             Vector3 nv = along.normalized * speed;
             float change = (nv - v).magnitude;
             body.velocity = nv; c.Glued++;
+            if (change > 1f) Trace("crest follow " + change.ToString("0.0") + " m/s (turn " + turn.ToString("0") + " deg)", v, nv);
             c.MaxCorrection = Mathf.Max(c.MaxCorrection, change); c.Total += change; c.Steps++;
         }
 
@@ -82,6 +106,12 @@ namespace P06X
         {
             var c = CurveState;
             string state = I.I.GetState();
+            if (state != traceState)
+            {
+                Trace(traceState + " -> " + state + (traceState == "" ? " (boost on)" : ""), traceVel, I.I._Rigidbody.velocity);
+                traceState = state;
+            }
+            traceVel = I.I._Rigidbody.velocity;
             if (state.Contains("Jump")) { c.JumpTime = Time.time; c.LeftByJump = true; }
             if (state.IsInList("Spring", "WideSpring", "JumpPanel", "DashPanel", "RainbowRing", "DashRing", "Cannon", "Tarzan")) c.LaunchTime = Time.time;
             if (!XDebug.Instance.Moveset_BoostCurveStick.Value || I.I is SnowBoard) return;
@@ -129,6 +159,7 @@ namespace P06X
             }
             body.velocity = v;
             float change = (v - before).magnitude;
+            if (change > 1f) Trace("hold " + change.ToString("0.0") + " m/s (" + (airborne ? "lifted off, pulled back" : "leaving part removed") + ")", before, v);
             c.MaxCorrection = Mathf.Max(c.MaxCorrection, change); c.Total += change; c.Steps++;
         }
     }
