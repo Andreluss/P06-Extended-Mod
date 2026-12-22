@@ -425,11 +425,11 @@
         }
         // The glow shell, gem, dust, streak and floor ring are drawn by the effects camera, which has no depth from the world: a wall
         // between the camera and Sonic would not hide them. So they fade out (in 0.08 s) while both feet are behind world collision
-        // seen from the camera. Code switch Moveset_DriftShoesHideBehindWalls (on when missing).
+        // seen from the camera. Code switch Moveset_DriftShoesHideBehindWalls (off by default and when missing).
         float seenK = 1; int seenMask;
         float Seen()
         {
-            var sw = XDebug.Instance?.Moveset_DriftShoesHideBehindWalls; bool on = sw == null || sw.Value;
+            var sw = XDebug.Instance?.Moveset_DriftShoesHideBehindWalls; bool on = sw != null && sw.Value;
             float want = 1;
             var cam = Camera.main;
             if (on && cam && feet != null && feet.Length > 0)
