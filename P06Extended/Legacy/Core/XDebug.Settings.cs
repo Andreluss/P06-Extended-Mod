@@ -232,6 +232,14 @@ namespace P06X
             {
                 this.Log("Camera hints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Levels_GuidedCamera = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Guided camera " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, true);
+            this.Levels_GuidedCameraLock = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Guided camera stick lock " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, false);
             this.Levels_ChaseCheckpoints = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Chase Checkpoints " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);

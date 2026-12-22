@@ -255,6 +255,8 @@ namespace P06X
         public XValue<bool> Levels_FallSlabs;
         public XValue<bool> Levels_AggressiveShadows;
         public XValue<bool> Levels_CameraHints;
+        public XValue<bool> Levels_GuidedCamera;
+        public XValue<bool> Levels_GuidedCameraLock;
 
         // Read by the bonus-level DLL through reflection; keep the names
         public XValue<bool> Levels_ChaseCheckpoints;
