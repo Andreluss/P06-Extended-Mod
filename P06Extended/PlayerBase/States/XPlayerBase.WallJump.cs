@@ -162,11 +162,17 @@
                 float tired = 1f + WallJumpState.SlideTiring * WallJump.Chain;
                 float drop = WallJumpState.SlideSpeed * tired * part * dt;
                 // The slide moves the player by hand, so it must not go through a floor under the feet (a breakable
-                // glass floor, a deck): on reaching one the cling ends there and the player lands on it as usual
-                RaycastHit floor;
+                // glass floor, a deck): on reaching one the cling ends there and the player lands on it as usual.
+                // A sphere of the player's width is swept down, not a single ray, so a floor edge under any part of him counts.
+                RaycastHit floor = default(RaycastHit); bool onFloor = false;
                 LayerMask ground = I.I.GetPropValue<LayerMask>("Collision_Mask");
-                if (Physics.Raycast(held + Vector3.up * 0.3f, Vector3.down, out floor, 0.3f + 0.25f + drop + 0.05f, ground, QueryTriggerInteraction.Ignore)
-                    && floor.collider != WallJump.WallCollider && floor.normal.y > 0.5f)
+                const float r = 0.35f;
+                foreach (var h in Physics.SphereCastAll(held + Vector3.up * (0.3f + r), r, Vector3.down, 0.3f + 0.25f + drop + 0.05f, ground, QueryTriggerInteraction.Ignore))
+                {
+                    if (h.collider == WallJump.WallCollider || h.normal.y <= 0.5f || h.distance <= 0f && h.point == Vector3.zero) continue; // the wall itself, a side, or a start inside something
+                    if (!onFloor || h.distance < floor.distance) { floor = h; onFloor = true; }
+                }
+                if (onFloor)
                 {
                     held.y = Mathf.Max(held.y - drop, floor.point.y + 0.25f);
                     I.I.transform.position = held;
