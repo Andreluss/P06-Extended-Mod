@@ -391,6 +391,11 @@ namespace P06X
             {
                 this.Log("Wall Run on any wall (test) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
+            this.Moveset_WallRunMode = new XValue<int>(delegate (int mode)
+            {
+                this.Moveset_WallRun.Value = mode > 0;
+                this.Moveset_WallRunAnyWall.Value = mode == 2;
+            }, 0);
             this.Perf_ReflectionCache = new XValue<bool>(delegate (bool on)
             {
                 P06X.Helpers.ReflectionExtensions.CacheLookups = on;

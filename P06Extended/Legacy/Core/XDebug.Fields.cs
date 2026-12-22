@@ -180,6 +180,7 @@ namespace P06X
         public XValue<bool> Moveset_DriftGripAtSpeed;
         public XValue<bool> Moveset_StayDownOverBumps;
         public XValue<bool> Moveset_WallRun; // experiment, code only (XPlayerBase.WallRun)
+        public XValue<int> Moveset_WallRunMode; // F12 "Wall Run": 0 Off, 1 Marked Walls, 2 Any Tall Wall; sets the two below
         public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
         public XValue<bool> Perf_ReflectionCache; // code only, on: field/method lookups by name are kept per type (ReflectionExtensions)
         public XValue<bool> Perf_StateNameCache; // code only, on: each character state name is made once (XStateNames)
