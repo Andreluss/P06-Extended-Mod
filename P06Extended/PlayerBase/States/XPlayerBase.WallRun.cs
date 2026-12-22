@@ -1,4 +1,4 @@
-namespace P06X
+﻿namespace P06X
 {
     using HarmonyLib;
     using UnityEngine;
@@ -17,8 +17,11 @@ namespace P06X
     {
         public class WallRunState
         {
-            public const float MinSpeed = 28f;     // to start
-            public const float KeepSpeed = 18f;    // lets go below this
+            public const float DefaultMinSpeed = 28f; // to start; F12 "Wall Run Min Speed" (Moveset_WallRunMinSpeed)
+            public static float MinSpeed => Mathf.Clamp(XDebug.Instance?.Moveset_WallRunMinSpeed?.Value ?? DefaultMinSpeed, 8f, 60f);
+            public static float KeepSpeed => Mathf.Min(18f, MinSpeed * 0.65f); // lets go below this
+            // below the old 28 m/s threshold the speed fades slower, so a slow wall run still lasts about a second
+            public static float DragAt(float speed) => Drag * Mathf.Clamp(speed / DefaultMinSpeed, 0.5f, 1f);
             public const float MaxAngle = 35f;     // his line to the wall plane
             public const float MaxWallTilt = 20f;  // the wall's tilt from vertical
             public const float Reach = 1.1f;       // side look
@@ -124,6 +127,8 @@ namespace P06X
             float speed = flat.magnitude;
             if (speed < WallRunState.MinSpeed || HasGroundBelow(1f)) return;
             Vector3 fwd = flat / speed, side = Vector3.Cross(Vector3.up, fwd);
+            // below boost speed only on purpose: the stick has to point along his way (so a slow jump past a wall doesn't stick to it)
+            if (speed < WallRunState.DefaultMinSpeed && !StickAlong(fwd)) return;
             Vector3 pos = I.I.transform.position + Vector3.up * 0.4f;
             float ahead = Mathf.Max(WallRunState.Reach * 1.5f, speed * Time.fixedDeltaTime * 4f); // he meets the wall within two steps
             RaycastHit hit = default(RaycastHit); bool found = false;
@@ -144,6 +149,16 @@ namespace P06X
             KeepWallRun();
         }
 
+        // the stick, turned into the world by the camera, points (roughly) the way he flies
+        static bool StickAlong(Vector3 fwd)
+        {
+            var cam = Camera.main; if (!cam) return false;
+            float x = XInput.Controls.GetAxis("Left Stick X"), y = XInput.Controls.GetAxis("Left Stick Y");
+            Vector3 f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized, r = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
+            Vector3 s = f * y + r * x; if (s.magnitude < 0.5f) return false;
+            return Vector3.Dot(s.normalized, fwd) > 0.5f;
+        }
+
         void KeepWallRun()
         {
             var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime;
@@ -155,7 +170,7 @@ namespace P06X
             w.Normal = n; w.Wall = hit.collider;
             w.Dir = Vector3.ProjectOnPlane(w.Dir, n).normalized;
             if (Physics.Raycast(pos, w.Dir, 0.6f + w.Speed * dt, WallMask, QueryTriggerInteraction.Ignore)) { EndWallRun("blocked ahead"); return; }
-            w.Speed -= WallRunState.Drag * dt;
+            w.Speed -= WallRunState.DragAt(w.Speed) * dt;
             float k = Mathf.Clamp01(t / WallRunState.HoldTime);
             w.Vy -= 25f * Mathf.Lerp(0.15f, 0.7f, k) * dt; // gravity comes back over the hold
             if (w.Speed < WallRunState.KeepSpeed) { EndWallRun("slow"); return; }

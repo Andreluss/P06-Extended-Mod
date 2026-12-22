@@ -399,6 +399,10 @@ namespace P06X
                 this.Moveset_WallRun.Value = mode > 0;
                 this.Moveset_WallRunAnyWall.Value = mode == 2;
             }, 0);
+            this.Moveset_WallRunMinSpeed = new XValue<float>(delegate (float value)
+            {
+                this.Log("Wall Run Min Speed: " + value.ToString("0"), 1.5f, 16f);
+            }, 28f);
             this.Perf_ReflectionCache = new XValue<bool>(delegate (bool on)
             {
                 P06X.Helpers.ReflectionExtensions.CacheLookups = on;
