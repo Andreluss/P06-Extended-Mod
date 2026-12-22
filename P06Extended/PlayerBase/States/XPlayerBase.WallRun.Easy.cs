@@ -33,9 +33,11 @@
         public static bool WallRunActive;
         public static Vector3 WallRunPoint, WallRunNormal, WallRunDir;
 
-        public const float EasyTurnRate = 240f;  // deg/s
+        public const float EasyTurnRate = 170f;  // deg/s (under 3 deg per physics step)
         public const float EasyGrace = 0.2f;     // s of missed rays
         public const float BooksDrag = 1f;       // m/s lost per second on book walls
+        public const float SlopeGain = 12f;      // book walls: m/s^2 gained per unit of the floor's drop rate over speed (down the ramp speeds him up)
+        public const float BoostHold = 32f, BoostAccel = 8f, BooksMaxSpeed = 60f; // book walls, boost held: back up to 32 m/s, no drag
         // book walls: his feet settle between BandLow and BandHigh above the floor 2.5 m out from the wall (the helix ramp, not the
         // bank at the wall's foot) and never go above BandTop. Test override: env P06X_WALLRUN_BAND="low,high,top".
         public static float BandLow = 4.3f, BandHigh = 5.2f, BandTop = 6.4f;
@@ -61,6 +63,22 @@
             if (!c) return false;
             if (booksAny) return true;
             return c.name.StartsWith("wallrun_books_", System.StringComparison.OrdinalIgnoreCase) || c.gameObject.name.StartsWith("wallrun_books_", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        // the run wall along a ray, looking through anything in front of it (pilasters and lamps standing through the skin)
+        bool FindRunWallThrough(Vector3 pos, Vector3 dir, float reach, out RaycastHit hit)
+        {
+            hit = default(RaycastHit);
+            var hits = Physics.RaycastAll(pos, dir, reach, WallMask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue; bool found = false;
+            foreach (var h in hits)
+            {
+                if (h.distance >= best || !h.collider) continue;
+                if (Mathf.Abs(Vector3.Dot(h.normal, Vector3.up)) > Mathf.Sin(WallRunState.MaxWallTilt * Mathf.Deg2Rad)) continue;
+                if (Vector3.Dot(h.normal, dir) > 0f || IsSlippery(h.collider) || !WallAllowed(h) || !IsRunWall(h.collider)) continue;
+                best = h.distance; hit = h; found = true;
+            }
+            return found;
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-8f ? v.normalized : Vector3.zero; }
@@ -144,7 +162,7 @@
             int mask = WallMask;
 
             // the wall: along the filtered normal, and a little ahead (curved walls)
-            RaycastHit hit; bool got = FindRunWall(pos, -w.Normal, 3f, out hit) || FindRunWall(pos + w.Dir * w.Speed * dt, -w.Normal, 3f, out hit);
+            RaycastHit hit; bool got = FindRunWallThrough(pos, -w.Normal, w.Lane + 2f, out hit) || FindRunWallThrough(pos + w.Dir * w.Speed * dt, -w.Normal, w.Lane + 2f, out hit);
             // anything nearer than the lane beside him is something sticking out, not the wall
             RaycastHit any; float beside = 0f;
             if (Physics.Raycast(pos, -w.Normal, out any, w.Lane + 0.5f, mask, QueryTriggerInteraction.Ignore) && any.distance < w.Lane - 0.12f) beside = w.Lane - any.distance;
@@ -191,10 +209,18 @@
             if (need < w.Bulge && Time.time < w.HoldUntil) need = w.Bulge; // several in a row: keep the wider lane between them
             w.Bulge = Mathf.MoveTowards(w.Bulge, Mathf.Min(need, MaxBulge + 0.1f), (need > w.Bulge ? WidenRate : NarrowRate) * dt);
             float lane = WallRunState.Gap + w.Bulge;
-            w.Lane = w.Lane > lane ? Mathf.MoveTowards(w.Lane, lane, 15f * dt) : lane;
+            w.Lane = w.Lane > lane ? Mathf.MoveTowards(w.Lane, lane, 6f * dt) : lane;
 
             // speed and height
-            w.Speed -= (w.Books ? BooksDrag : WallRunState.DragAt(w.Speed)) * dt;
+            if (w.Books)
+            {
+                // the ramp: down speeds him up, up slows him; the boost button holds boost speed with no drag
+                bool boost = IsHoldingBoost();
+                w.Speed += (Mathf.Clamp(-SlopeGain * w.GroundRate / Mathf.Max(w.Speed, 5f), -3f, 3f) - (boost ? 0f : BooksDrag)) * dt;
+                if (boost && w.Speed < BoostHold) w.Speed = Mathf.MoveTowards(w.Speed, BoostHold, BoostAccel * dt);
+                w.Speed = Mathf.Min(w.Speed, BooksMaxSpeed);
+            }
+            else w.Speed -= WallRunState.DragAt(w.Speed) * dt;
             if (w.Speed < WallRunState.KeepSpeed) { EndWallRun("slow"); return; }
             if (w.Books)
             {
