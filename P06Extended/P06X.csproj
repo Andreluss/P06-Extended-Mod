@@ -161,6 +161,7 @@
     <Compile Include="PlayerBase\States\XPlayerBase.AirTrick.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.EdgeTeeter.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.BoostCurve.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.SpinDash.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.Patches.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WallJump.Helpers.cs" />

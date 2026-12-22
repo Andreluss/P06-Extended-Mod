@@ -93,6 +93,7 @@
             XDebug settings = XDebug.Instance;
 
             BoostState.IsBoosting = true;
+            ResetBoostCurve();
             BoostState.StartTime = Time.time;
             BoostState.StartSpeed = GetForwardSpeed();
 
@@ -142,6 +143,7 @@
 
             I.I.AttackSphere(transform.position + transform.up * 0.25f, 1f,
                              transform.forward * I.I._Rigidbody.velocity.magnitude, 1);
+            HugCurvedGround();
         }
 
         private void StopBoost()
