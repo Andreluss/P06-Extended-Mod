@@ -158,6 +158,7 @@
     <Compile Include="PlayerBase\States\XPlayerBase.AfterHomingUnstick.cs" />
     <Compile Include="XCameraCollisionEase.cs" />
     <Compile Include="XCameraNormalSmooth.cs" />
+    <Compile Include="XCameraSoftHeight.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.ObjectSpeed.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.AirTrick.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.EdgeTeeter.cs" />
