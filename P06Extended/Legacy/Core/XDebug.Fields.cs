@@ -196,7 +196,7 @@ namespace P06X
         public XValue<bool> Moveset_SpinDash;
 
         public XValue<bool> Moveset_DoubleJump;
-        public XValue<int> Moveset_DoubleJumpStyle; // F12 "Double Jump Style": 0 Back Flip (default), 1 Twist, 2 Somersault, 3 Rainbow Pose, 4 Spring Pose
+        public XValue<int> Moveset_DoubleJumpStyle; // F12 "Double Jump Style": 0 Back Flip (default), 1 Twist, 2 Grind Trick (was Somersault: Sonic has no "Flip" state, it fell back to the back flip), 3 Rainbow Pose, 4 Spring Pose
         public XValue<bool> Camera_NormalSmooth; // F12 "Camera: Smooth Slope Changes", OFF (bot: more aim jolts, not fewer): the point the camera looks at no longer jumps when the ground normal changes (XCameraNormalSmooth)
         public XValue<bool> Camera_SoftHeight; // F12 "Camera: Soft Height Follow", off until proven: the camera height band follows a smoothed target height (XCameraSoftHeight)
         public XValue<bool> Camera_CollisionEase; // F12 "Camera: Ease Collision Zoom", on: after the camera is pulled in front of a wall it comes back out at 6 m/s, and a one-step pull-in is ignored (XCameraCollisionEase)

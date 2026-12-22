@@ -136,7 +136,7 @@
 
             // F12 "Double Jump Style" (Moveset_DoubleJumpStyle): only the animation; the jump, its height, timing, control and the ball
             // state underneath are the same for every style. A clip Sonic's animator doesn't have falls back to the back flip.
-            private static readonly string[] StyleStates = { null, null, "Flip", "Rainbow Trick", "Spring Jump" };
+            private static readonly string[] StyleStates = { null, null, "Grind Trick", "Rainbow Trick", "Spring Jump" };
             private static void PlayStyle(SonicNew sonic)
             {
                 var sw = XDebug.Instance?.Moveset_DoubleJumpStyle; int style = sw == null ? 0 : sw.Value;
