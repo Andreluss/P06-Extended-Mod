@@ -193,6 +193,7 @@ namespace P06X
         public XValue<bool> Moveset_SpinDash;
 
         public XValue<bool> Moveset_DoubleJump;
+        public XValue<bool> Moveset_AfterHomingUnstick; // code only, on: a player held in After Homing for over 1.5 s without moving drops into the normal fall
         public XValue<bool> Moveset_DoubleJumpAfterHoming; // code only, on: the double jump comes back after each homing hit, and once per air stretch after a jump dash
 
         /// <summary>0: A with the stick let go. 1: RB (the air side dodge then is LB only).</summary>

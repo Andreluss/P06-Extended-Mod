@@ -360,6 +360,7 @@ namespace P06X
             {
                 this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_AfterHomingUnstick = new XValue<bool>(delegate (bool on) { }, true);
             this.Moveset_DoubleJumpAfterHoming = new XValue<bool>(delegate (bool on)
             {
             }, true);
