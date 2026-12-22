@@ -7,19 +7,20 @@ namespace P06X
     using UnityEngine;
 
     /// <summary>
-    /// Drift shoes: while the drift move is on, Sonic's classic shoes get a small upgrade that explains the grip-less,
-    /// speed-keeping slide. The red shoe, white strap and gold buckle stay as they are; added on top:
-    ///  2 "gold runes": gold rune dashes along both sides of each shoe, a gold gem at the buckle, gold dust off the heels while drifting;
-    ///  3 "energy sole": a thicker see-through glowing blue sole, a ring of blue light on the floor under each shoe and
-    ///    short blue streaks behind while drifting;
-    ///  1 "teal": a thin teal strip round the sole edge and a teal gem, teal trail and sparks while drifting.
-    /// Faint when idle, bright while drifting. Menu: Drift Shoes (Moveset_DriftShoes: Off / Gold Runes / Energy Sole), only while the drift is on.
-    /// Env P06X_SHOES=1/2/3 picks a style for tests.
+    /// Drift shoes: while the drift move is on, Sonic's own shoe sole is recoloured; nothing floats round the shoe.
+    /// The red shoe, white strap and gold buckle stay as they are. The sole is its own part of the shoe mesh (the "cloth"
+    /// material's second slot), so a copy of that material gets a painted copy of the shoe texture, made once:
+    ///  Gold Runes (style 2): a polished gold sole with a thin bright top edge and engraved runes along its side, bronze tread,
+    ///    a small emerald on the buckle; gold dust off the heels while drifting;
+    ///  Energy Sole (style 3): a deep blue sole with a bright cyan top edge and a dashed light line along its side, dark blue
+    ///    tread; short blue streaks and a faint ring of light on the floor while drifting.
+    /// The paint follows the real sole (per vertex height on the actual mesh), so it bends with the toe and keeps its angle.
+    /// Brighter while drifting. Menu: Drift Shoes (Moveset_DriftShoes: Off / Gold Runes / Energy Sole), only while the drift is on.
+    /// Env P06X_SHOES=2/3 picks a style for tests.
     /// </summary>
     [DefaultExecutionOrder(20000)] // after the animation and the drift pose, so the pieces sit on the final feet
     public class XDriftShoes : MonoBehaviour
     {
-        public static bool Logged;
         static void Note(string m) { try { System.IO.File.AppendAllText(System.IO.Path.Combine(XCommon.ModFilesPath, "drift_shoes.log"), DateTime.Now.ToString("HH:mm:ss ") + m + Environment.NewLine); } catch { } }
 
         [HarmonyPatch(typeof(SonicNew), "Start")]
@@ -35,18 +36,17 @@ namespace P06X
         class Foot
         {
             public Transform Bone, Toe; public GameObject Root;
-            public List<Renderer> Glow = new List<Renderer>();
             public ParticleSystem Dust; public TrailRenderer Trail; public Transform Ring; public Renderer RingR;
-            // the shoe's own size, measured from the mesh in the foot's frame: depth (down), front, side; the buckle's centre
-            public bool Measured; public float D0, D1, F0, F1, S0, S1; public Vector3 Buckle; public Vector3 Dl, Fl, Al;
-            public List<Vector3> Pts = new List<Vector3>(); public Vector3[] Rim;
-            public Dictionary<LineRenderer, Vector3[]> Arcs = new Dictionary<LineRenderer, Vector3[]>(); public Dictionary<Renderer, Vector3> Faces = new Dictionary<Renderer, Vector3>(); // drawn only on the side facing the camera // shoe vertices (depth, front, side); the sole's outline in the root's frame
+            public Renderer Gem; public Vector3 GemNormal; // bone-local: the gem faces out of the buckle
+            public Vector3 Heel; // bone-local: the bottom of the heel
         }
 
         Foot[] feet; int built = -1; float drift; // 0..1, eased
-        static Texture2D soft, ring, band; static Shader add, blend;
+        static Texture2D cachePaint, cacheGlow; static int cacheStyle = -1, cacheSrc;
+        SkinnedMeshRenderer shoe; int soleSlot = -1; Material soleOrig, solePaint; Texture2D paintTex, glowTex; Color paintColor; bool hasGlow;
+        static Texture2D soft, ring; static Shader add, blend;
 
-        // the menu's "Drift Shoes" row: 0 Off, 1 Gold Runes (style 2), 2 Energy Sole (style 3); env P06X_SHOES=1/2/3 picks a style for tests
+        // the menu's "Drift Shoes" row: 0 Off, 1 Gold Runes (style 2), 2 Energy Sole (style 3); env P06X_SHOES=2/3 picks a style for tests
         static int Choice() { var x = XDebug.Instance; return x == null || x.Moveset_DriftShoes == null ? 1 : x.Moveset_DriftShoes.Value; }
         static bool On()
         {
@@ -57,11 +57,11 @@ namespace P06X
         static int CurrentStyle()
         {
             var e = Environment.GetEnvironmentVariable("P06X_SHOES"); int n;
-            if (!string.IsNullOrEmpty(e) && int.TryParse(e, out n)) return Mathf.Clamp(n, 1, 3);
+            if (!string.IsNullOrEmpty(e) && int.TryParse(e, out n)) return Mathf.Clamp(n, 2, 3);
             return Choice() == 2 ? 3 : 2;
         }
 
-        static Color Tint(int style) { return style == 2 ? new Color(1f, .78f, .25f) : style == 3 ? new Color(.25f, .62f, 1f) : new Color(.15f, 1f, .85f); }
+        static Color Tint(int style) { return style == 2 ? new Color(1f, .78f, .3f) : new Color(.3f, .7f, 1f); }
 
         static void Textures()
         {
@@ -72,38 +72,15 @@ namespace P06X
                 soft = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
                 ring = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
                 for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 32f; float a = Mathf.Clamp01(1 - d); a *= a; soft.SetPixel(x, y, new Color(1, 1, 1, a)); }
-                for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) { float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64f; float a = Mathf.Exp(-Mathf.Pow((d - .72f) / .09f, 2)) + .18f * Mathf.Clamp01(1 - d / .72f); ring.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(a))); }
-                band = new Texture2D(4, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-                for (int y = 0; y < 32; y++) for (int x = 0; x < 4; x++) { float v = (y + .5f) / 32f; band.SetPixel(x, y, new Color(1, 1, 1, Mathf.Exp(-Mathf.Pow((v - .5f) / .26f, 2)))); }
-                soft.Apply(); ring.Apply(); band.Apply();
+                for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) { float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64f; float a = Mathf.Exp(-Mathf.Pow((d - .72f) / .07f, 2)); ring.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(a))); }
+                soft.Apply(); ring.Apply();
             }
         }
 
-        Material Mat(Color c, Texture t, bool solid = false) { var m = new Material(solid ? blend : add) { mainTexture = t }; m.SetColor("_TintColor", c); m.renderQueue = 3600; /* after the shoe, whose own shader draws late and would tint these red */ return m; }
+        Material Mat(Color c, Texture t, bool solid = false) { var m = new Material(solid ? blend : add) { mainTexture = t }; m.SetColor("_TintColor", c); m.renderQueue = 3600; /* after the shoe, whose own shader draws late */ return m; }
 
-        GameObject Piece(Foot f, string name, PrimitiveType type, Color c, Texture t, bool solid = false)
-        {
-            var g = GameObject.CreatePrimitive(type); g.name = name; var col = g.GetComponent<Collider>(); if (col) Destroy(col);
-            White(g); g.transform.SetParent(f.Root.transform, false); var r = g.GetComponent<Renderer>(); r.sharedMaterial = Mat(c, t, solid);
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; f.Glow.Add(r); return g;
-        }
-
-        static string Path(Transform t) { var s = t.name; while (t.parent) { t = t.parent; s = t.name + "/" + s; } return s; }
         // the particle shader multiplies by vertex colour, which a plain primitive has none of (it would draw nothing)
         static void White(GameObject g) { var mf = g.GetComponent<MeshFilter>(); if (!mf) return; var m = mf.mesh; m.colors = Enumerable.Repeat(Color.white, m.vertexCount).ToArray(); }
-        void Dump()
-        {
-            if (Logged) return; Logged = true;
-            foreach (var r in GetComponentsInChildren<Renderer>(true))
-                Note("renderer " + r.name + " (" + r.GetType().Name + ") bounds " + r.bounds.min.ToString("0.000") + ".." + r.bounds.max.ToString("0.000") + " materials: " + string.Join(", ", r.sharedMaterials.Where(m => m).Select(m => m.name + "/" + (m.shader ? m.shader.name : "-") + "/" + (m.mainTexture ? m.mainTexture.name : "-")).ToArray()));
-            foreach (var sm in GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(q => q.name == "sonic_normal_Root"))
-            {
-                Note("shoe mesh root bone " + (sm.rootBone ? sm.rootBone.name + " " + sm.rootBone.position.ToString("0.000") : "-") + " enabled " + sm.enabled + " visible " + sm.isVisible);
-                foreach (var b in sm.bones.Where(b => b && (b.name.Contains("Foot") || b.name.Contains("Toe")))) Note("  shoe bone " + b.name + " " + b.position.ToString("0.000") + " path " + Path(b) + " same as mine " + (feet != null && feet.Any(f => f.Bone == b || f.Toe == b)));
-            }
-            foreach (var an in GetComponentsInChildren<Animator>(true)) Note("animator " + an.name + " path " + Path(an.transform));
-            if (feet != null) foreach (var f in feet) Note("foot " + f.Bone.name + " scale " + f.Bone.lossyScale + " toe " + (f.Toe ? (f.Toe.position - f.Bone.position).magnitude.ToString("0.000") : "-"));
-        }
 
         void Build(int style)
         {
@@ -112,143 +89,264 @@ namespace P06X
             var hips = anim.transform.Find("Root/Reference/Hips"); if (!hips) { Note("no hips under " + anim.name); return; }
             var bones = hips.GetComponentsInChildren<Transform>(true);
             feet = new[] { "Left", "Right" }.Select(s => new Foot { Bone = bones.FirstOrDefault(b => b.name == s + "Foot"), Toe = bones.FirstOrDefault(b => b.name == s + "ToeBase") }).Where(f => f.Bone && f.Toe).ToArray();
-            Measure();
+            shoe = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(q => q.name == "sonic_normal_Root");
             var c = Tint(style);
+            foreach (var f in feet) { f.Root = new GameObject("X_DriftShoe_" + f.Bone.name); f.Root.transform.SetParent(f.Bone, false); }
+            try { Paint(style); } catch (Exception e) { Note("paint failed: " + e); }
             foreach (var f in feet)
             {
-                f.Root = new GameObject("X_DriftShoe_" + f.Bone.name);
-                if (f.Rim == null) f.Rim = Ellipse(.09f, .19f);
-                if (style == 3)
-                {
-                    Loop(f, "energy sole", .018f, .014f, .036f, new Color(.1f, .38f, 1f, .8f), true);
-                    Loop(f, "rim low", .004f, .016f, .012f, new Color(.3f, .7f, 1f, 1f));
-                    Loop(f, "rim high", .036f, .015f, .009f, new Color(.35f, .75f, 1f, 1f));
+                if (style == 2 && f.GemNormal != Vector3.zero)
+                {   // a small emerald set into the buckle's face
+                    var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "buckle gem"; Destroy(g.GetComponent<Collider>()); White(g);
+                    g.transform.SetParent(f.Root.transform, false);
+                    f.Gem = g.GetComponent<Renderer>(); f.Gem.sharedMaterial = Mat(new Color(.1f, .75f, .35f, 1f), null, true);
+                    f.Gem.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; f.Gem.receiveShadows = false;
                 }
-                else if (style == 2)
-                {
-                    Loop(f, "band glow", .02f, .012f, .036f, new Color(1f, .7f, .2f, 1f));
-                    Loop(f, "band", .02f, .013f, .011f, new Color(.55f, .43f, .12f, 1f), true);
-                    // rune marks along both sides of the band: short strokes, some upright, some slanted
-                    int n = f.Rim.Length, mark = 0;
-                    foreach (int centre in new[] { 0, n / 2 })
-                        for (int k = -4; k <= 4; k++)
-                        {
-                            int i = (centre + k + n) % n; var p = f.Rim[i]; var tan = (f.Rim[(i + 1) % n] - f.Rim[(i + n - 1) % n]).normalized;
-                            var g = Piece(f, "glyph " + mark++, PrimitiveType.Cube, new Color(.56f, .45f, .14f, 1f), null, true);
-                            g.transform.localPosition = Out(p, .0145f, .02f); f.Faces[g.GetComponent<Renderer>()] = new Vector3(p.x, 0, p.z).normalized;
-                            g.transform.localRotation = Quaternion.LookRotation(tan, Vector3.up) * Quaternion.Euler(0, 0, 0) * Quaternion.AngleAxis(k % 3 == 0 ? 0 : k % 3 == 1 ? 30 : -30, Vector3.right);
-                            g.transform.localScale = new Vector3(.0035f, k % 2 == 0 ? .009f : .006f, .004f);
-                        }
-                    { var gem = Piece(f, "buckle gem", PrimitiveType.Cube, new Color(.08f, .6f, .2f, 1f), null, true); f.Faces[gem.GetComponent<Renderer>()] = Vector3.zero; }
-                }
-                else
-                {
-                    for (int side = -1; side <= 1; side += 2) Piece(f, "sole strip " + side, PrimitiveType.Cube, new Color(c.r, c.g, c.b, .9f), null);
-                    Piece(f, "buckle gem", PrimitiveType.Cube, new Color(c.r, c.g, c.b, 1f), soft);
-                }
-                // while drifting: dust (2), streaks (3, 1), a ring of light on the floor (3)
+                // while drifting: gold dust (2), blue streaks and a faint floor ring (3)
                 var ps = new GameObject("shoe dust").AddComponent<ParticleSystem>(); ps.transform.SetParent(f.Root.transform, false); f.Dust = ps;
-                var main = ps.main; main.simulationSpace = ParticleSystemSimulationSpace.World; main.startLifetime = new ParticleSystem.MinMaxCurve(.25f, style == 2 ? .7f : .35f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(.2f, style == 2 ? 1.2f : 3f); main.startSize = new ParticleSystem.MinMaxCurve(style == 2 ? .05f : .03f, style == 2 ? .14f : .07f);
-                main.gravityModifier = style == 2 ? -.05f : .8f; main.startColor = new ParticleSystem.MinMaxGradient(c, Color.Lerp(c, Color.white, .5f)); main.maxParticles = 200;
-                var em = ps.emission; em.rateOverTime = 0; var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = .04f;
+                var main = ps.main; main.simulationSpace = ParticleSystemSimulationSpace.World; main.startLifetime = new ParticleSystem.MinMaxCurve(.2f, style == 2 ? .5f : .3f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(.1f, style == 2 ? .7f : 1.5f); main.startSize = new ParticleSystem.MinMaxCurve(.025f, style == 2 ? .07f : .045f);
+                main.gravityModifier = style == 2 ? -.05f : .5f; main.startColor = new ParticleSystem.MinMaxGradient(new Color(c.r, c.g, c.b, .7f), new Color(Mathf.Lerp(c.r, 1, .5f), Mathf.Lerp(c.g, 1, .5f), Mathf.Lerp(c.b, 1, .5f), .7f)); main.maxParticles = 80;
+                var em = ps.emission; em.rateOverTime = 0; var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = .03f;
                 var col = ps.colorOverLifetime; col.enabled = true; var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); col.color = gr;
                 ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = Mat(c, soft);
-                if (style != 2)
-                {
-                    var tr = new GameObject("shoe streak").AddComponent<TrailRenderer>(); tr.transform.SetParent(f.Root.transform, false); f.Trail = tr;
-                    tr.time = style == 3 ? .22f : .22f; tr.startWidth = .06f; tr.endWidth = 0; tr.minVertexDistance = .05f; tr.sharedMaterial = Mat(c, soft); tr.emitting = false;
-                    tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
                 if (style == 3)
                 {
+                    var tr = new GameObject("shoe streak").AddComponent<TrailRenderer>(); tr.transform.SetParent(f.Root.transform, false); f.Trail = tr;
+                    tr.time = .18f; tr.startWidth = .035f; tr.endWidth = 0; tr.minVertexDistance = .05f; tr.sharedMaterial = Mat(new Color(c.r, c.g, c.b, .6f), soft); tr.emitting = false;
+                    tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "floor ring"; Destroy(q.GetComponent<Collider>()); White(q); f.Ring = q.transform; f.RingR = q.GetComponent<Renderer>();
-                    f.RingR.sharedMaterial = Mat(new Color(c.r, c.g, c.b, .8f), ring); f.RingR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; f.RingR.enabled = false;
+                    f.RingR.sharedMaterial = Mat(new Color(c.r, c.g, c.b, .5f), ring); f.RingR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; f.RingR.enabled = false;
                 }
             }
-            // the same layer as Sonic's own mesh, so every camera that draws him draws these
-            var skin = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(q => q.name == "sonic_normal_Root" || q.name == "sonic_Root"); int layer = skin ? skin.gameObject.layer : gameObject.layer;
-            // the effects camera's layer: the game paints Sonic back over the frame after the scene (its outline pass), which hid every piece
-            // drawn with him; that camera draws after it, with no depth, so each piece shows only on the side facing the camera (Cull)
+            // the effects camera's layer: the game paints Sonic back over the frame after the scene (its outline pass), which would hide
+            // pieces drawn with him; that camera draws after it, with no depth, so the gem shows only while its face looks at the camera (Cull)
+            int layer = shoe ? shoe.gameObject.layer : gameObject.layer;
             var ec = Camera.allCameras.FirstOrDefault(cm => cm.name == "EffectsCamera"); if (ec) for (int l = 0; l < 32; l++) if ((ec.cullingMask & (1 << l)) != 0) { layer = l; break; }
-            Note("pieces on layer " + layer + " " + LayerMask.LayerToName(layer));
             foreach (var f in feet) { foreach (var t in f.Root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer; if (f.Ring) f.Ring.gameObject.layer = layer; }
-            built = style; Note("built style " + style + ", feet " + feet.Length + ", rim " + (feet.Length > 0 && feet[0].Rim != null ? feet[0].Rim.Length : 0));
+            built = style; Note("built style " + style + ", feet " + feet.Length + ", sole slot " + soleSlot + ", glow " + hasGlow);
         }
 
-        void Measure()
+        // ---- the sole paint ----
+        const int TexSize = 1024;
+
+        // finds the sole (the shoe part lowest under the feet), paints a copy of its texture and swaps in a copy of its material
+        void Paint(int style)
         {
-            foreach (var f in feet)
+            if (!shoe || !shoe.sharedMesh || feet.Length == 0) { Note("no shoe mesh"); return; }
+            var baked = new Mesh(); shoe.BakeMesh(baked); var vs = baked.vertices; var ns = baked.normals; var uv = shoe.sharedMesh.uv;
+            int subs = baked.subMeshCount; var mats = shoe.sharedMaterials;
+            // per vertex: the foot it belongs to, depth under the foot bone (down = the bone's -X, as the drift pose uses) and how much its normal faces down
+            int nv = vs.Length; var foot = new int[nv]; var depth = new float[nv]; var down = new float[nv]; var local = new Vector3[nv]; var nrm = new Vector3[nv];
+            // which foot each vertex is skinned to (its strongest bone is the foot or under it), so crossed feet never mix
+            var sb = shoe.bones; var boneFoot = new int[sb.Length];
+            for (int j = 0; j < sb.Length; j++) { boneFoot[j] = -1; for (int k = 0; k < feet.Length; k++) if (sb[j] && sb[j].IsChildOf(feet[k].Bone)) boneFoot[j] = k; }
+            var bw = shoe.sharedMesh.boneWeights;
+            for (int i = 0; i < nv; i++)
             {
-                f.Dl = -Vector3.right; var tl = f.Bone.InverseTransformPoint(f.Toe.position); f.Fl = Vector3.ProjectOnPlane(tl, f.Dl).normalized; f.Al = Vector3.Cross(f.Dl, f.Fl);
-                f.D0 = f.F0 = f.S0 = float.MaxValue; f.D1 = f.F1 = f.S1 = float.MinValue;
+                var w = shoe.transform.TransformPoint(vs[i]); int best = -1;
+                if (bw.Length == nv) { int bi = bw[i].boneIndex0; if (bi >= 0 && bi < boneFoot.Length) best = boneFoot[bi]; }
+                else { float bd = .5f * .5f; for (int k = 0; k < feet.Length; k++) { float d = (w - feet[k].Bone.position).sqrMagnitude; if (d < bd) { bd = d; best = k; } } }
+                foot[i] = best; if (best < 0) continue;
+                local[i] = feet[best].Bone.InverseTransformPoint(w); depth[i] = -local[i].x;
+                nrm[i] = feet[best].Bone.InverseTransformDirection(shoe.transform.TransformDirection(ns[i])).normalized; down[i] = -nrm[i].x;
             }
-            var sm = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(q => q.name == "sonic_normal_Root");
-            if (sm == null || sm.sharedMesh == null) { Note("no shoe mesh, using the bone guess"); return; }
-            var baked = new Mesh(); sm.BakeMesh(baked); var vs = baked.vertices; var bk = new List<Vector3>[feet.Length];
-            for (int i = 0; i < feet.Length; i++) bk[i] = new List<Vector3>();
-            for (int sub = 0; sub < Mathf.Min(2, baked.subMeshCount); sub++)
-                foreach (int vi in baked.GetTriangles(sub).Distinct())
+            // the sole is the sub mesh with the deepest mean depth near the feet
+            float bestMean = float.MinValue; var tris = new int[subs][];
+            for (int s = 0; s < subs; s++)
+            {
+                tris[s] = baked.GetTriangles(s); double sum = 0; int n = 0;
+                foreach (int vi in tris[s]) if (foot[vi] >= 0) { sum += depth[vi]; n++; }
+                if (n > 30 && sum / n > bestMean && mats.Length > s && mats[s] && mats[s].mainTexture) { bestMean = (float)(sum / n); soleSlot = s; }
+            }
+            if (soleSlot < 0) { Note("no sole found"); Destroy(baked); return; }
+            // the sole's depth range per foot (its top edge to its bottom), the tread's centre in the texture, the heel
+            var top = new float[feet.Length]; var bot = new float[feet.Length]; for (int k = 0; k < feet.Length; k++) { top[k] = float.MaxValue; bot[k] = float.MinValue; }
+            Vector2 centre = Vector2.zero; int cn = 0;
+            foreach (int vi in tris[soleSlot]) { int k = foot[vi]; if (k < 0) continue; top[k] = Mathf.Min(top[k], depth[vi]); bot[k] = Mathf.Max(bot[k], depth[vi]); if (down[vi] > .7f) { centre += uv[vi]; cn++; } }
+            if (cn > 0) centre /= cn; else centre = new Vector2(.7f, .2f);
+            for (int k = 0; k < feet.Length; k++)
+            {
+                var f = feet[k]; var fl = Vector3.ProjectOnPlane(f.Bone.InverseTransformPoint(f.Toe.position), Vector3.right).normalized;
+                Vector3 heel = Vector3.zero; float hb = float.MaxValue;
+                foreach (int vi in tris[soleSlot]) if (foot[vi] == k && down[vi] > .7f) { float fr = Vector3.Dot(local[vi], fl); if (fr < hb) { hb = fr; heel = local[vi]; } }
+                f.Heel = heel;
+                // the buckle: the sub mesh under the strap with no texture of its own (gold); the gem sits on its outer face
+                for (int s = 0; s < subs; s++)
                 {
-                    var w = sm.transform.TransformPoint(vs[vi]);
-                    int best = 0; float bd = float.MaxValue; for (int i = 0; i < feet.Length; i++) { float d = (w - feet[i].Bone.position).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
-                    if (bd > .5f * .5f) continue;
-                    var f = feet[best]; var lv = f.Bone.InverseTransformPoint(w);
-                    float dd = Vector3.Dot(lv, f.Dl), ff = Vector3.Dot(lv, f.Fl), ss = Vector3.Dot(lv, f.Al);
-                    f.D0 = Mathf.Min(f.D0, dd); f.D1 = Mathf.Max(f.D1, dd); f.F0 = Mathf.Min(f.F0, ff); f.F1 = Mathf.Max(f.F1, ff); f.S0 = Mathf.Min(f.S0, ss); f.S1 = Mathf.Max(f.S1, ss); f.Measured = true; f.Pts.Add(new Vector3(dd, ff, ss));
-                    if (sub == 1) bk[best].Add(lv);
+                    if (s == soleSlot || mats.Length <= s || !mats[s] || mats[s].mainTexture) continue;
+                    Vector3 cen = Vector3.zero, nsum = Vector3.zero; int m = 0;
+                    foreach (int vi in tris[s]) if (foot[vi] == k) { cen += local[vi]; nsum += nrm[vi]; m++; }
+                    if (m < 12) continue; cen /= m; var nav = nsum.normalized; float outmost = float.MinValue;
+                    foreach (int vi in tris[s]) if (foot[vi] == k) outmost = Mathf.Max(outmost, Vector3.Dot(local[vi] - cen, nav));
+                    f.GemNormal = nav;
+                    gemAt[k] = cen + nav * (outmost * .55f); break;
                 }
-            Destroy(baked);
-            foreach (var f in feet) if (f.Measured) f.Rim = Outline(f);
-            for (int i = 0; i < feet.Length; i++) { var f = feet[i]; if (bk[i].Count > 0) f.Buckle = bk[i].Aggregate(Vector3.zero, (a, b) => a + b) / bk[i].Count;
-                Note("shoe " + f.Bone.name + " depth " + f.D0.ToString("0.000") + ".." + f.D1.ToString("0.000") + " front " + f.F0.ToString("0.000") + ".." + f.F1.ToString("0.000") + " side " + f.S0.ToString("0.000") + ".." + f.S1.ToString("0.000") + " buckle verts " + bk[i].Count); }
-        }
-
-        // the sole's outline: the furthest shoe vertex near the bottom in each of 32 directions, lightly smoothed, in the root's frame (x = -side, z = front, y up)
-        static Vector3[] Outline(Foot f)
-        {
-            const int N = 32; var r = new float[N]; for (int i = 0; i < N; i++) r[i] = -1;
-            float cS = (f.S0 + f.S1) * .5f, cF = (f.F0 + f.F1) * .5f, lim = f.D1 - .035f;
-            foreach (var p in f.Pts)
-            {
-                if (p.x < lim) continue; float x = -(p.z - cS), z = p.y - cF;
-                int b = Mathf.FloorToInt((Mathf.Atan2(z, x) / (2 * Mathf.PI) + 1) * N) % N; r[b] = Mathf.Max(r[b], new Vector2(x, z).magnitude);
             }
-            for (int k = 0; k < N; k++) for (int i = 0; i < N; i++) if (r[i] < 0) { float a = r[(i + N - 1) % N], b = r[(i + 1) % N]; if (a >= 0 || b >= 0) r[i] = a < 0 ? b : b < 0 ? a : (a + b) * .5f; }
-            var o = new Vector3[N];
-            for (int i = 0; i < N; i++) { float sm = (r[(i + N - 1) % N] + 2 * r[i] + r[(i + 1) % N]) * .25f, ang = (i + .5f) / N * 2 * Mathf.PI; o[i] = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * Mathf.Max(.03f, sm); }
-            return o;
+            // the base texture, read back through the GPU (the game's textures are not readable)
+            var src = mats[soleSlot].mainTexture; int N = TexSize;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (cacheStyle == style && cacheSrc == src.GetInstanceID() && cachePaint && (cacheGlow || !mats[soleSlot].HasProperty("_GlowTex"))) { paintTex = cachePaint; glowTex = cacheGlow; goto Painted; }
+            if (cachePaint) Destroy(cachePaint); if (cacheGlow) Destroy(cacheGlow); cachePaint = cacheGlow = null; cacheStyle = -1;
+            {
+            var rt = RenderTexture.GetTemporary(N, N, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var prev = RenderTexture.active;
+            Graphics.Blit(src, rt); RenderTexture.active = rt;
+            paintTex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "X_DriftSole", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
+            paintTex.ReadPixels(new Rect(0, 0, N, N), 0, 0); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            var src0 = paintTex.GetPixels32(); var px = (Color32[])src0.Clone(); var glow = new Color32[px.Length]; var pri = new byte[px.Length]; var cls = new byte[px.Length];
+            var cpx = centre * N;
+            var tr = tris[soleSlot];
+            // only the sole's corner of the texture is visited
+            int bx0 = N, by0 = N, bx1 = 0, by1 = 0;
+            foreach (int vi in tr) if (foot[vi] >= 0) { var q = uv[vi] * N; bx0 = Mathf.Min(bx0, (int)q.x - 4); by0 = Mathf.Min(by0, (int)q.y - 4); bx1 = Mathf.Max(bx1, (int)q.x + 5); by1 = Mathf.Max(by1, (int)q.y + 5); }
+            bx0 = Mathf.Clamp(bx0, 0, N - 1); by0 = Mathf.Clamp(by0, 0, N - 1); bx1 = Mathf.Clamp(bx1, 0, N - 1); by1 = Mathf.Clamp(by1, 0, N - 1);
+            // 1: which texels belong to the sole's side wall (1) or its tread (2); a 2.5 texel margin keeps mip and filter seams painted
+            for (int t = 0; t < tr.Length; t += 3)
+            {
+                int a = tr[t], b = tr[t + 1], c = tr[t + 2]; if (foot[a] < 0) continue;
+                byte kind = (byte)((down[a] + down[b] + down[c]) / 3 > .7f ? 2 : 1);
+                Vector2 pa = uv[a] * N, pb = uv[b] * N, pc = uv[c] * N;
+                float area = (pb.x - pa.x) * (pc.y - pa.y) - (pb.y - pa.y) * (pc.x - pa.x); if (Mathf.Abs(area) < 1e-4f) continue;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(pa.x, Mathf.Min(pb.x, pc.x)) - 3)), x1 = Mathf.Min(N - 1, Mathf.CeilToInt(Mathf.Max(pa.x, Mathf.Max(pb.x, pc.x)) + 3));
+                int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(pa.y, Mathf.Min(pb.y, pc.y)) - 3)), y1 = Mathf.Min(N - 1, Mathf.CeilToInt(Mathf.Max(pa.y, Mathf.Max(pb.y, pc.y)) + 3));
+                float la = (pc - pb).magnitude, lb = (pa - pc).magnitude, lc = (pb - pa).magnitude, aa = Mathf.Abs(area);
+                for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++)
+                    {
+                        float qx = x + .5f, qy = y + .5f;
+                        float wa = ((pb.x - qx) * (pc.y - qy) - (pb.y - qy) * (pc.x - qx)) / area, wb = ((pc.x - qx) * (pa.y - qy) - (pc.y - qy) * (pa.x - qx)) / area, wc = 1 - wa - wb;
+                        float outside = -Mathf.Min(wa * aa / la, Mathf.Min(wb * aa / lb, wc * aa / lc)); if (outside > 2.5f) continue;
+                        byte pr = (byte)(outside <= 0 ? 2 : 1); int i = y * N + x; if (pri[i] > pr || pri[i] == pr && cls[i] == 1) continue; pri[i] = pr; cls[i] = kind;
+                    }
+            }
+            // 2: the wall's outer edge (its top, against the red shoe) and inner edge (its bottom, against the tread) round the sole, in the texture
+            const int B = 256; var ro = new float[B]; var ri = new float[B];
+            for (int y = by0; y <= by1; y++) for (int x = bx0; x <= bx1; x++)
+                {
+                    int i = y * N + x; if (pri[i] != 2) continue; float dx = x + .5f - cpx.x, dy = y + .5f - cpx.y, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    int bk = Mathf.FloorToInt((Mathf.Atan2(dy, dx) / (2 * Mathf.PI) + .5f) * B) % B; if (cls[i] == 1) ro[bk] = Mathf.Max(ro[bk], r); else ri[bk] = Mathf.Max(ri[bk], r);
+                }
+            Smooth(ro); Smooth(ri);
+            // 3: paint by place across the wall (0 its top edge, 1 its bottom edge) and round it
+            for (int y = by0; y <= by1; y++) for (int x = bx0; x <= bx1; x++)
+                {
+                    int i = y * N + x; if (cls[i] == 0) continue; float dx = x + .5f - cpx.x, dy = y + .5f - cpx.y, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx) / (2 * Mathf.PI) + .5f; float fb = ang * B - .5f; int b0 = (Mathf.FloorToInt(fb) + B) % B, b1 = (b0 + 1) % B; float fr = fb - Mathf.Floor(fb);
+                    float o = Mathf.Lerp(ro[b0], ro[b1], fr), n = Mathf.Lerp(ri[b0], ri[b1], fr);
+                    float h = cls[i] == 2 ? 1 : Mathf.Clamp01((o - r) / Mathf.Max(1, o - n));
+                    Color32 g; px[i] = Shade(style, cls[i] == 2, h, ang, src0[i], out g); glow[i] = g;
+                }
+            paintTex.SetPixels32(px);
+            if (Environment.GetEnvironmentVariable("P06X_SHOES_DUMP") == "1") { paintTex.Apply(false, false); System.IO.File.WriteAllBytes(System.IO.Path.Combine(XCommon.ModFilesPath, "drift_sole_" + style + ".png"), paintTex.EncodeToPNG()); }
+            paintTex.Apply(true, true);
+            if (mats[soleSlot].HasProperty("_GlowTex"))
+            {
+                glowTex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "X_DriftSoleGlow", wrapMode = TextureWrapMode.Clamp };
+                glowTex.SetPixels32(glow); glowTex.Apply(true, true);
+            }
+            cachePaint = paintTex; cacheGlow = glowTex; cacheStyle = style; cacheSrc = src.GetInstanceID();
+            }
+            Painted:
+            solePaint = new Material(mats[soleSlot]) { name = "X_DriftSole_" + style }; solePaint.mainTexture = paintTex;
+            hasGlow = glowTex && solePaint.HasProperty("_GlowColor");
+            if (glowTex) solePaint.SetTexture("_GlowTex", glowTex);
+            paintColor = Color.white; if (solePaint.HasProperty("_Color")) solePaint.SetColor("_Color", paintColor);
+            soleOrig = mats[soleSlot]; mats[soleSlot] = solePaint; shoe.sharedMaterials = mats;
+            for (int k = 0; k < feet.Length; k++) if (feet[k].GemNormal != Vector3.zero) Note("gem " + feet[k].Bone.name + " at " + gemAt[k].ToString("0.000") + " facing " + feet[k].GemNormal.ToString("0.00"));
+            Note("sole slot " + soleSlot + " (" + soleOrig.name + ") painted in " + sw.ElapsedMilliseconds + " ms, depth " + top[0].ToString("0.000") + ".." + bot[0].ToString("0.000") + " tread centre " + centre.ToString("0.000"));
+            Destroy(baked);
         }
-        static Vector3[] Ellipse(float w, float l) { var o = new Vector3[32]; for (int i = 0; i < 32; i++) { float ang = (i + .5f) / 32 * 2 * Mathf.PI; o[i] = new Vector3(Mathf.Cos(ang) * w, 0, Mathf.Sin(ang) * l); } return o; }
-        static Vector3 Out(Vector3 p, float grow, float y) { return p + p.normalized * grow + Vector3.up * y; }
+        Vector3[] gemAt = new Vector3[2];
 
-        // a glowing loop round the sole (a soft band, so it reads as light, not as a wire)
-        LineRenderer Loop(Foot f, string name, float y, float grow, float width, Color c, bool solid = false)
+        // fills the empty buckets from their neighbours, then softens them (a closed loop)
+        static void Smooth(float[] v)
         {
-            var g = new GameObject(name); g.transform.SetParent(f.Root.transform, false);
-            var lr = g.AddComponent<LineRenderer>(); lr.useWorldSpace = false; lr.loop = true; lr.positionCount = f.Rim.Length;
-            var pts = f.Rim.Select(p => Out(p, grow, y)).ToArray(); lr.SetPositions(pts); f.Arcs[lr] = pts; lr.startWidth = lr.endWidth = width; lr.numCornerVertices = 2;
-            lr.startColor = lr.endColor = Color.white; lr.sharedMaterial = Mat(c, solid ? null : band, solid); lr.textureMode = LineTextureMode.Stretch;
-            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false; f.Glow.Add(lr); return lr;
+            int n = v.Length; for (int pass = 0; pass < n; pass++) { bool gap = false; for (int i = 0; i < n; i++) if (v[i] <= 0) { float a = v[(i + n - 1) % n], b = v[(i + 1) % n]; if (a > 0 || b > 0) v[i] = a <= 0 ? b : b <= 0 ? a : (a + b) * .5f; else gap = true; } if (!gap) break; }
+            var w = (float[])v.Clone(); for (int i = 0; i < n; i++) { float s = 0; for (int k = -3; k <= 3; k++) s += w[(i + k + n) % n]; v[i] = s / 7; }
+        }
+        static float Smooth(float a, float b, float x) { return Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x)); }
+        static Color32 C(Color c) { return (Color32)new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), 1); }
+
+        // runes from the elder futhark, as line segments in a unit box (x right, y down): x0 y0 x1 y1 ...
+        static readonly float[][] Runes =
+        {
+            new[] { .3f, 0, .3f, 1, .3f, .35f, .8f, .05f, .3f, .62f, .8f, .32f },               // fehu
+            new[] { .25f, 0, .25f, 1, .25f, 0, .75f, .3f, .75f, .3f, .75f, 1 },                  // uruz
+            new[] { .3f, 0, .3f, 1, .3f, .25f, .75f, .5f, .75f, .5f, .3f, .75f },                // thurisaz
+            new[] { .3f, 0, .3f, 1, .3f, 0, .75f, .3f, .3f, .32f, .75f, .62f },                  // ansuz
+            new[] { .3f, 0, .3f, 1, .3f, 0, .75f, .25f, .75f, .25f, .3f, .5f, .3f, .5f, .75f, 1 }, // raido
+            new[] { .2f, 0, .8f, 1, .8f, 0, .2f, 1 },                                            // gebo
+            new[] { .5f, 0, .5f, 1, .5f, .45f, .15f, 0, .5f, .45f, .85f, 0 },                    // algiz
+            new[] { .5f, 0, .5f, 1, .5f, 0, .15f, .35f, .5f, 0, .85f, .35f },                    // tiwaz
+            new[] { .2f, 0, .2f, 1, .8f, 0, .8f, 1, .2f, 0, .8f, .5f, .8f, 0, .2f, .5f },         // mannaz
+            new[] { .15f, 0, .15f, 1, .85f, 0, .85f, 1, .15f, 0, .85f, 1, .85f, 0, .15f, 1 },     // dagaz
+            new[] { .7f, 0, .3f, .45f, .3f, .45f, .7f, .55f, .7f, .55f, .3f, 1 },                // sowilo
+            new[] { .5f, 0, .85f, .35f, .85f, .35f, .5f, .7f, .5f, .7f, .15f, .35f, .15f, .35f, .5f, 0, .32f, .52f, .12f, 1, .68f, .52f, .88f, 1 }, // othala
+        };
+
+        // how much of a rune covers a point (gx, gy in the rune's box; w, hgt its size and half the stroke width, all in metres)
+        static float Rune(int id, float gx, float gy, float wm, float hm, float stroke)
+        {
+            var r = Runes[((id * 7) % Runes.Length + Runes.Length) % Runes.Length]; float best = float.MaxValue; var p = new Vector2(gx * wm, gy * hm);
+            for (int i = 0; i + 3 < r.Length; i += 4)
+            {
+                var a = new Vector2(r[i] * wm, r[i + 1] * hm); var b = new Vector2(r[i + 2] * wm, r[i + 3] * hm); var ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-9f, ab.sqrMagnitude)); best = Mathf.Min(best, (p - (a + ab * t)).magnitude);
+            }
+            return 1 - Smooth(stroke - .0006f, stroke + .0006f, best);
         }
 
-        // the energy sole: the outline pushed out a little and given a thickness, see-through
-        void Slab(Foot f, string name, float y0, float y1, float grow, Color c)
+        static readonly bool HDebug = Environment.GetEnvironmentVariable("P06X_SHOES_HDEBUG") == "1";
+        static Color32 Shade(int style, bool tread, float h, float ang, Color32 basePx, out Color32 glow)
         {
-            int n = f.Rim.Length; var v = new List<Vector3>(); var t = new List<int>();
-            for (int i = 0; i < n; i++) { v.Add(Out(f.Rim[i], grow, y0)); v.Add(Out(f.Rim[i], grow, y1)); }
-            for (int i = 0; i < n; i++) { int a = i * 2, b = ((i + 1) % n) * 2; t.AddRange(new[] { a, b, a + 1, b, b + 1, a + 1 }); }
-            int c0 = v.Count; v.Add(Vector3.up * y0); v.Add(Vector3.up * y1);
-            for (int i = 0; i < n; i++) { int a = i * 2, b = ((i + 1) % n) * 2; t.AddRange(new[] { c0, b, a, c0 + 1, a + 1, b + 1 }); }
-            var m = new Mesh(); m.SetVertices(v); m.SetTriangles(t, 0); m.colors = Enumerable.Repeat(Color.white, v.Count).ToArray(); m.RecalculateBounds();
-            var g = new GameObject(name); g.transform.SetParent(f.Root.transform, false); g.AddComponent<MeshFilter>().sharedMesh = m;
-            var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(c, null, true); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; f.Glow.Add(r);
+            float lum = (basePx.r + basePx.g + basePx.b) / (3f * 255f); float detail = Mathf.Lerp(.7f, 1.12f, Mathf.InverseLerp(.35f, .92f, lum)); // keeps the tread pattern and the soft shading
+            Color c, g = Color.black;
+            if (HDebug) { glow = new Color32(0, 0, 0, 255); return tread ? new Color32(40, 40, 40, 255) : C(Color.HSVToRGB(Mathf.Floor(h * 10) / 10f * .8f, 1, 1)); }
+            // h: 0 at the sole wall's top edge (against the red shoe), 1 at its bottom edge (against the tread)
+            if (style == 2)
+            {
+                if (tread) c = new Color(.56f, .39f, .12f) * detail;
+                else
+                {
+                    var gold = new Color(1f, .72f, .2f); var deep = new Color(.62f, .38f, .08f); var hi = new Color(1f, .93f, .62f);
+                    c = Color.Lerp(hi, gold, Smooth(.04f, .17f, h)); c = Color.Lerp(c, deep, Smooth(.8f, 1f, h)); c *= Mathf.Lerp(.92f, 1.04f, detail - .7f);
+                    g = new Color(.1f, .06f, .01f) + new Color(.35f, .25f, .06f) * (1 - Smooth(.04f, .17f, h));
+                    // a thin engraved line under the bright top band, and runes along the side that glow amber
+                    float groove = Mathf.Exp(-Mathf.Pow((h - .22f) / .02f, 2)); c = Color.Lerp(c, new Color(.45f, .26f, .05f), groove * .85f);
+                    const int K = 24; float u = ang * K; int id = Mathf.FloorToInt(u); float fu = u - id;
+                    const float lo = .31f, hiH = .77f, runeW = .5f; // the rune's box: its share of the cell's width, and the band it stands in
+                    if (h > lo - .03f && h < hiH + .03f && Mathf.Abs(fu - .5f) < runeW * .5f + .08f)
+                    {
+                        float a = Rune(id, (fu - .5f) / runeW + .5f, (h - lo) / (hiH - lo), .016f, .022f, .0015f);
+                        c = Color.Lerp(c, new Color(.36f, .17f, .02f), a); g = Color.Lerp(g, new Color(1f, .55f, .1f), a);
+                    }
+                }
+            }
+            else
+            {
+                if (tread) { c = new Color(.05f, .13f, .38f) * detail; g = new Color(.01f, .04f, .14f); }
+                else
+                {
+                    // glass-blue: a glowing cyan band along the top, a deep blue body with a thin line of light, darker underneath
+                    c = Color.Lerp(new Color(.2f, .55f, 1f), new Color(.06f, .26f, .85f), Smooth(.15f, .5f, h)); c = Color.Lerp(c, new Color(.03f, .1f, .38f), Smooth(.7f, 1f, h));
+                    c *= Mathf.Lerp(.92f, 1.04f, detail - .7f);
+                    g = new Color(.05f, .18f, .5f) * (1 - h * .7f);
+                    float band = Mathf.Exp(-Mathf.Pow((h - .06f) / .07f, 2)), line = Mathf.Exp(-Mathf.Pow((h - .48f) / .03f, 2));
+                    var cy = new Color(.72f, .96f, 1f);
+                    c = Color.Lerp(c, cy, Mathf.Max(band, line * .85f)); g += new Color(.3f, .8f, 1f) * Mathf.Max(band, line * .8f);
+                }
+            }
+            glow = C(g); return C(c);
         }
 
         void Clear()
         {
             if (feet != null) foreach (var f in feet) { if (f.Root) Destroy(f.Root); if (f.Ring) Destroy(f.Ring.gameObject); }
-            feet = null; built = -1;
+            if (shoe && soleSlot >= 0 && solePaint)
+            {
+                var mats = shoe.sharedMaterials; if (mats.Length > soleSlot && mats[soleSlot] == solePaint) { mats[soleSlot] = soleOrig; shoe.sharedMaterials = mats; }
+            }
+            if (solePaint) Destroy(solePaint); // the painted textures stay cached for the next Sonic (one style at a time)
+            solePaint = null; paintTex = glowTex = null; soleSlot = -1; feet = null; built = -1;
         }
 
         void OnDestroy() { Clear(); }
@@ -267,69 +365,42 @@ namespace P06X
         bool failed;
         void Cull(Vector3 eye)
         {
-            foreach (var f in feet)
+            for (int k = 0; k < feet.Length; k++)
             {
-                if (!f.Root) continue; var e = f.Root.transform.InverseTransformPoint(eye);
-                foreach (var kv in f.Arcs)
-                {
-                    var p = kv.Value; int n = p.Length; var vis = new bool[n];
-                    for (int i = 0; i < n; i++) { var nr = new Vector3(p[i].x, 0, p[i].z).normalized; vis[i] = Vector3.Dot(nr, (e - p[i]).normalized) > -.08f; }
-                    int start = -1; for (int i = 0; i < n; i++) if (vis[i] && !vis[(i + n - 1) % n]) { start = i; break; }
-                    var lr = kv.Key;
-                    if (start < 0) { bool all = vis[0]; lr.loop = all; lr.positionCount = all ? n : 0; if (all) lr.SetPositions(p); continue; }
-                    var run = new List<Vector3>(); for (int k = 0; k < n && vis[(start + k) % n]; k++) run.Add(p[(start + k) % n]);
-                    lr.loop = false; lr.positionCount = run.Count; lr.SetPositions(run.ToArray());
-                }
-                foreach (var kv in f.Faces) { if (!kv.Key) continue; var at = kv.Key.transform.localPosition; kv.Key.enabled = kv.Value == Vector3.zero || Vector3.Dot(kv.Value, (e - at).normalized) > .05f; }
+                var f = feet[k]; if (!f.Gem || !f.Root) continue;
+                var e = f.Root.transform.InverseTransformPoint(eye); f.Gem.enabled = Vector3.Dot(f.GemNormal, (e - gemAt[k]).normalized) > .1f;
             }
         }
+        int checkAt;
         void Tick()
         {
             bool on = On();
             if (!on) { if (built >= 0) Clear(); return; }
             int style = CurrentStyle(); if (style != built) Build(style); if (feet == null) return;
+            // something else swapped the shoe's materials (a costume, a reload): paint again
+            if (shoe && solePaint && Time.frameCount >= checkAt) { checkAt = Time.frameCount + 30; var m = shoe.sharedMaterials; if (m.Length <= soleSlot || m[soleSlot] != solePaint) { Build(style); if (feet == null) return; } }
             var x = XSonicNew.XInstance; bool drifting = x != null && x.Drift != null && x.Drift.Active;
             drift = Mathf.MoveTowards(drift, drifting ? 1 : 0, Time.deltaTime * (drifting ? 8 : 3));
-            float pulse = .85f + .15f * Mathf.Sin(Time.time * 9);
             var c = Tint(style);
-            foreach (var f in feet)
+            // the painted glow mask times the material's glow colour: faint while standing, bright while drifting
+            if (solePaint && hasGlow) { float b = Mathf.Lerp(.7f, 1.4f, drift) * (1 - .12f * drift + .12f * drift * Mathf.Sin(Time.time * 9)); solePaint.SetColor("_GlowColor", new Color(b, b, b, 1)); }
+            for (int k = 0; k < feet.Length; k++)
             {
-                if (!f.Bone || !f.Toe) continue;
-                // the shoe's frame from the bones (as the drift pose does): down = the foot's -X, front toward the toe
-                var down = f.Bone.TransformDirection(-Vector3.right).normalized;
-                var toToe = f.Toe.position - f.Bone.position; var front = Vector3.ProjectOnPlane(toToe, down).normalized; if (front == Vector3.zero) continue;
-                var across = Vector3.Cross(down, front).normalized;
-                float s = Mathf.Max(.5f, toToe.magnitude / .11f) * .9f; // the shoe's size from the foot (about 1 at Sonic's own scale)
-                float sole = .142f * s, len = toToe.magnitude + .2f * s, heel = .09f * s, width = .055f * s;
-                // a child of the foot bone, so it moves with whatever sets the foot last before drawing
-                if (f.Root.transform.parent != f.Bone) f.Root.transform.SetParent(f.Bone, false);
-                var dl = -Vector3.right; var tl = f.Bone.InverseTransformPoint(f.Toe.position); var fl = Vector3.ProjectOnPlane(tl, dl).normalized;
-                float L = len, Wd = width * 2, H = .2f * s;
-                if (f.Measured)
-                {   // the root sits at the middle of the shoe's sole, in the shoe's own frame
-                    dl = f.Dl; fl = f.Fl; L = f.F1 - f.F0; Wd = f.S1 - f.S0; H = f.D1 - f.D0;
-                    f.Root.transform.localPosition = dl * f.D1 + fl * ((f.F0 + f.F1) * .5f) + f.Al * ((f.S0 + f.S1) * .5f);
-                }
-                else f.Root.transform.localPosition = dl * (Mathf.Max(.05f, Vector3.Dot(tl, dl)) + .012f * s) + fl * (len * .5f - heel);
-                f.Root.transform.localRotation = Quaternion.LookRotation(fl, -dl);
-                len = L; width = Wd * .5f;
-                float a = Mathf.Lerp(.8f, 1f, drift) * pulse;
-                foreach (var r in f.Glow)
-                {
-                    var t = r.transform; var n = r.name;
-                    if (n.StartsWith("sole strip")) { int sd = n.EndsWith("-1") ? -1 : 1; t.localPosition = new Vector3(sd * (width * .97f), .022f, 0); t.localScale = new Vector3(.02f, .016f, len * .95f); }
-                    else if (n == "buckle gem") { t.localPosition = f.Measured && f.Buckle != Vector3.zero ? f.Root.transform.InverseTransformPoint(f.Bone.TransformPoint(f.Buckle)) * 1.08f : new Vector3(0, .095f * s, .02f * len); t.localRotation = Quaternion.Euler(45, 0, 45); t.localScale = Vector3.one * .034f; f.Faces[r] = new Vector3(t.localPosition.x, 0, t.localPosition.z).normalized; }
-                    float k = n.StartsWith("energy sole") ? .36f + .26f * drift : n.StartsWith("glyph") || n == "buckle gem" || n == "band" ? 1f : n.StartsWith("band") || n.StartsWith("rim") ? Mathf.Lerp(.7f, 1f, drift) * pulse : a;
-                    var tc = r.sharedMaterial.GetColor("_TintColor"); tc.a = k; r.sharedMaterial.SetColor("_TintColor", tc);
-                }
-                var heelAt = f.Root.transform.position - front * len * .45f;
-                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting ? (style == 2 ? 100 : 70) : 0; }
-                if (f.Trail) { f.Trail.transform.position = heelAt + down * .02f; f.Trail.emitting = drift > .5f; }
+                var f = feet[k]; if (!f.Bone || !f.Root) continue;
+                if (f.Gem) { var t = f.Gem.transform; t.localPosition = gemAt[k]; t.localRotation = Quaternion.LookRotation(f.GemNormal, Vector3.right) * Quaternion.Euler(0, 0, 45); t.localScale = new Vector3(.013f, .013f, .005f); }
+                var heelAt = f.Bone.TransformPoint(f.Heel);
+                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting ? (style == 2 ? 45 : 30) : 0; }
+                if (f.Trail) { f.Trail.transform.position = heelAt; f.Trail.emitting = drift > .5f; }
                 if (f.Ring)
                 {
-                    RaycastHit h = default(RaycastHit); bool ground = drift > .05f && Physics.Raycast(f.Root.transform.position - down * .2f, Vector3.down, out h, 1.2f, ~LayerMask.GetMask("Player", "PlayerCollision"), QueryTriggerInteraction.Ignore);
+                    RaycastHit h = default(RaycastHit); bool ground = drift > .05f && Physics.Raycast(heelAt + Vector3.up * .2f, Vector3.down, out h, 1.2f, ~LayerMask.GetMask("Player", "PlayerCollision"), QueryTriggerInteraction.Ignore);
                     f.RingR.enabled = ground;
-                    if (ground) { f.Ring.position = h.point + h.normal * .02f; f.Ring.rotation = Quaternion.LookRotation(-h.normal, front); float rs = (.5f + .06f * Mathf.Sin(Time.time * 11)) * Mathf.Max(.36f, len * 1.5f); f.Ring.localScale = new Vector3(rs, rs, 1); f.RingR.sharedMaterial.SetColor("_TintColor", new Color(c.r, c.g, c.b, 1f * drift)); }
+                    if (ground)
+                    {
+                        var fwd = Vector3.ProjectOnPlane(f.Toe.position - f.Bone.position, h.normal); if (fwd == Vector3.zero) fwd = transform.forward;
+                        f.Ring.position = h.point + h.normal * .015f; f.Ring.rotation = Quaternion.LookRotation(-h.normal, fwd); float rs = .42f + .03f * Mathf.Sin(Time.time * 11); f.Ring.localScale = new Vector3(rs * .7f, rs, 1);
+                        f.RingR.sharedMaterial.SetColor("_TintColor", new Color(c.r, c.g, c.b, .45f * drift));
+                    }
                 }
             }
         }
