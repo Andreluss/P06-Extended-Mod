@@ -165,6 +165,7 @@
     <Compile Include="PlayerBase\States\XPlayerBase.SpinDash.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.Boost.Patches.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WallJump.Helpers.cs" />
+    <Compile Include="PlayerBase\States\XPlayerBase.WallRun.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.WallJump.cs" />
     <Compile Include="PlayerBase\XPlayerBase.Patches.cs" />
     <Compile Include="Shadow\States\XShadow.GetUpX.cs" />

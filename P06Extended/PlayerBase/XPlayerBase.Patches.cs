@@ -44,7 +44,8 @@
                 if (XI == null) return;
                 Assert.IsTrue(__instance == I.I, "PlayerBase instance mismatch!");
 
-                if (CanWallJumpJump())
+                if (XI.CanJumpOffWallRun()) XI.JumpOffWallRun(); // Wall Run experiment
+                else if (CanWallJumpJump())
                 {
                     XI.JumpOffWall();
                 }

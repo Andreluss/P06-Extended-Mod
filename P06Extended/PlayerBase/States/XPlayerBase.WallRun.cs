@@ -1,0 +1,153 @@
+namespace P06X
+{
+    using HarmonyLib;
+    using UnityEngine;
+    using Helpers;
+
+    /// <summary>
+    /// EXPERIMENT, "Wall Run" (Moveset_WallRun, code only, default off): an extension of the game's running on angled ground to
+    /// near-vertical walls. In the air at high speed (boosting off a ramp, launched, jumping along a wall), when Sonic grazes a
+    /// wall at a shallow angle (the wall at his side, his line within 35° of it, moving toward it), he holds on to it and runs
+    /// along it instead of bonking or starting the wall jump. The hold is weak: he keeps most of his speed, gravity comes back
+    /// over the hold so he sinks, and after 1.6 s, under 18 m/s, or when the wall ends he lets go. A jumps off, away from the wall.
+    /// The model leans 45° toward the wall and plays the normal run. Head-on hits keep the old behaviour (bonk or wall jump).
+    /// Sonic only for now.
+    /// </summary>
+    public partial class XPlayerBase : MonoBehaviour
+    {
+        public class WallRunState
+        {
+            public const float MinSpeed = 28f;     // to start
+            public const float KeepSpeed = 18f;    // lets go below this
+            public const float MaxAngle = 35f;     // his line to the wall plane
+            public const float MaxWallTilt = 20f;  // the wall's tilt from vertical
+            public const float Reach = 1.1f;       // side look
+            public const float Gap = 0.45f;        // pivot to wall while running
+            public const float HoldTime = 1.6f;
+            public const float Drag = 4f;          // m/s lost per second
+            public const float Tilt = 45f;         // model lean toward the wall
+            public const float JumpOut = 13f, JumpUp = 4f; // the jump state adds its own jump speed on top
+
+            public bool Active;
+            public Vector3 Normal, Dir;
+            public float Speed, Vy, StartTime, EndTime = -1f;
+            public Collider Wall, LastWall;
+            public int Runs; public float Longest; // for tests
+            public string LastEnd = "";
+        }
+        public WallRunState WallRun = new WallRunState();
+
+        static bool WallRunOn => XDebug.Instance.Moveset_WallRun != null && XDebug.Instance.Moveset_WallRun.Value;
+
+        // After the game's Air state each physics step: start a wall run, or keep one going.
+        [HarmonyPatch(typeof(SonicNew), "StateAir")]
+        public class WallRun_StateAir
+        {
+            public static void Postfix(SonicNew __instance) { Step(__instance); }
+        }
+        // jumping along a wall: the jump becomes the Air state when the hold starts
+        [HarmonyPatch(typeof(SonicNew), "StateJump")]
+        public class WallRun_StateJump
+        {
+            public static void Postfix(SonicNew __instance) { if (!(XI != null && XI.WallRun.Active)) Step(__instance); }
+        }
+        static void Step(SonicNew s)
+        {
+            if (XI == null || I == null || I.I != s) return;
+            if (!WallRunOn) { if (XI.WallRun.Active) XI.EndWallRun("off"); return; }
+            string st = s.GetState();
+            if (st != "Air" && st != "Jump") { if (XI.WallRun.Active) XI.EndWallRun("state"); return; }
+            if (XI.WallRun.Active) XI.KeepWallRun(); else XI.TryStartWallRun();
+        }
+
+        LayerMask WallMask => I.I.GetPropValue<LayerMask>("Collision_Mask");
+
+        bool FindRunWall(Vector3 pos, Vector3 dir, float reach, out RaycastHit hit)
+        {
+            if (!Physics.Raycast(pos, dir, out hit, reach, WallMask, QueryTriggerInteraction.Ignore)) return false;
+            if (Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > Mathf.Sin(WallRunState.MaxWallTilt * Mathf.Deg2Rad)) return false;
+            if (IsSlippery(hit.collider) || !WallAllowed(hit)) return false;
+            return true;
+        }
+
+        void TryStartWallRun()
+        {
+            var w = WallRun;
+            if (Time.time - w.EndTime < 0.4f) return;
+            var body = I.I._Rigidbody;
+            Vector3 v = body.velocity, flat = new Vector3(v.x, 0, v.z);
+            float speed = flat.magnitude;
+            if (speed < WallRunState.MinSpeed || HasGroundBelow(1f)) return;
+            Vector3 fwd = flat / speed, side = Vector3.Cross(Vector3.up, fwd);
+            Vector3 pos = I.I.transform.position + Vector3.up * 0.4f;
+            float ahead = Mathf.Max(WallRunState.Reach, speed * Time.fixedDeltaTime * 2f);
+            RaycastHit hit = default(RaycastHit); bool found = false;
+            foreach (var s in new[] { 1f, -1f })
+            {
+                // straight to the side, and slanted 30° forward (he meets the wall a step from now)
+                if (FindRunWall(pos, side * s, WallRunState.Reach, out hit) || FindRunWall(pos, (fwd * 0.866f + side * s * 0.5f).normalized, ahead, out hit)) { found = true; break; }
+            }
+            if (!found) return;
+            Vector3 n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
+            float into = -Vector3.Dot(fwd, n); // sin of his angle to the wall plane, > 0 when moving toward it
+            if (into < -0.05f || into > Mathf.Sin(WallRunState.MaxAngle * Mathf.Deg2Rad)) return; // head-on keeps the old behaviour
+            if (hit.collider == w.LastWall && Time.time - w.EndTime < 1f) return; // no second hold on the same wall without a jump
+            w.Active = true; w.Wall = hit.collider; w.Normal = n; w.StartTime = Time.time; w.Runs++;
+            w.Dir = Vector3.ProjectOnPlane(fwd, n).normalized; w.Speed = speed; w.Vy = Mathf.Clamp(v.y, -2f, 6f);
+            if (I.I.GetState() == "Jump") I.I.StateMachine.ChangeState(I.I.GetState("StateAir"));
+            KeepWallRun();
+        }
+
+        void KeepWallRun()
+        {
+            var w = WallRun; var body = I.I._Rigidbody; float dt = Time.fixedDeltaTime, t = Time.time - w.StartTime;
+            Vector3 pos = I.I.transform.position + Vector3.up * 0.4f;
+            RaycastHit hit;
+            // the wall again, along the last normal, and a little ahead (curved walls)
+            if (!FindRunWall(pos, -w.Normal, WallRunState.Gap + 0.8f, out hit) && !FindRunWall(pos + w.Dir * w.Speed * dt, -w.Normal, WallRunState.Gap + 0.8f, out hit)) { EndWallRun("wall ended"); return; }
+            Vector3 n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
+            w.Normal = n; w.Wall = hit.collider;
+            w.Dir = Vector3.ProjectOnPlane(w.Dir, n).normalized;
+            if (Physics.Raycast(pos, w.Dir, 0.6f + w.Speed * dt, WallMask, QueryTriggerInteraction.Ignore)) { EndWallRun("blocked ahead"); return; }
+            w.Speed -= WallRunState.Drag * dt;
+            float k = Mathf.Clamp01(t / WallRunState.HoldTime);
+            w.Vy -= 25f * Mathf.Lerp(0.15f, 0.7f, k) * dt; // gravity comes back over the hold
+            if (w.Speed < WallRunState.KeepSpeed) { EndWallRun("slow"); return; }
+            if (t > WallRunState.HoldTime) { EndWallRun("tired"); return; }
+            if (I.I.IsGrounded() && I.RcH["RaycastHit"].normal.y > 0.5f) { EndWallRun("landed"); return; }
+
+            Vector3 p = new Vector3(hit.point.x, body.position.y, hit.point.z) + n * WallRunState.Gap;
+            body.position = p; I.I.transform.position = p;
+            Vector3 vel = w.Dir * w.Speed + Vector3.up * w.Vy;
+            body.velocity = vel; I.Vec["AirMotionVelocity"] = vel; I.Flt["CurSpeed"] = w.Speed;
+            I.I.transform.rotation = Quaternion.LookRotation(w.Dir, Vector3.up);
+            Vector3 lean = Vector3.Slerp(Vector3.up, n, WallRunState.Tilt / 90f);
+            I.Vec["ForwardMeshRotation"] = w.Dir; I.Vec["UpMeshRotation"] = lean;
+            I.Qua["GeneralMeshRotation"] = Quaternion.LookRotation(w.Dir, lean);
+            var anim = I.I.Animator;
+            anim.ResetTrigger("On Air Fall");
+            if (!anim.GetCurrentAnimatorStateInfo(0).IsName("Movement (Blend Tree)")) anim.SetTrigger("On Ground");
+            w.Longest = Mathf.Max(w.Longest, t);
+        }
+
+        public void EndWallRun(string why)
+        {
+            var w = WallRun; if (!w.Active) return;
+            w.Active = false; w.EndTime = Time.time; w.LastWall = w.Wall; w.LastEnd = why;
+            I.I.Animator.ResetTrigger("On Ground");
+        }
+
+        public bool CanJumpOffWallRun() => WallRun.Active && CheckGameState() && XInput.Controls.GetButtonDown("Button A");
+
+        public void JumpOffWallRun()
+        {
+            var w = WallRun; var body = I.I._Rigidbody;
+            Vector3 vel = w.Dir * w.Speed * 0.9f + w.Normal * WallRunState.JumpOut + Vector3.up * WallRunState.JumpUp;
+            EndWallRun("jumped"); w.LastWall = null;
+            Vector3 flat = new Vector3(vel.x, 0, vel.z);
+            I.I.transform.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+            I.Flt["CurSpeed"] = flat.magnitude; body.velocity = vel; I.Vec["AirMotionVelocity"] = vel;
+            I.I.StateMachine.ChangeState(I.I.GetState("StateJump"));
+        }
+    }
+}

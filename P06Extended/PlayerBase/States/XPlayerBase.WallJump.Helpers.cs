@@ -23,6 +23,7 @@
 
             // If is wall jumping already - I can't extend the state enum ...
             if (XI.WallJump.IsWallJumping) return false;
+            if (XI.WallRun.Active) return false; // Wall Run experiment holds this wall
             if (I.I.IsGrounded()) XI.WallJump.Slipped = Vector3.zero;
             NoteGround();
 

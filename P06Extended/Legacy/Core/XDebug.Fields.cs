@@ -178,6 +178,7 @@ namespace P06X
         public XValue<bool> Debug_BoostTrace;
         public XValue<bool> Moveset_DriftGripAtSpeed;
         public XValue<bool> Moveset_StayDownOverBumps;
+        public XValue<bool> Moveset_WallRun; // experiment, code only (XPlayerBase.WallRun)
 
         public XValue<bool> Moveset_SpinDash;
 

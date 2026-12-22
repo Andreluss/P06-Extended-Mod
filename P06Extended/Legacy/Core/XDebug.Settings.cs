@@ -380,6 +380,10 @@ namespace P06X
             {
                 this.Log("Boost and Drift Stay Down Over Bumps " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            this.Moveset_WallRun = new XValue<bool>(delegate (bool on)
+            {
+                this.Log("Wall Run (experiment) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+            }, false);
             this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost Trace Log " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
