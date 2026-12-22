@@ -454,13 +454,13 @@
         // further out from the screen centre. That offset is intended (the author likes it) and stays. The echoes continue it: copy i
         // is the sole outline mapped i more times by the same screen mapping (scale and roll about the screen centre, measured each
         // frame from the two cameras at the feet's depth), so shoe, outline, echo 1, echo 2... read as one evenly spaced fan, each
-        // copy fainter and 8% smaller. On top of that each copy is the sole where it was EchoDelay seconds earlier per step (the
-        // foot bones' last poses are kept for 0.3 s), so at drift speed the copies trail clearly behind the shoe, about half a
-        // metre apart, and follow the legs' motion instead of collapsing onto the shoe when the two cameras agree.
+        // copy fainter and 8% smaller. On top of that each copy is the sole where it was EchoDelay (9 ms) earlier per step, blended
+        // between the recorded frames (the foot bones' recent poses are kept), so at drift speed the copies trail behind the shoe
+        // about 20 cm apart and follow the legs' motion instead of collapsing onto the shoe when the two cameras agree.
         // The copies are rigid per foot (the sole in its foot bone's space, from the build pose) and drawn with Graphics.DrawMesh on
         // the effects layer: no skinning, no per-frame allocations, nothing at all while the echoes, the shoes or the drift are off.
         Mesh[] echoMesh; Vector3[] echoCentre; Material echoMat; MaterialPropertyBlock echoProps; Camera effCam, mainCam; Rigidbody body; bool echoLogged;
-        public static float EchoShrink = .08f, EchoSpacingTime = .0063f, EchoMaxSpacing = .3f, EchoDelay = .03f;
+        public static float EchoShrink = .08f, EchoSpacingTime = .0063f, EchoMaxSpacing = .3f, EchoDelay = .009f;
         const int EchoHist = 40; Matrix4x4[][] echoPose; float[] echoPoseT; int echoPoseHead, echoPoseN;
         void RecordEchoPoses()
         {
@@ -468,12 +468,20 @@
             echoPoseHead = (echoPoseHead + 1) % EchoHist; echoPoseT[echoPoseHead] = Time.time; echoPoseN = Mathf.Min(echoPoseN + 1, EchoHist);
             for (int k = 0; k < feet.Length; k++) echoPose[k][echoPoseHead] = feet[k].Bone ? feet[k].Bone.localToWorldMatrix : Matrix4x4.identity;
         }
-        // the ring slot nearest to "back" seconds ago (-1: none that old yet)
-        int EchoSlot(float back)
+        // foot k's pose "back" seconds ago, blended between the two recorded frames around it (false: no frame that old yet)
+        bool EchoPose(int k, float back, out Matrix4x4 m)
         {
-            float want = Time.time - back; int best = -1; float bd = float.MaxValue;
-            for (int j = 0; j < echoPoseN; j++) { int s = (echoPoseHead - j + EchoHist) % EchoHist; float d = Mathf.Abs(echoPoseT[s] - want); if (d < bd) { bd = d; best = s; } if (echoPoseT[s] < want) break; }
-            return best;
+            m = Matrix4x4.identity; float want = Time.time - back;
+            for (int j = 0; j + 1 < echoPoseN; j++)
+            {
+                int a = (echoPoseHead - j + EchoHist) % EchoHist, b = (a - 1 + EchoHist) % EchoHist;
+                if (echoPoseT[b] > want) continue;
+                float span = echoPoseT[a] - echoPoseT[b], u = span > 1e-5f ? Mathf.Clamp01((want - echoPoseT[b]) / span) : 1f;
+                Matrix4x4 A = echoPose[k][b], B = echoPose[k][a];
+                for (int e = 0; e < 16; e++) m[e] = Mathf.Lerp(A[e], B[e], u);
+                return true;
+            }
+            return false;
         }
         static readonly int ColorId = Shader.PropertyToID("_Color"), TintId = Shader.PropertyToID("_TintColor");
         static int EchoCount()
@@ -538,8 +546,8 @@
                 for (int i = 1; i <= n; i++)
                 {
                     float lam = screen ? Mathf.Pow(lamAll, i) : 1, s = Mathf.Max(.2f, 1 - EchoShrink * i) / lam, a = drift * (1 - i / (float)(n + 1));
-                    int slot = EchoSlot(EchoDelay * i); bool past = slot >= 0 && Time.time - echoPoseT[slot] > EchoDelay * i * .5f;
-                    Matrix4x4 m = (past ? echoPose[k][slot] : bone) * Matrix4x4.Translate(cl) * Matrix4x4.Scale(new Vector3(s, s, s)) * Matrix4x4.Translate(-cl);
+                    Matrix4x4 then; bool past = EchoPose(k, EchoDelay * i, out then);
+                    Matrix4x4 m = (past ? then : bone) * Matrix4x4.Translate(cl) * Matrix4x4.Scale(new Vector3(s, s, s)) * Matrix4x4.Translate(-cl);
                     if (screen) m = effCam.cameraToWorldMatrix * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, turn * i), new Vector3(lam, lam, 1)) * effCam.worldToCameraMatrix * m;
                     if (!past && sp > .1f) m = Matrix4x4.Translate(-vel / sp * Mathf.Min(sp * EchoSpacingTime, EchoMaxSpacing) * i) * m;
                     echoProps.SetColor(glowCull ? ColorId : TintId, new Color(baseC.r * a, baseC.g * a, baseC.b * a, baseC.a));
