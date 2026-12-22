@@ -12,8 +12,8 @@ namespace P06X
     /// is moved once per rendered frame, so between frames it stands still and then jumps, and the camera jumps with it.
     /// Camera_SoftHeight (F12 "Camera: Soft Height Follow", off until proven) replaces only that clamp: the band is centred on a
     /// smoothed target height instead of the raw one. The smoothed height moves with the player's own vertical speed (physics,
-    /// low-passed 0.08 s, so a steady slope is followed with no lag) and is pulled toward the raw height over 0.08 s, which takes out
-    /// the frame steps and rounds off slope changes. A hard outer limit stays: never more than OuterMargin (1 m) beyond the game's
+    /// low-passed 0.08 s, so a steady slope is followed with almost no lag, but it never carries the smoothed height past the raw one,
+    /// so there is no overshoot) and is pulled toward the raw height over 0.08 s, which takes out the frame steps and rounds off slope changes. A hard outer limit stays: never more than OuterMargin (1 m) beyond the game's
     /// own band around the raw target. Other camera states and Mach Speed are untouched.
     /// </summary>
     internal static class CameraSoftHeight
@@ -77,7 +77,10 @@ namespace P06X
             else
             {
                 vf += (vy - vf) * (1f - Mathf.Exp(-dt / SpeedTime));
-                float pred = ts + vf * dt;
+                // the speed term may only close the gap to the raw height, never carry the smoothed height past it: no overshoot
+                float step = vf * dt, gap = t - ts;
+                if (step * gap <= 0f) step = 0f; else if (Mathf.Abs(step) > Mathf.Abs(gap)) step = gap;
+                float pred = ts + step;
                 ts = pred + (t - pred) * (1f - Mathf.Exp(-dt / FollowTime));
             }
             lastStep = Time.fixedTime;
