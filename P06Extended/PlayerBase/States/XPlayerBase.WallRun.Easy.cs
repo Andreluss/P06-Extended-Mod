@@ -211,7 +211,9 @@
             if (got && !(beside > 0f && hit.distance < w.Lane - 0.12f))
             {
                 Vector3 rn = Flat(hit.normal);
-                if (rn != Vector3.zero)
+                // a face more than 50 degrees off the wall he runs on is the side of a pilaster or a jamb, not the wall turning:
+                // following it swung the run (and "away from the wall") round by up to 90 degrees on the helix (deg ~300)
+                if (rn != Vector3.zero && Vector3.Angle(rn, w.Normal) <= 50f)
                 {
                     w.Normal = Flat(Vector3.RotateTowards(w.Normal, rn, EasyTurnRate * Mathf.Deg2Rad * dt, 0f));
                     w.Plane = hit.point; w.Wall = hit.collider;
