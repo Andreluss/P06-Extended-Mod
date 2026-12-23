@@ -480,6 +480,8 @@ namespace P06X
 
         public void XSwitchTo(string Who, int ID, PlayerBase CurrentPlayer)
         {
+            // the switch keys work on any frame: during a level load or in a menu there is no player yet (it threw here)
+            if (!CurrentPlayer) return;
             Vector3 velocity = CurrentPlayer._Rigidbody.velocity;
             float curSpeed = CurrentPlayer.Get<float>("CurSpeed");
             PlayerBase component = (UnityEngine.Object.Instantiate(Resources.Load("DefaultPrefabs/Player/" + Who), CurrentPlayer.transform.position, CurrentPlayer.transform.rotation) as GameObject).GetComponent<PlayerBase>();

@@ -75,7 +75,7 @@ namespace P06X
                     text.Append(WithButtons(item.Controls, false)).Append("\n<size=40%>\n</size>");
                 }
             }
-            text.Append("<color=#9FB2D9>Point at an option for more. Every option can be switched off.\nController: View opens this menu, the d-pad moves, A switches, left and right change values, LB and RB jump between sections, B closes.</color>");
+            text.Append("<color=#9FB2D9>Point at an option for more. Every option can be switched off.\nKeyboard: F12 or Backspace opens this menu. Controller: View opens it, the d-pad moves, A switches, left and right change values, LB and RB jump between sections, B closes.</color>");
             return text.ToString();
         }
 

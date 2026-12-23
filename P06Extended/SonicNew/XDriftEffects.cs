@@ -61,9 +61,28 @@ namespace P06X
             _light.type = LightType.Point;
             _light.range = 5f;
             _light.intensity = 0f;
+            _light.cullingMask = FloorOnly(_sonic);
 
             _skidSource = BuildSource(_sonic.BrakeSound, true);
             _chargeSource = BuildSource(null, false);
+        }
+
+        /// <summary>
+        /// The light sits at his feet, so it lit him from below: orange over the chest, the muzzle and the arms (author 23 Dec:
+        /// "these effects cover Sonic"). It lights the floor and everything else, but not the layers of his own meshes.
+        /// TestLightOnBody puts the old light back for comparisons.
+        /// </summary>
+        public static bool TestLightOnBody;
+        private static int FloorOnly(SonicNew sonic)
+        {
+            if (TestLightOnBody) return ~0;
+            int mask = ~0;
+            foreach (SkinnedMeshRenderer mesh in sonic.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                // the default layer is the world's too, so it can't be left out
+                if (mesh.gameObject.layer != 0) mask &= ~(1 << mesh.gameObject.layer);
+            }
+            return mask;
         }
 
         private void BuildSparks(Material material)

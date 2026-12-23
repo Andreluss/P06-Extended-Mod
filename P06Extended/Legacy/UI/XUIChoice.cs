@@ -47,8 +47,23 @@ namespace P06X
         {
             int n = this.Options.Length;
             if (n == 0) return;
-            this.BindedXValue.Value = ((Clamp(this.BindedXValue.Value) + dir) % n + n) % n;
+            int to = Clamp(this.BindedXValue.Value);
+            for (int i = 0; i < n; i++)
+            {
+                to = ((to + dir) % n + n) % n;
+                if (this.skip == null || !this.skip.Contains(to)) break;
+            }
+            this.BindedXValue.Value = to;
         }
+
+        /// <summary>Options the arrows pass over; the row can still show them when the value is set elsewhere (Boost Style's Custom).</summary>
+        public XUIChoice SkipWhenCycling(params int[] options)
+        {
+            this.skip = new System.Collections.Generic.HashSet<int>(options);
+            return this;
+        }
+
+        private System.Collections.Generic.HashSet<int> skip;
 
         /// <summary>Takes a saved number, with ones out of range made the first option.</summary>
         public void Set(int value)

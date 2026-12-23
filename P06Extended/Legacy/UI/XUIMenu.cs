@@ -33,7 +33,7 @@ namespace P06X
 
             RectTransform header = this.Strip("header", 1f, XUIConfig.header_height);
             XUIStyle.Fill(XUIStyle.Label(header, title, 24f, TextAlignmentOptions.MidlineLeft, XUIStyle.Text), 0f, 0f, 0.65f, 1f, 14f, 6f);
-            XUIStyle.Fill(XUIStyle.Label(header, toggleKey + " or View to close", 13f, TextAlignmentOptions.MidlineRight, XUIStyle.Dim), 0.6f, 0f, 1f, 1f, 14f, 6f);
+            XUIStyle.Fill(XUIStyle.Label(header, toggleKey + ", Backspace or View\nto close", 13f, TextAlignmentOptions.MidlineRight, XUIStyle.Dim), 0.5f, 0f, 1f, 1f, 14f, 4f); // two lines: on one line it ran into the title
             RectTransform line = XUIStyle.Box(header, "line", XUIStyle.Accent);
             line.anchorMin = Vector2.zero;
             line.anchorMax = new Vector2(1f, 0f);

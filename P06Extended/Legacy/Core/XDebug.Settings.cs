@@ -182,10 +182,13 @@ namespace P06X
                 this.Log("Wall jump only on tall walls " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Moveset_DriftShoesHideBehindWalls = new XValue<bool>(delegate (bool on) { }, false);
+            // Gold Runes by default (author 23 Dec 17:40: "make the gold sole the default"), with 2 Sole Echoes at Tight spacing (author 23 Dec,
+            // after playing it: "2, tight can be the default sure"); both rows are saved under new keys ("Drift Shoes (Gold first)",
+            // "Sole Echoes (2 first)"; author 23 Dec evening: "2"), so files that hold Off (menuRC3p) or other echo counts start from these defaults
             this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
             {
             }, 1);
-            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 4);
+            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 2); // index 2 of Off / 1 / 2 / 4 / 6: two copies
             this.Moveset_DriftShoeEchoSpacing = new XValue<int>(delegate (int n) { }, 0);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
             {
@@ -208,7 +211,7 @@ namespace P06X
             }, true);
             this.Levels_CompressTextures = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Compressed pictures in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+                this.Log("Compressed pictures in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (when the level loads again)", 1.5f, 16f);
             }, true);
             this.Levels_SmoothLoading = new XValue<bool>(delegate (bool on)
             {
@@ -233,7 +236,7 @@ namespace P06X
             this.Levels_Unpin = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_VoidNet = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Void net " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+                this.Log("Void Net " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (when the level loads again)", 1.5f, 16f);
             }, false);
             this.Levels_FloorGuard = new XValue<bool>(delegate (bool on)
             {
@@ -241,7 +244,7 @@ namespace P06X
             }, true);
             this.Levels_VoidNetCost = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Void net fade and ring cost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Void Net fade and ring cost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Levels_FloorRescue = new XValue<bool>(delegate (bool on)
             {
@@ -299,7 +302,29 @@ namespace P06X
             this.Levels_OutlineFar = new XValue<int>(delegate (int n) { }, OutlineFarDefault);
             this.Levels_OutlineFarF = new XValue<float>(delegate (float f) { this.Levels_OutlineFar.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 1000); }, OutlineFarDefault);
             this.Levels_ShadowResleep = new XValue<bool>(delegate (bool on) { }, true);
-            this.Levels_LateShadows = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_LateShadows = new XValue<int>(delegate (int n) { }, 1);
+            this.Levels_FarEnemyHide = new XValue<int>(delegate (int n) { }, 45); // "all together" defaults (pair B)
+            // Hide Far Enemies: 0 or FarEnemyHideMin and up; nothing between (the levels DLL counts anything under wake distance + 10 as that).
+            // A step into the gap goes to the other side: up from 0 lands on the minimum, down from the minimum lands on 0.
+            const int FarEnemyHideMin = 40;
+            this.Levels_FarEnemyHideF = new XValue<float>(delegate (float f)
+            {
+                int n = Mathf.Clamp(Mathf.RoundToInt(f), 0, 500), was = this.Levels_FarEnemyHide.Value;
+                if (n > 0 && n < FarEnemyHideMin) { this.Levels_FarEnemyHideF.Value = was == 0 || was > FarEnemyHideMin ? FarEnemyHideMin : 0; return; }
+                this.Levels_FarEnemyHide.Value = n;
+            }, 45f);
+            this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, false);
+            this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 35);
+            this.Levels_ShadowWakeSeenF = new XValue<float>(delegate (float f) { this.Levels_ShadowWakeSeen.Value = Mathf.Clamp(Mathf.RoundToInt(f), 16, 50); }, 35f);
+            this.Levels_MirrorNearHidden = new XValue<bool>(delegate (bool on) { }, true);
+            const int FlowMirrorRateDefault = 5; // River Reflection Rate (levels DLL rc9f; its own fallback is 30, today's behaviour)
+            this.Levels_FlowRiverMirror = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_OpeningDialogue = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_StartRunIn = new XValue<bool>(delegate (bool on) { }, true);
+            this.Camera_SkipMoveCinematic = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_FlowMirrorRate = new XValue<int>(delegate (int n) { }, FlowMirrorRateDefault);
+            this.Levels_FlowMirrorRateF = new XValue<float>(delegate (float f) { this.Levels_FlowMirrorRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 30); }, FlowMirrorRateDefault);
             this.Levels_MirrorFarRate = new XValue<int>(delegate (int n) { }, 10);
             this.Levels_MirrorFarRateF = new XValue<float>(delegate (float f) { this.Levels_MirrorFarRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 2, 30); }, 10f);
             this.Levels_MirrorLean = new XValue<bool>(delegate (bool on) { }, false);
@@ -463,18 +488,18 @@ namespace P06X
             }, true);
             this.Moveset_WallRun = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Wall Run (experiment) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Wall Run " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
             this.Moveset_WallRunAnyWall = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Wall Run on any wall (test) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Wall Run on any tall wall " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
             this.Moveset_WallRunMode = new XValue<int>(delegate (int mode)
             {
                 // "Any Tall Wall" left the Wall Run row for Developer (23 Dec, untested): a saved 2 becomes Marked Walls + that switch
                 if (mode > 1) { this.Moveset_WallRunAnyWall.Value = true; this.Moveset_WallRunMode.Value = 1; return; }
                 this.Moveset_WallRun.Value = mode > 0;
-            }, 0);
+            }, 1); // Marked Walls by default (author 23 Dec: "leave it switched on"), saved as "Wall Run (Marked first)"
             this.Moveset_WallRunMinSpeed = new XValue<float>(delegate (float value)
             {
                 this.Log("Wall Run Min Speed: " + value.ToString("0"), 1.5f, 16f);
@@ -503,7 +528,7 @@ namespace P06X
             }, true);
             this.Debug_PosTrace = new XValue<bool>(delegate (bool on)
             {
-            }, true);
+            }, false);
             this.Debug_BoostTrace = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost Trace Log " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
@@ -565,7 +590,7 @@ namespace P06X
             }, false);
             this.Other_UltraFPSFix = new XValue<bool>(delegate (bool on)
             {
-                this.Log("UltraFPS Fix " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Physics Rate Corrections " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Other_CheckP06Version = new XValue<bool>(delegate (bool on)
             {
@@ -632,6 +657,9 @@ namespace P06X
             {
                 this.Log(string.Format("Faster boost when speed it at most {0} less than current level target", spd.ToString("0.00")), 1.5f, 14f);
             }, 5f);
+            // presets for the five numbers above; after them, since picking one writes them
+            this.Boost_Style = new XValue<int>(delegate (int style) { BoostStyle.Picked(this, style); }, 0);
+            BoostStyle.Wire(this);
             this.BoxExtra.GameObject.SetActive(false);
         }
 

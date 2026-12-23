@@ -157,6 +157,8 @@
     <Compile Include="PlayerBase\States\XPlayerBase.AirSpeed.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.AfterHomingUnstick.cs" />
     <Compile Include="XCameraCollisionEase.cs" />
+    <Compile Include="XSkipMoveCinematic.cs" />
+    <Compile Include="XBoostStyle.cs" />
     <Compile Include="XCameraNormalSmooth.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.ObjectSpeed.cs" />
     <Compile Include="PlayerBase\States\XPlayerBase.AirTrick.cs" />
@@ -197,7 +199,6 @@
     <Compile Include="XKnuckles.cs" />
     <Compile Include="XMenuOptions.cs" />
     <Compile Include="XFdtSpinDash.cs" />
-    <Compile Include="XFdtSlopes.cs" />
     <Compile Include="XSharedStates.cs" />
     <Compile Include="PlayerBase\XPlayerBase.cs" />
     <Compile Include="SonicNew\XSonicNew.cs" />

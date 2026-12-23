@@ -255,6 +255,8 @@ namespace P06X
 
         public XValue<float> Boost_AccelTime;
 
+        public XValue<int> Boost_Style; // F12 "Boost Style": 0 Adventure (default), 1 Unleashed, 2 Turbo, 3 Custom (XBoostStyle.cs)
+
         public XValue<bool> Other_CheckP06Version;
 
         private XLogBox BoxExtra;
@@ -288,7 +290,20 @@ namespace P06X
         public XValue<int> Levels_OutlineFar;         // "Outline Distance", metres 0-1000, 0 = the game's own (120)
         public XValue<float> Levels_OutlineFarF;
         public XValue<bool> Levels_ShadowResleep;     // "Far Shadows Rest" (on)
-        public XValue<int> Levels_LateShadows;        // "Late Halls: Shadows" 0 as set / 1 shorter / 2 off (0)
+        public XValue<int> Levels_LateShadows;        // "Late Halls: Shadows" 0 as set / 1 shorter / 2 off (1)
+        public XValue<int> Levels_FarEnemyHide;       // "Hide Far Enemies", metres, 0 = draw them all (90)
+        public XValue<float> Levels_FarEnemyHideF;
+        public XValue<int> Levels_LateFoes;           // 0 every foe as placed / 1 fewer (0); read with Switches.Int
+        public XValue<bool> Levels_LateFoesOn;        // "Fewer Late Enemies" toggle (off); sets Levels_LateFoes
+        public XValue<int> Levels_ShadowWakeSeen;     // "Enemy Wake Distance", metres 16-50 (50)
+        public XValue<float> Levels_ShadowWakeSeenF;
+        public XValue<bool> Levels_MirrorNearHidden;  // "Skip Hidden Near Water" (on)
+        public XValue<int> Levels_FlowMirrorRate;     // "River Reflection Rate", river reflection renders a second while moving, 0-30, 0 = holds still while moving (levels DLL rc9d+; its fallback 30)
+        public XValue<float> Levels_FlowMirrorRateF;
+        public XValue<bool> Camera_SkipMoveCinematic; // "Skip Special Move Camera" (off): XSkipMoveCinematic.cs drops those two camera pans
+        public XValue<bool> Levels_StartRunIn;       // "Run In at the Start" (on); levels DLL rc9l+ reads it (Switches.Get, missing = on): Sonic runs in over the dash panel on a restart
+        public XValue<bool> Levels_OpeningDialogue;   // "Opening Dialogue" (off = the short wordless opening); levels DLL rc9k+ reads it at level load
+        public XValue<bool> Levels_FlowRiverMirror;   // "River Reflection" (on); levels DLL rc9f+ reads it at level load (Switches.Get, its fallback on)
         // advanced section, all off / 0
         public XValue<int> Levels_MirrorFarRate;      // "Far Water Refresh Rate", 2-30 a second (10)
         public XValue<float> Levels_MirrorFarRateF;
