@@ -301,7 +301,15 @@ namespace P06X
             this.Levels_ShadowResleep = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_LateShadows = new XValue<int>(delegate (int n) { }, 1);
             this.Levels_FarEnemyHide = new XValue<int>(delegate (int n) { }, 90);
-            this.Levels_FarEnemyHideF = new XValue<float>(delegate (float f) { this.Levels_FarEnemyHide.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 500); }, 90f);
+            // Hide Far Enemies: 0 or FarEnemyHideMin and up; nothing between (the levels DLL counts anything under wake distance + 10 as that).
+            // A step into the gap goes to the other side: up from 0 lands on the minimum, down from the minimum lands on 0.
+            const int FarEnemyHideMin = 40;
+            this.Levels_FarEnemyHideF = new XValue<float>(delegate (float f)
+            {
+                int n = Mathf.Clamp(Mathf.RoundToInt(f), 0, 500), was = this.Levels_FarEnemyHide.Value;
+                if (n > 0 && n < FarEnemyHideMin) { this.Levels_FarEnemyHideF.Value = was == 0 || was > FarEnemyHideMin ? FarEnemyHideMin : 0; return; }
+                this.Levels_FarEnemyHide.Value = n;
+            }, 90f);
             this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 0);
             this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, false);
             this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 50);

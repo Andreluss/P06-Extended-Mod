@@ -44,7 +44,7 @@ namespace P06X
                 {
                     return;
                 }
-                onChangeValue(value);
+                onChangeValue(this._value);
             }
         }
 

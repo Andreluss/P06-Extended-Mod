@@ -283,7 +283,7 @@ namespace P06X
                 .AddItem(new XUIFloatAdjuster("Hide Far Enemies", x.Levels_FarEnemyHideF, -10f, 10f, 0, 0f, 500f)
                     .Describe("Sleeping enemies farther away than this many metres are not drawn. 0 draws them all."))
                 .AddItem(new XUIToggleButton("Fewer Late Enemies", x.Levels_LateFoesOn)
-                    .Describe("Leaves out three enemies near the end of the palace. Takes effect after a restart."))
+                    .Describe("Leaves out three enemies near the end of the palace. Takes effect after a restart or a death."))
                 .AddItem(new XUIChoice("Late Halls: Shadows", x.Levels_LateShadows, "As Set in the Game", "Shorter", "Off")
                     .Describe("Shadows in the last halls: as set in the game, shorter, or off."));
 
