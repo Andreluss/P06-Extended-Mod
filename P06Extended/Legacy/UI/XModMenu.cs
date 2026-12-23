@@ -173,9 +173,7 @@ namespace P06X
                     .Describe("Stone gates in the Hidden Palace drop fast and shut fully behind you; they stop above you if you stand under them."))
                 .AddItem(new XUIToggleButton("Homing onto Rails", x.Levels_RailHoming)
                     .Describe("A homing attack in the Hidden Palace can target rails when no enemy is in reach, landing you on the grind."))
-                .AddItem(new XUIToggleButton("Press Shadows", x.Levels_PressShadows)
-                    .Describe("Stone presses cast a shadow on the floor where they will land, with a red rim just before impact and warning stripes before and after them.")
-                    .Title("Warning Shadows under Presses"))
+                // "Press Shadows" (Levels_PressShadows) is out of the 3.0 menu: the Hidden Palace has no stone presses; the field keeps its default
                 .AddItem(new XUIToggleButton("Aggressive Shadows", x.Levels_AggressiveShadows)
                     .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode.")
                     .Title("Aggressive Shadow Enemies"))
