@@ -310,8 +310,8 @@ namespace P06X
                 if (n > 0 && n < FarEnemyHideMin) { this.Levels_FarEnemyHideF.Value = was == 0 || was > FarEnemyHideMin ? FarEnemyHideMin : 0; return; }
                 this.Levels_FarEnemyHide.Value = n;
             }, 45f);
-            this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 1);
-            this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, true);
+            this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, false);
             this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 35);
             this.Levels_ShadowWakeSeenF = new XValue<float>(delegate (float f) { this.Levels_ShadowWakeSeen.Value = Mathf.Clamp(Mathf.RoundToInt(f), 16, 50); }, 35f);
             this.Levels_MirrorNearHidden = new XValue<bool>(delegate (bool on) { }, true);
