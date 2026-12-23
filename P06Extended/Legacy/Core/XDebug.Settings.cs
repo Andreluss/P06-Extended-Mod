@@ -204,15 +204,15 @@ namespace P06X
             }, true);
             this.Levels_FastRespawn = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Fast Respawn in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Fast Respawn in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Levels_CompressTextures = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Compressed pictures in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+                this.Log("Compressed pictures in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
             }, true);
             this.Levels_SmoothLoading = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Smooth Loading in bonus levels " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Smooth Loading in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Effects_PreloadBoost = new XValue<bool>(delegate (bool on)
             {
