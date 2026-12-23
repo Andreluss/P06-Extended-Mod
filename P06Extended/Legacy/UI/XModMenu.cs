@@ -190,6 +190,8 @@ namespace P06X
                     .Title("Skip Mephiles Cutscene"));
 
             this.Menu.AddSection(new XUISection("Levels: Safety"))
+                .AddItem(new XUIToggleButton("Push Free When Stuck", x.Levels_Unpin)
+                    .Describe("Nudges your character forward when the level holds them in place. Only where there is floor ahead."))
                 .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
                     .Describe("In the Hidden Palace, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Takes effect from the next level load or retry. Off: such falls are only logged.")
                     .Title("Void Net"))
