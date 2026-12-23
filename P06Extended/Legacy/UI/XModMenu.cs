@@ -219,7 +219,7 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
                 .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
                 .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Title("Ultra Smooth FPS (Experimental)").Describe("Runs the physics at your monitor's refresh rate for smoother motion above 60 Hz. Side effects: some moves behave a little differently (for example the Spin Dash slows down faster)."))
-                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Physics Rate Corrections (Beta)").Describe("With Ultra Smooth FPS, corrects moves that otherwise change with the physics rate: Mach Speed Sonic's steering, the Spin Dash roll (without it the roll stops sooner) and the pull of slopes while sliding, grinding and on paths. Off: no corrections.")
+                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Physics Rate Corrections (Beta)").Describe("With Ultra Smooth FPS, corrects moves that otherwise change with the physics rate: Mach Speed Sonic's steering and the Spin Dash roll (without it the roll stops sooner). Off: no corrections.")
                     .Under(x.UltraSmoothFPS, v => v))
                 .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
                 .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
