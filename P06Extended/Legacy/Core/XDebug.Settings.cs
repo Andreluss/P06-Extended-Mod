@@ -653,6 +653,9 @@ namespace P06X
             {
                 this.Log(string.Format("Faster boost when speed it at most {0} less than current level target", spd.ToString("0.00")), 1.5f, 14f);
             }, 5f);
+            // presets for the five numbers above; after them, since picking one writes them
+            this.Boost_Style = new XValue<int>(delegate (int style) { BoostStyle.Picked(this, style); }, 0);
+            BoostStyle.Wire(this);
             this.BoxExtra.GameObject.SetActive(false);
         }
 

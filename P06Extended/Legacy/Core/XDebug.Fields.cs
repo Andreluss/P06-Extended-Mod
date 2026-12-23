@@ -255,6 +255,8 @@ namespace P06X
 
         public XValue<float> Boost_AccelTime;
 
+        public XValue<int> Boost_Style; // F12 "Boost Style": 0 Adventure (default), 1 Unleashed, 2 Turbo, 3 Custom (XBoostStyle.cs)
+
         public XValue<bool> Other_CheckP06Version;
 
         private XLogBox BoxExtra;
