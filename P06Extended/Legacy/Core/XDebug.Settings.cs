@@ -318,6 +318,7 @@ namespace P06X
             const int FlowMirrorRateDefault = 5; // River Reflection Rate (levels DLL rc9f; its own fallback is 30, today's behaviour)
             this.Levels_FlowRiverMirror = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_OpeningDialogue = new XValue<bool>(delegate (bool on) { }, false);
+            this.Camera_SkipMoveCinematic = new XValue<bool>(delegate (bool on) { }, false);
             this.Levels_FlowMirrorRate = new XValue<int>(delegate (int n) { }, FlowMirrorRateDefault);
             this.Levels_FlowMirrorRateF = new XValue<float>(delegate (float f) { this.Levels_FlowMirrorRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 30); }, FlowMirrorRateDefault);
             this.Levels_MirrorFarRate = new XValue<int>(delegate (int n) { }, 10);

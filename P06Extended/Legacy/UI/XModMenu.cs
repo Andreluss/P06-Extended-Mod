@@ -153,7 +153,9 @@ namespace P06X
                     .Under(x.Levels_GuidedCamera, v => v))
                 .AddItem(new XUIToggleButton("Camera Hints", x.Levels_CameraHints)
                     .Describe("On marked descents in the Hidden Palace the camera swings up behind you and tilts down so you see what you run into. Off: the normal camera.")
-                    .Title("Guided Camera on Descents"));
+                    .Title("Guided Camera on Descents"))
+                .AddItem(new XUIToggleButton("Skip Chaos Blast and Super Camera", x.Camera_SkipMoveCinematic)
+                    .Describe("Keeps the normal camera during Shadow's Chaos Blast and the Super Sonic transformation."));
 
             this.Menu.AddSection(new XUISection("Camera Smoothing"))
                 .AddItem(new XUIToggleButton("Camera: Ease Collision Zoom", x.Camera_CollisionEase)
