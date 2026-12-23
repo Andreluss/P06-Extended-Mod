@@ -283,11 +283,10 @@ namespace P06X
             {
                 this.Log("Book piles " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
-            // Mephiles Ending: 1 Cliffhanger, 2 None (the tunnel fight, 0, is not released). The row stores 0 / 1 = Cliffhanger / None,
-            // so a saved 0 loads as 1. Default Cliffhanger, pending the author's confirmation.
-            const int MephilesEndingDefault = 1;
-            this.Levels_MephilesEnding = new XValue<int>(delegate (int n) { }, MephilesEndingDefault);
-            this.Levels_MephilesEndingChoice = new XValue<int>(delegate (int i) { this.Levels_MephilesEnding.Value = i >= 1 ? 2 : 1; }, MephilesEndingDefault - 1);
+            // Mephiles Ending: 2 None (default, author 23 Dec ~03:58), 1 Cliffhanger; the tunnel fight (0) is not released.
+            // The row stores 0 / 1 = None / Cliffhanger under a new saved name, so an older stored Cliffhanger is not loaded.
+            this.Levels_MephilesEnding = new XValue<int>(delegate (int n) { }, 2);
+            this.Levels_MephilesEndingChoice = new XValue<int>(delegate (int i) { this.Levels_MephilesEnding.Value = i == 1 ? 1 : 2; }, 0);
             // Far Lamps Simplified: default 4 nearest at full quality off: the look check failed (walls change at ways 100 and 293); 2 = four nearest at full quality
             int lampDefaultIndex = 0; this.Levels_LampVertex = new XValue<int>(delegate (int n) { }, LampVertexCounts[lampDefaultIndex]);
             this.Levels_LampVertexChoice = new XValue<int>(delegate (int i) { this.Levels_LampVertex.Value = LampVertexCounts[Mathf.Clamp(i, 0, LampVertexCounts.Length - 1)]; }, lampDefaultIndex);

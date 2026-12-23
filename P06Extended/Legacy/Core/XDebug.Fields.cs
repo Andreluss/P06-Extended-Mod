@@ -275,8 +275,8 @@ namespace P06X
         public XValue<bool> Levels_SmoothLoading;
         public XValue<bool> Levels_SettleHold; // read by the levels DLL by field name (Switches.Get, once per level build): play starts only after the level has finished setting up (off; missing = off)
         // read by the levels DLL by field name (rc5+), Hidden Palace performance: plugin value first, the DLL's own default if missing
-        public XValue<int> Levels_MephilesEnding;   // read by the levels DLL: 1 Cliffhanger (reveal, then the result screen), 2 None (route ends at the goal ring); never 0 (the fight is not released)
-        public XValue<int> Levels_MephilesEndingChoice; // the F12 row "Mephiles Ending" (0 Cliffhanger / 1 None); sets Levels_MephilesEnding
+        public XValue<int> Levels_MephilesEnding;   // read by the levels DLL: 2 None (default: route ends at the goal ring), 1 Cliffhanger (reveal, then the TO BE CONTINUED card); never 0
+        public XValue<int> Levels_MephilesEndingChoice; // the F12 row "Mephiles Ending" (0 None / 1 Cliffhanger; saved as "Mephiles Ending (None first)"); sets Levels_MephilesEnding
         public XValue<int> Levels_LampVertex;       // F12 "Far Lamps Simplified": 0 off, else lamps beyond the N nearest (2 / 4 / 8) use simple per-vertex light (0, Developer)
         public XValue<int> Levels_LampVertexChoice; // the menu row's index (Off / 2 / 4 / 8); sets Levels_LampVertex
         public XValue<bool> Levels_ParticleBudget;  // F12 "Particle Budget" (on)
