@@ -184,7 +184,7 @@ namespace P06X
         public XValue<bool> Moveset_DriftGripAtSpeed;
         public XValue<bool> Moveset_StayDownOverBumps;
         public XValue<bool> Moveset_WallRun; // experiment, code only (XPlayerBase.WallRun)
-        public XValue<int> Moveset_WallRunMode; // F12 "Wall Run": 0 Off, 1 Marked Walls, 2 Any Tall Wall; sets the two below
+        public XValue<int> Moveset_WallRunMode; // F12 "Wall Run": 0 Off, 1 Marked Walls (a saved 2 = old "Any Tall Wall": becomes 1 + Moveset_WallRunAnyWall, now under Developer)
         public XValue<float> Moveset_WallRunMinSpeed; // F12 "Wall Run Min Speed": the speed a wall run starts at (default 28); it lets go at 0.65 of it, at most 18
         public XValue<bool> Moveset_WallRunAnyWall; // test: any tall wall, not only the walls a level marks
         public XValue<bool> Moveset_WallRunEasy; // F12 "Easy Wall Run" (default on): smooth, forgiving wall run, long runs on book walls (XPlayerBase.WallRun.Easy)

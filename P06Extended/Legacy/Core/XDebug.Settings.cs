@@ -427,8 +427,9 @@ namespace P06X
             }, false);
             this.Moveset_WallRunMode = new XValue<int>(delegate (int mode)
             {
+                // "Any Tall Wall" left the Wall Run row for Developer (23 Dec, untested): a saved 2 becomes Marked Walls + that switch
+                if (mode > 1) { this.Moveset_WallRunAnyWall.Value = true; this.Moveset_WallRunMode.Value = 1; return; }
                 this.Moveset_WallRun.Value = mode > 0;
-                this.Moveset_WallRunAnyWall.Value = mode == 2;
             }, 0);
             this.Moveset_WallRunMinSpeed = new XValue<float>(delegate (float value)
             {

@@ -100,9 +100,9 @@ namespace P06X
                     .Describe("Realistic style: you only hold on to a wall that goes on at least 1.5 m above your hands, so the side of a walkway, a low ledge or the edge of the floor you just ran off at speed doesn't catch you. Dropping off an edge slowly, you can still grab its face for a moment. Off: any wall catches you.")
                     .Title("Only on Tall Walls")
                     .Under(x.Moveset_WallJumping, v => v).Under(x.Moveset_WallJumpStyle, v => v == 0))
-                .AddItem(new XUIChoice("Wall Run", x.Moveset_WallRunMode, "Off", "Marked Walls", "Any Tall Wall")
+                .AddItem(new XUIChoice("Wall Run", x.Moveset_WallRunMode, "Off", "Marked Walls")
                     .HowTo("Sonic", "Jump along a tall wall at high speed, grazing it at a shallow angle.")
-                    .Describe("Experiment. At the Wall Run Min Speed (28 m/s by default) or more, grazing a near-vertical wall holds Sonic on it for up to 1.6 s, leaning toward the wall with the run animation; he lets go when he slows down or where the wall ends. Marked Walls: only walls a level marks for it. Any Tall Wall: any wall at least 2.5 m taller than him.")
+                    .Describe("Experiment. At the Wall Run Min Speed (28 m/s by default) or more, grazing a near-vertical wall holds Sonic on it for up to 1.6 s, leaning toward the wall with the run animation; he lets go when he slows down or where the wall ends. Marked Walls: only walls a level marks for it.")
                     .Hint("Press {A} to jump off, away from the wall. Running head-on into a wall still bonks or wall jumps.")
                     .Title("Wall Run (Experiment)"))
                 .AddItem(new XUIFloatAdjuster("Wall Run Min Speed", x.Moveset_WallRunMinSpeed, -2f, 2f, 0, 12f, 40f)
@@ -267,6 +267,9 @@ namespace P06X
             AddAdvancedRows(advanced, x);
 
             this.Menu.AddSection(new XUISection("Developer"))
+                .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Untested)")
+                    .Describe("Lets the Wall Run hold on to any wall at least 2.5 m taller than Sonic, not only the walls a level marks. Untested outside the test levels: he may stop oddly or end up behind a wall.")
+                    .Under(x.Moveset_WallRunMode, v => v > 0))
                 .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
                 .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
                 .AddItem(new XUIFunctionButton("Edit drift pose", delegate
