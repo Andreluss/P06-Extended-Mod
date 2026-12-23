@@ -296,7 +296,7 @@ namespace P06X
         public XValue<int> Levels_ShadowWakeSeen;     // "Enemy Wake Distance", metres 16-50 (50)
         public XValue<float> Levels_ShadowWakeSeenF;
         public XValue<bool> Levels_MirrorNearHidden;  // "Skip Hidden Near Water" (on)
-        public XValue<int> Levels_FlowMirrorRate;     // "River Reflection Rate", river reflection renders a second while moving, 5-30 (levels DLL rc9d; its fallback 30)
+        public XValue<int> Levels_FlowMirrorRate;     // "River Reflection Rate", river reflection renders a second while moving, 0-30, 0 = holds still while moving (levels DLL rc9d+; its fallback 30)
         public XValue<float> Levels_FlowMirrorRateF;
         // advanced section, all off / 0
         public XValue<int> Levels_MirrorFarRate;      // "Far Water Refresh Rate", 2-30 a second (10)

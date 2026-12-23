@@ -311,8 +311,8 @@ namespace P06X
                     .Describe("A sleeping enemy in view wakes when you come within this many metres."))
                 .AddItem(new XUIToggleButton("Skip Hidden Near Water", x.Levels_MirrorNearHidden)
                     .Describe("Water close by that is hidden behind floors or walls refreshes its reflection only twice a second."))
-                .AddItem(new XUIFloatAdjuster("River Reflection Rate", x.Levels_FlowMirrorRateF, -5f, 5f, 0, 5f, 30f)
-                    .Describe("How often the river's reflection is redrawn while you move. Lower is faster; the reflection updates a little later."));
+                .AddItem(new XUIFloatAdjuster("River Reflection Rate", x.Levels_FlowMirrorRateF, -5f, 5f, 0, 0f, 30f)
+                    .Describe("How often the river's reflection is redrawn while you move. Lower is faster. At 0 it holds still until you stop."));
 
             this.Menu.AddSection(new XUISection("Developer"))
                 .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Untested)")
