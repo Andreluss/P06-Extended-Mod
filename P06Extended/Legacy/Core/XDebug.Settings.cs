@@ -211,7 +211,7 @@ namespace P06X
             }, true);
             this.Levels_CompressTextures = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Compressed pictures in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+                this.Log("Compressed pictures in the Hidden Palace " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (when the level loads again)", 1.5f, 16f);
             }, true);
             this.Levels_SmoothLoading = new XValue<bool>(delegate (bool on)
             {
@@ -236,7 +236,7 @@ namespace P06X
             this.Levels_Unpin = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_VoidNet = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Void net " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (from the next level load)", 1.5f, 16f);
+                this.Log("Void Net " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (when the level loads again)", 1.5f, 16f);
             }, false);
             this.Levels_FloorGuard = new XValue<bool>(delegate (bool on)
             {
@@ -244,7 +244,7 @@ namespace P06X
             }, true);
             this.Levels_VoidNetCost = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Void net fade and ring cost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Void Net fade and ring cost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Levels_FloorRescue = new XValue<bool>(delegate (bool on)
             {
@@ -488,11 +488,11 @@ namespace P06X
             }, true);
             this.Moveset_WallRun = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Wall Run (experiment) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Wall Run " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
             this.Moveset_WallRunAnyWall = new XValue<bool>(delegate (bool on)
             {
-                this.Log("Wall Run on any wall (test) " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Wall Run on any tall wall " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, false);
             this.Moveset_WallRunMode = new XValue<int>(delegate (int mode)
             {
@@ -590,7 +590,7 @@ namespace P06X
             }, false);
             this.Other_UltraFPSFix = new XValue<bool>(delegate (bool on)
             {
-                this.Log("UltraFPS Fix " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
+                this.Log("Physics Rate Corrections " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Other_CheckP06Version = new XValue<bool>(delegate (bool on)
             {

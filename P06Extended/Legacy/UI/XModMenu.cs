@@ -106,9 +106,9 @@ namespace P06X
                     .Under(x.Moveset_WallJumping, v => v).Under(x.Moveset_WallJumpStyle, v => v == 0))
                 .AddItem(new XUIChoice("Wall Run", x.Moveset_WallRunMode, "Off", "Marked Walls")
                     .HowTo("Sonic", "Jump along a tall wall at high speed, grazing it at a shallow angle.")
-                    .Describe("Experiment. At the Wall Run Min Speed (28 m/s by default) or more, grazing a near-vertical wall holds Sonic on it for up to 1.6 s, leaning toward the wall with the run animation; he lets go when he slows down or where the wall ends. Marked Walls: only walls a level marks for it.")
+                    .Describe("At the Wall Run Min Speed (28 m/s by default) or more, grazing a near-vertical wall holds Sonic on it for up to 1.6 s, leaning toward the wall with the run animation; he lets go when he slows down or where the wall ends. Marked Walls: only walls a level marks for it. It can let go of a wall early or hold on at an odd angle.")
                     .Hint("Press {A} to jump off, away from the wall. Running head-on into a wall still bonks or wall jumps.")
-                    .Title("Wall Run (Experiment)"))
+                    .Title("Wall Run (Experimental)"))
                 .AddItem(new XUIFloatAdjuster("Wall Run Min Speed", x.Moveset_WallRunMinSpeed, -2f, 2f, 0, 12f, 40f)
                     .HowTo("Sonic, with Wall Run on", "Jump along a tall wall at this speed or more.")
                     .Describe("The speed a wall run starts at, 12 to 40 m/s (28 by default, about boost speed). He lets go at two thirds of it (at most 18 m/s). Below 28 the speed fades slower on the wall, so a slow run still lasts about a second.")
@@ -166,7 +166,7 @@ namespace P06X
                     .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a graze that lasts a single physics step. A longer push still pulls it in at once. Off: the game's instant zoom.")
                     .Title("Smooth Zoom at Walls"))
                 .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
-                    .Describe("Being tested. On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
+                    .Describe("On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
                     .Title("Smooth Camera on Slopes and Steps"));
 
             XUISection palace = this.Menu.AddSection(new XUISection("Hidden Palace"));
@@ -204,7 +204,7 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Push Free When Stuck", x.Levels_Unpin)
                     .Describe("Nudges your character forward when the level holds them in place. Only where there is floor ahead."))
                 .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
-                    .Describe("In the Hidden Palace, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Takes effect from the next level load or retry. Off: such falls are only logged.")
+                    .Describe("In the Hidden Palace, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Changes when the level loads again or you retry. Off: such falls are only logged.")
                     .Title("Void Net"))
                 .AddItem(new XUIToggleButton("Void Net: Fade and Ring Cost", x.Levels_VoidNetCost)
                     .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free. Works with the levels update from 23 December.")
@@ -223,7 +223,7 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Move Effects", x.Extra_MoveEffects).Describe("The light streaks, rings and afterimages of the mod's moves."))
                 .AddItem(new XUIToggleButton("Speedometer", x.Extra_DisplaySpeedo).Describe("Shows your speed in the bottom right corner."))
                 .AddItem(new XUIToggleButton("Ultra Smooth FPS", x.UltraSmoothFPS).Title("Ultra Smooth FPS (Experimental)").Describe("Runs the physics at your monitor's refresh rate for smoother motion above 60 Hz. Side effects: some moves behave a little differently (for example the Spin Dash slows down faster)."))
-                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Physics Rate Corrections (Beta)").Describe("With Ultra Smooth FPS, corrects moves that otherwise change with the physics rate: Mach Speed Sonic's steering and the Spin Dash roll (without it the roll stops sooner). Off: no corrections.")
+                .AddItem(new XUIToggleButton("FDT Fix (Beta)", x.Other_UltraFPSFix).Title("Physics Rate Corrections").Describe("With Ultra Smooth FPS, corrects moves that otherwise change with the physics rate: Mach Speed Sonic's steering and the Spin Dash roll (without it the roll stops sooner). Off: no corrections.")
                     .Under(x.UltraSmoothFPS, v => v))
                 .AddItem(new XUIToggleButton("Custom Music", x.PlayCustomMusic).Describe("Plays the music files in Plugins\\P06X instead of the stage music."))
                 .AddItem(new XUIToggleButton("Character Switch", x.Other_CharacterSwitch)
@@ -279,9 +279,9 @@ namespace P06X
                 .AddItem(new XUIToggleButton("River Reflection", x.Levels_FlowRiverMirror)
                     .Describe("The mirror-like reflection on the palace river. Off is faster in the giant hall, and the water looks paler. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Particle Budget", x.Levels_ParticleBudget)
-                    .Describe("Far dust, mist and sparkle effects are thinned out or paused, near ones play in full. Off: every effect plays everywhere. Next level load."))
+                    .Describe("Far dust, mist and sparkle effects are thinned out or paused, near ones play in full. Off: every effect plays everywhere. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Far Water Reflection Trim", x.Levels_ReflectionTrim)
-                    .Describe("Water far from you skips its live reflection. Off: every pool reflects all the time. Next level load."))
+                    .Describe("Water far from you skips its live reflection. Off: every pool reflects all the time. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Draw Water Reflection Once", x.Levels_MirrorMainOnly)
                     .Describe("The pool reflection is drawn once per frame instead of twice. The picture stays the same."))
                 .AddItem(new XUIFloatAdjuster("Water Reflection Only Near Water", x.Levels_MirrorRangeF, -10f, 10f, 0, 0f, 200f).Title("Reflection Only Near Water")
@@ -327,8 +327,8 @@ namespace P06X
                     .Describe("How often the river's reflection is redrawn while you move. Lower is faster. At 0 it holds still until you stop."));
 
             this.Menu.AddSection(new XUISection("Developer"))
-                .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Untested)")
-                    .Describe("Lets the Wall Run hold on to any wall at least 2.5 m taller than Sonic, not only the walls a level marks. Untested outside the test levels: he may stop oddly or end up behind a wall.")
+                .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Experimental)")
+                    .Describe("Lets the Wall Run hold on to any wall at least 2.5 m taller than Sonic, not only the walls a level marks. On walls no level was made for, he may stop oddly or end up behind a wall.")
                     .Under(x.Moveset_WallRunMode, v => v > 0))
                 .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
                 .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
@@ -366,31 +366,31 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Falling Books", x.Levels_FallingBooks)
                     .Describe("Books fall out of the shelves while you run along a wall of books."))
                 .AddItem(new XUIToggleButton("Compressed Pictures in Bonus Levels", x.Levels_CompressTextures)
-                    .Title("Compressed Pictures").Describe("The Hidden Palace's pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Takes effect at the next level load."))
+                    .Title("Compressed Pictures").Describe("The Hidden Palace's pictures are kept compressed on the graphics card, as the base game's are, which saves about 400 MB. Off: kept uncompressed, plus a second copy in memory. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Smooth Loading in Bonus Levels", x.Levels_SmoothLoading)
                     .Title("Smooth Loading").Describe("The Hidden Palace's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
                 .AddItem(new XUIToggleButton("Finish Loading Before Play", x.Levels_SettleHold)
-                    .Describe("In the Hidden Palace, play starts only when the level has finished setting up (boss, partner, water, sound), so the first seconds have no freezes. The loading screen stays up a few seconds longer, and after a death the picture stays black for those seconds. Takes effect at the next level load. Off: play starts as before."))
+                    .Describe("In the Hidden Palace, play starts only when the level has finished setting up (boss, partner, water, sound), so the first seconds have no freezes. The loading screen stays up a few seconds longer, and after a death the picture stays black for those seconds. Changes when the level loads again. Off: play starts as before."))
                 .AddItem(new XUIChoice("Far Lamps Simplified", x.Levels_LampVertexChoice, "Off", "2", "4", "8")
-                    .Describe("Hidden Palace test (it changes how some walls look): only the 2, 4 or 8 lamps nearest to you light the room at full quality, the far ones use a cheaper light. Off: every lamp at full quality. Next level load."))
+                    .Describe("In the Hidden Palace, only the 2, 4 or 8 lamps nearest to you light the room at full quality, the far ones use a cheaper light. Some walls can look different. Off: every lamp at full quality. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Sleep Far Enemies", x.Levels_ZoneGateActors)
-                    .Describe("Hidden Palace test (it can remove level pieces such as a fallen pillar): enemies far from you sleep until you come near. Off: every enemy is awake from the start. Next level load."))
+                    .Describe("In the Hidden Palace, enemies far from you sleep until you come near. It can also remove level pieces, such as a fallen pillar. Off: every enemy is awake from the start. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Shadow Stuck Fix", x.Levels_ShadowStuckFix)
-                    .Describe("Hidden Palace: a light's shadow that stops updating is set going again. Off: the levels DLL leaves shadows as they are. Next level load."))
+                    .Describe("Hidden Palace: a light's shadow that stops updating is set going again. Off: shadows are left as they are. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Dark Lamps Off", x.Levels_DarkLampsOff)
-                    .Describe("Hidden Palace test: lamps that add almost no light are switched off. Next level load."))
+                    .Describe("In the Hidden Palace, lamps that add almost no light are switched off. Off: every lamp stays on. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
                     .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost stutters less. Off: they are made on the first boost."))
                 .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)
                     .Describe("For finding boost problems: while boosting, every change between running, air and drift, and every correction of the curve hold, goes to boost_trace.log in the mod's files folder."))
                 .AddItem(new XUIToggleButton("Drift Shoes: Hide Behind Walls", x.Moveset_DriftShoesHideBehindWalls)
-                    .Describe("The shoes' glow, gem and drift effects fade out while a wall hides Sonic's feet from the camera. Not proven in play."))
+                    .Describe("The shoes' glow, gem and drift effects fade out while a wall hides Sonic's feet from the camera. Off: they never fade."))
                 .AddItem(new XUIToggleButton("Reflection Lookups Cached", x.Perf_ReflectionCache)
                     .Describe("Field and method lookups by name are kept per type. Off: looked up every time (slower)."))
                 .AddItem(new XUIToggleButton("State Names Kept", x.Perf_StateNameCache)
                     .Describe("Each character state name is made once. Off: made every time (more garbage)."))
                 .AddItem(new XUIToggleButton("Quiet Debug Helper", x.Perf_QuietDebug)
-                    .Describe("The debug helper makes less garbage each frame. Off: the old behaviour."));
+                    .Describe("The debug helper makes less garbage each frame. Off: it makes more, which can cause small stutters."));
         }
 
         // Every row of the Advanced section, in load order: the global multiplier has to stay above the others, it sets all of them, also while the settings are loaded
@@ -462,7 +462,7 @@ namespace P06X
         // Everything that the keyboard does directly, see XDebug.Hotkeys.cs
         private const string Hotkeys =
             "Keys for the options of this menu:\n\n" +
-            "<b>F1</b>  Ultra Smooth FPS (experimental: some moves behave a little differently)\n" +
+            "<b>F1</b>  Ultra Smooth FPS (Experimental: some moves behave a little differently)\n" +
             "<b>F2</b> / <b>F3</b>  all speeds down / up\n" +
             "<b>F10</b> / <b>F11</b>  custom / normal music\n" +
             "<b>Ctrl + F1</b>  50 rings, hold for more\n" +
