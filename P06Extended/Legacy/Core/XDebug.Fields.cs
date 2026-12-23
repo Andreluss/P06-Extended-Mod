@@ -298,6 +298,7 @@ namespace P06X
         public XValue<bool> Levels_MirrorNearHidden;  // "Skip Hidden Near Water" (on)
         public XValue<int> Levels_FlowMirrorRate;     // "River Reflection Rate", river reflection renders a second while moving, 0-30, 0 = holds still while moving (levels DLL rc9d+; its fallback 30)
         public XValue<float> Levels_FlowMirrorRateF;
+        public XValue<bool> Levels_FlowRiverMirror;   // "River Reflection" (on); levels DLL rc9f+ reads it at level load (Switches.Get, its fallback on)
         // advanced section, all off / 0
         public XValue<int> Levels_MirrorFarRate;      // "Far Water Refresh Rate", 2-30 a second (10)
         public XValue<float> Levels_MirrorFarRateF;

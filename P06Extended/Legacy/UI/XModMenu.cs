@@ -266,6 +266,8 @@ namespace P06X
                 // carry over, so the new default on applies everywhere once
                 .AddItem(new XUIToggleButton("Build the River While Loading", x.Levels_FlowBuildAtLoad)
                     .Describe("The river is built while the loading screen plays, so the short freeze a few seconds into play is gone. Loading takes about a second longer. Off: it is built after play starts."))
+                .AddItem(new XUIToggleButton("River Reflection", x.Levels_FlowRiverMirror)
+                    .Describe("The mirror-like reflection on the palace river. Off is faster in the giant hall, and the water looks paler. Changes when the level loads again."))
                 .AddItem(new XUIToggleButton("Particle Budget", x.Levels_ParticleBudget)
                     .Describe("Far dust, mist and sparkle effects are thinned out or paused, near ones play in full. Off: every effect plays everywhere. Next level load."))
                 .AddItem(new XUIToggleButton("Far Water Reflection Trim", x.Levels_ReflectionTrim)
@@ -311,7 +313,7 @@ namespace P06X
                     .Describe("A sleeping enemy in view wakes when you come within this many metres."))
                 .AddItem(new XUIToggleButton("Skip Hidden Near Water", x.Levels_MirrorNearHidden)
                     .Describe("Water close by that is hidden behind floors or walls refreshes its reflection only twice a second."))
-                .AddItem(new XUIFloatAdjuster("River Reflection Rate", x.Levels_FlowMirrorRateF, -5f, 5f, 0, 0f, 30f)
+                .AddItem(new XUIFloatAdjuster("River Reflection Rate", x.Levels_FlowMirrorRateF, -5f, 5f, 0, 0f, 30f).Under(x.Levels_FlowRiverMirror, v => v, false)
                     .Describe("How often the river's reflection is redrawn while you move. Lower is faster. At 0 it holds still until you stop."));
 
             this.Menu.AddSection(new XUISection("Developer"))
