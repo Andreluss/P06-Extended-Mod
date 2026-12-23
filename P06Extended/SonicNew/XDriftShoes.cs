@@ -522,6 +522,12 @@
         void DrawEchoes(float seen)
         {
             int n = EchoCount();
+            if (drift > .05f && echoCentre != null && glowR && glowR.enabled && feet[0].Bone)
+            {
+                if (!mainCam || !mainCam.isActiveAndEnabled) mainCam = Camera.main;
+                if (mainCam && effCam) { Vector3 c0 = feet[0].Bone.TransformPoint(echoCentre[0]); var a0 = mainCam.WorldToScreenPoint(c0); var b0 = effCam.WorldToScreenPoint(c0); a0.z = b0.z = 0; LastOutlinePx = (a0 - b0).magnitude; }
+            }
+            if (n == 0) LastTail = 0f;
             if (n == 0 || echoMesh == null || !echoMat || !glowR || !glowR.enabled || seen <= 0) { echoPoseN = 0; return; }
             RecordEchoPoses();
             if (drift < .05f) return;
@@ -542,7 +548,6 @@
             }
             float lamAll = Mathf.Sqrt(zr * zr + zi * zi), turn = Mathf.Atan2(zi, zr) * Mathf.Rad2Deg;
             Vector3 vel = body ? body.velocity : Vector3.zero; float sp = vel.magnitude;
-            if (mainCam && effCam && feet[0].Bone) { Vector3 c0 = feet[0].Bone.TransformPoint(echoCentre[0]); var a0 = mainCam.WorldToScreenPoint(c0); var b0 = effCam.WorldToScreenPoint(c0); a0.z = b0.z = 0; LastOutlinePx = (a0 - b0).magnitude; }
             if (!screen && sp < 3f) return;
             float gap = EchoSpacing(); Vector3 first = Vector3.zero, lastC = Vector3.zero;
             Color baseC = glowR.sharedMaterial.GetColor(glowCull ? ColorId : TintId);
