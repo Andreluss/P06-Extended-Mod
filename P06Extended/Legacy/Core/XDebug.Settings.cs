@@ -282,14 +282,17 @@ namespace P06X
             {
                 this.Log("Book piles " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
-            const int MephilesEndingDefault = 1; // Cliffhanger, pending the author's confirmation (0 Full, 1 Cliffhanger, 2 None)
+            // Mephiles Ending: 1 Cliffhanger, 2 None (the tunnel fight, 0, is not released). The row stores 0 / 1 = Cliffhanger / None,
+            // so a saved 0 loads as 1. Default Cliffhanger, pending the author's confirmation.
+            const int MephilesEndingDefault = 1;
             this.Levels_MephilesEnding = new XValue<int>(delegate (int n) { }, MephilesEndingDefault);
-            // Far Lamps Simplified: default 4 nearest at full quality (look check pending; to turn it off by default, set lampDefaultIndex = 0 on the next line)
-            int lampDefaultIndex = 2; this.Levels_LampVertex = new XValue<int>(delegate (int n) { }, LampVertexCounts[lampDefaultIndex]);
+            this.Levels_MephilesEndingChoice = new XValue<int>(delegate (int i) { this.Levels_MephilesEnding.Value = i >= 1 ? 2 : 1; }, MephilesEndingDefault - 1);
+            // Far Lamps Simplified: default 4 nearest at full quality off: the look check failed (walls change at ways 100 and 293); 2 = four nearest at full quality
+            int lampDefaultIndex = 0; this.Levels_LampVertex = new XValue<int>(delegate (int n) { }, LampVertexCounts[lampDefaultIndex]);
             this.Levels_LampVertexChoice = new XValue<int>(delegate (int i) { this.Levels_LampVertex.Value = LampVertexCounts[Mathf.Clamp(i, 0, LampVertexCounts.Length - 1)]; }, lampDefaultIndex);
             this.Levels_ParticleBudget = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_ReflectionTrim = new XValue<bool>(delegate (bool on) { }, true);
-            this.Levels_ZoneGateActors = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_ZoneGateActors = new XValue<bool>(delegate (bool on) { }, false); // off: the look check failed (fallen pillar at way 268 removed)
             this.Levels_ShadowStuckFix = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_FlowBuildAtLoad = new XValue<bool>(delegate (bool on) { }, false);
             this.Levels_DarkLampsOff = new XValue<bool>(delegate (bool on) { }, false);
