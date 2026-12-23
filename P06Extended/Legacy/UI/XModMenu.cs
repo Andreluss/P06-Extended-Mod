@@ -183,6 +183,8 @@ namespace P06X
                     .Describe("The song in the Hidden Palace bonus level. Click the arrows, or press left and right on the pad, to pick one."));
 
             this.Menu.AddSection(new XUISection("Mephiles Chase"))
+                .AddItem(new XUIChoice("Mephiles Ending", x.Levels_MephilesEnding, "Full", "Cliffhanger", "None")
+                    .Describe("How the Hidden Palace ends. Full: the tunnel chase with Mephiles. Cliffhanger: Mephiles is revealed, then the result screen. None: no Mephiles; the route ends at the goal ring. Next level load."))
                 .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
                     .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase.")
                     .Title("Checkpoints"))
@@ -266,6 +268,17 @@ namespace P06X
             XUISection advanced = this.Menu.AddSection(new XUISection("Advanced"));
             AddAdvancedRows(advanced, x);
 
+            // Hidden Palace performance (levels DLL rc5): each takes effect from the next level load
+            this.Menu.AddSection(new XUISection("Performance (Hidden Palace)"))
+                .AddItem(new XUIChoice("Far Lamps Simplified", x.Levels_LampVertexChoice, "Off", "2", "4", "8")
+                    .Describe("Only the 2, 4 or 8 lamps nearest to you light the room at full quality; the far ones use a cheaper light that looks almost the same from a distance. Off: every lamp at full quality (slower). Next level load."))
+                .AddItem(new XUIToggleButton("Particle Budget", x.Levels_ParticleBudget)
+                    .Describe("Far dust, mist and sparkle effects are thinned out or paused, near ones play in full. Off: every effect plays everywhere. Next level load."))
+                .AddItem(new XUIToggleButton("Far Water Reflection Trim", x.Levels_ReflectionTrim)
+                    .Describe("Water far from you skips its live reflection. Off: every pool reflects all the time. Next level load."))
+                .AddItem(new XUIToggleButton("Sleep Far Enemies", x.Levels_ZoneGateActors)
+                    .Describe("Enemies in parts of the level far from you sleep until you come near. Off: every enemy is awake from the start. Next level load."));
+
             this.Menu.AddSection(new XUISection("Developer"))
                 .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Untested)")
                     .Describe("Lets the Wall Run hold on to any wall at least 2.5 m taller than Sonic, not only the walls a level marks. Untested outside the test levels: he may stop oddly or end up behind a wall.")
@@ -311,6 +324,14 @@ namespace P06X
                     .Title("Smooth Loading").Describe("A bonus level's meshes, pictures and collision are made while the loading screen plays, so it keeps moving, and the screen shows a tip. Off: the level is made in one frozen frame when the stage starts."))
                 .AddItem(new XUIToggleButton("Finish Loading Before Play", x.Levels_SettleHold)
                     .Describe("In the Hidden Palace, play starts only when the level has finished setting up (boss, partner, water, sound), so the first seconds have no freezes. The loading screen stays up a few seconds longer, and after a death the picture stays black for those seconds. Takes effect at the next level load. Off: play starts as before."))
+                .AddItem(new XUIToggleButton("Shadow Stuck Fix", x.Levels_ShadowStuckFix)
+                    .Describe("Hidden Palace: a light's shadow that stops updating is set going again. Off: the levels DLL leaves shadows as they are. Next level load."))
+                .AddItem(new XUIToggleButton("Build Water Flow at Load", x.Levels_FlowBuildAtLoad)
+                    .Describe("Hidden Palace test: the water flow is built while loading instead of on first sight. Next level load."))
+                .AddItem(new XUIToggleButton("Dark Lamps Off", x.Levels_DarkLampsOff)
+                    .Describe("Hidden Palace test: lamps that add almost no light are switched off. Next level load."))
+                .AddItem(new XUIToggleButton("Lamp Range Cap", x.Levels_LampRangeMax)
+                    .Describe("Hidden Palace test: every lamp's reach is capped. Next level load."))
                 .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
                     .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost stutters less. Off: they are made on the first boost."))
                 .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)

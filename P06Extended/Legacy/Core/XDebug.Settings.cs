@@ -282,6 +282,18 @@ namespace P06X
             {
                 this.Log("Book piles " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
+            const int MephilesEndingDefault = 1; // Cliffhanger, pending the author's confirmation (0 Full, 1 Cliffhanger, 2 None)
+            this.Levels_MephilesEnding = new XValue<int>(delegate (int n) { }, MephilesEndingDefault);
+            // Far Lamps Simplified: default 4 nearest at full quality (look check pending; to turn it off by default, set lampDefaultIndex = 0 on the next line)
+            int lampDefaultIndex = 2; this.Levels_LampVertex = new XValue<int>(delegate (int n) { }, LampVertexCounts[lampDefaultIndex]);
+            this.Levels_LampVertexChoice = new XValue<int>(delegate (int i) { this.Levels_LampVertex.Value = LampVertexCounts[Mathf.Clamp(i, 0, LampVertexCounts.Length - 1)]; }, lampDefaultIndex);
+            this.Levels_ParticleBudget = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_ReflectionTrim = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_ZoneGateActors = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_ShadowStuckFix = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_FlowBuildAtLoad = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_DarkLampsOff = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_LampRangeMax = new XValue<bool>(delegate (bool on) { }, false);
             this.Levels_SettleHold = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Finish loading before play " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (next load)", 1.5f, 16f);
@@ -615,6 +627,8 @@ namespace P06X
         {
             if (Rewired.ReInput.isReady) Rewired.ReInput.configuration.ignoreInputWhenAppNotInFocus = on;
         }
+
+        private static readonly int[] LampVertexCounts = { 0, 2, 4, 8 };
 
         public void LoadSettings()
         {

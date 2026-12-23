@@ -274,6 +274,17 @@ namespace P06X
         public XValue<bool> Levels_CompressTextures;
         public XValue<bool> Levels_SmoothLoading;
         public XValue<bool> Levels_SettleHold; // read by the levels DLL by field name (Switches.Get, once per level build): play starts only after the level has finished setting up (off; missing = off)
+        // read by the levels DLL by field name (rc5+), Hidden Palace performance: plugin value first, the DLL's own default if missing
+        public XValue<int> Levels_MephilesEnding;   // F12 "Mephiles Ending": 0 Full (the tunnel fight), 1 Cliffhanger (reveal, then the result screen), 2 None (route ends at the goal ring)
+        public XValue<int> Levels_LampVertex;       // F12 "Far Lamps Simplified": 0 off, else lamps beyond the N nearest (2 / 4 / 8) use simple per-vertex light (4)
+        public XValue<int> Levels_LampVertexChoice; // the menu row's index (Off / 2 / 4 / 8); sets Levels_LampVertex
+        public XValue<bool> Levels_ParticleBudget;  // F12 "Particle Budget" (on)
+        public XValue<bool> Levels_ReflectionTrim;  // F12 "Far Water Reflection Trim" (on)
+        public XValue<bool> Levels_ZoneGateActors;  // F12 "Sleep Far Enemies" (on)
+        public XValue<bool> Levels_ShadowStuckFix;  // F12 Developer "Shadow Stuck Fix" (on)
+        public XValue<bool> Levels_FlowBuildAtLoad; // F12 Developer (off)
+        public XValue<bool> Levels_DarkLampsOff;    // F12 Developer (off)
+        public XValue<bool> Levels_LampRangeMax;    // F12 Developer (off)
         public XValue<bool> Effects_PreloadBoost;
         public XValue<bool> Levels_SafeBlocks;
         public XValue<bool> Levels_ConsistentCrystals;
