@@ -280,7 +280,7 @@ namespace P06X
                     .Describe("Glow outlines are drawn up to this many metres away. 0 uses the game's own distance."))
                 .AddItem(new XUIToggleButton("Far Shadows Rest", x.Levels_ShadowResleep)
                     .Describe("Shadows you have left far behind stop hunting you until you come back."))
-                .AddItem(new XUIFloatAdjuster("Hide Far Enemies", x.Levels_FarEnemyHideF, -10f, 10f, 0, 0f, 500f)
+                .AddItem(new XUIFloatAdjuster("Hide Far Enemies", x.Levels_FarEnemyHideF, -5f, 5f, 0, 0f, 500f)
                     .Describe("Sleeping enemies farther away than this many metres are not drawn. 0 draws them all."))
                 .AddItem(new XUIToggleButton("Fewer Late Enemies", x.Levels_LateFoesOn)
                     .Describe("Leaves out three enemies near the end of the palace. Takes effect after a restart or a death."))

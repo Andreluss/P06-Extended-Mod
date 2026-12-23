@@ -300,7 +300,7 @@ namespace P06X
             this.Levels_OutlineFarF = new XValue<float>(delegate (float f) { this.Levels_OutlineFar.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 1000); }, OutlineFarDefault);
             this.Levels_ShadowResleep = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_LateShadows = new XValue<int>(delegate (int n) { }, 1);
-            this.Levels_FarEnemyHide = new XValue<int>(delegate (int n) { }, 90);
+            this.Levels_FarEnemyHide = new XValue<int>(delegate (int n) { }, 45); // "all together" defaults (pair B)
             // Hide Far Enemies: 0 or FarEnemyHideMin and up; nothing between (the levels DLL counts anything under wake distance + 10 as that).
             // A step into the gap goes to the other side: up from 0 lands on the minimum, down from the minimum lands on 0.
             const int FarEnemyHideMin = 40;
@@ -309,11 +309,11 @@ namespace P06X
                 int n = Mathf.Clamp(Mathf.RoundToInt(f), 0, 500), was = this.Levels_FarEnemyHide.Value;
                 if (n > 0 && n < FarEnemyHideMin) { this.Levels_FarEnemyHideF.Value = was == 0 || was > FarEnemyHideMin ? FarEnemyHideMin : 0; return; }
                 this.Levels_FarEnemyHide.Value = n;
-            }, 90f);
-            this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 0);
-            this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, false);
-            this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 50);
-            this.Levels_ShadowWakeSeenF = new XValue<float>(delegate (float f) { this.Levels_ShadowWakeSeen.Value = Mathf.Clamp(Mathf.RoundToInt(f), 16, 50); }, 50f);
+            }, 45f);
+            this.Levels_LateFoes = new XValue<int>(delegate (int n) { }, 1);
+            this.Levels_LateFoesOn = new XValue<bool>(delegate (bool on) { this.Levels_LateFoes.Value = on ? 1 : 0; }, true);
+            this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 35);
+            this.Levels_ShadowWakeSeenF = new XValue<float>(delegate (float f) { this.Levels_ShadowWakeSeen.Value = Mathf.Clamp(Mathf.RoundToInt(f), 16, 50); }, 35f);
             this.Levels_MirrorNearHidden = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_MirrorFarRate = new XValue<int>(delegate (int n) { }, 10);
             this.Levels_MirrorFarRateF = new XValue<float>(delegate (float f) { this.Levels_MirrorFarRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 2, 30); }, 10f);
