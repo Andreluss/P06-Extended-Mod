@@ -486,7 +486,7 @@
         static readonly int ColorId = Shader.PropertyToID("_Color"), TintId = Shader.PropertyToID("_TintColor");
         static int EchoCount()
         {
-            var v = XDebug.Instance?.Moveset_DriftShoeEchoes; int c = v == null ? 3 : v.Value;
+            var v = XDebug.Instance?.Moveset_DriftShoeEchoes; int c = v == null ? 4 : v.Value;
             return c <= 0 ? 0 : c == 1 ? 1 : c == 2 ? 2 : c == 3 ? 4 : 6;
         }
         void BuildEchoes(int[] soleTris, int[] foot, Vector3[] local, Vector2[] uv)
@@ -543,17 +543,35 @@
             {
                 var mesh = echoMesh[k]; if (!mesh || !feet[k].Bone) continue;
                 Matrix4x4 bone = feet[k].Bone.localToWorldMatrix; Vector3 cl = echoCentre[k];
+                // the ground under this foot: the copies are kept on it (their lowest point EchoLift over it, or higher if the
+                // sole itself was higher then), so the screen mapping slides them along the floor instead of down into it
+                Vector3 heel = feet[k].Bone.TransformPoint(feet[k].Heel); RaycastHit gh;
+                bool onGround = Physics.Raycast(heel + Vector3.up * .3f, Vector3.down, out gh, 1.5f, ~LayerMask.GetMask("Player", "PlayerCollision"), QueryTriggerInteraction.Ignore);
                 for (int i = 1; i <= n; i++)
                 {
                     float lam = screen ? Mathf.Pow(lamAll, i) : 1, s = Mathf.Max(.2f, 1 - EchoShrink * i) / lam, a = drift * (1 - i / (float)(n + 1));
                     Matrix4x4 then; bool past = EchoPose(k, EchoDelay * i, out then);
                     Matrix4x4 m = (past ? then : bone) * Matrix4x4.Translate(cl) * Matrix4x4.Scale(new Vector3(s, s, s)) * Matrix4x4.Translate(-cl);
+                    float want = onGround ? Mathf.Max(LowestOver(mesh, m, gh), EchoLift) : 0f;
                     if (screen) m = effCam.cameraToWorldMatrix * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, turn * i), new Vector3(lam, lam, 1)) * effCam.worldToCameraMatrix * m;
                     if (!past && sp > .1f) m = Matrix4x4.Translate(-vel / sp * Mathf.Min(sp * EchoSpacingTime, EchoMaxSpacing) * i) * m;
+                    if (onGround) { float was = LowestOver(mesh, m, gh); m = Matrix4x4.Translate(gh.normal * (want - was)) * m; if (i == n && k == 0 && liftLogs < 3 && drift > .9f) { liftLogs++; Note("echoes on the ground: last copy (" + n + ") lowest point " + (was * 100).ToString("0.0") + " cm over the floor, now " + (want * 100).ToString("0.0") + " cm"); } }
                     echoProps.SetColor(glowCull ? ColorId : TintId, new Color(baseC.r * a, baseC.g * a, baseC.b * a, baseC.a));
                     Graphics.DrawMesh(mesh, m, echoMat, effectsLayer, null, 0, echoProps, false, false);
                 }
             }
+        }
+        public static float EchoLift = .025f; int liftLogs;
+        // the height of the mesh's lowest bounding-box corner over the ground plane at h (negative: under it)
+        static float LowestOver(Mesh mesh, Matrix4x4 m, RaycastHit h)
+        {
+            Bounds b = mesh.bounds; Vector3 lo = b.min, hi = b.max; float best = float.MaxValue;
+            for (int c = 0; c < 8; c++)
+            {
+                var p = m.MultiplyPoint3x4(new Vector3((c & 1) == 0 ? lo.x : hi.x, (c & 2) == 0 ? lo.y : hi.y, (c & 4) == 0 ? lo.z : hi.z));
+                best = Mathf.Min(best, Vector3.Dot(p - h.point, h.normal));
+            }
+            return best;
         }
         int checkAt;
         void Tick()
