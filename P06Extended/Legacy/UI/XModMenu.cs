@@ -166,8 +166,8 @@ namespace P06X
                     .Describe("When a wall or pillar briefly pushes the camera in, it comes back out smoothly instead of snapping in and out, and ignores a graze that lasts a single physics step. A longer push still pulls it in at once. Off: the game's instant zoom.")
                     .Title("Smooth Zoom at Walls"))
                 .AddItem(new XUIToggleButton("Camera: Smooth Slope Changes", x.Camera_NormalSmooth)
-                    .Describe("On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
-                    .Title("Smooth Camera on Slopes and Steps"));
+                    .Describe("On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. On some bumpy ramps it can make the camera bob more. Off: the game's camera.")
+                    .Title("Smooth Slope Camera (Experimental)"));
 
             XUISection palace = this.Menu.AddSection(new XUISection("Hidden Palace"));
             palace
