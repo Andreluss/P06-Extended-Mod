@@ -182,9 +182,10 @@ namespace P06X
                 this.Log("Wall jump only on tall walls " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Moveset_DriftShoesHideBehindWalls = new XValue<bool>(delegate (bool on) { }, false);
+            // off by default since 23 Dec 17:20 (author: "if you can't fix it in 15 minutes, don't give this effect"), saved under a new key
             this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
             {
-            }, 1);
+            }, 0);
             this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 4);
             this.Moveset_DriftShoeEchoSpacing = new XValue<int>(delegate (int n) { }, 0);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
