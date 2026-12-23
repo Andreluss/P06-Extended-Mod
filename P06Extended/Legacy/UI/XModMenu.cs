@@ -224,9 +224,9 @@ namespace P06X
                     .HowTo("In any stage", "Hold {LT} and press left or right on the D-pad, or press 1 to 0, - and = on the keyboard.")
                     .Describe("Changes the character while you play."))
                 .AddItem(new XUIToggleButton("Hotkeys", x.Other_Hotkeys)
-                    .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off."))
+                    .Describe(Hotkeys).Hint("F12 always works, also with the hotkeys switched off. Backspace works too while Menu on Controller is on."))
                 .AddItem(new XUIToggleButton("Menu on Controller", x.Other_PadMenu)
-                    .Describe("{Back} (View) opens and closes this menu. The d-pad or the left stick moves, {A} switches, left and right change values, {LB} and {RB} jump between sections, {B} closes. While the menu is open the game ignores the controller."))
+                    .Describe("{Back} (View, or Backspace on the keyboard) opens and closes this menu. The d-pad or the left stick moves, {A} switches, left and right change values, {LB} and {RB} jump between sections, {B} closes. While the menu is open the game ignores the controller."))
                 .AddItem(new XUIToggleButton("Ignore Input in Background", x.Other_FocusOnly)
                     .Describe("The game doesn't react to keys and buttons while you use another window."));
 
