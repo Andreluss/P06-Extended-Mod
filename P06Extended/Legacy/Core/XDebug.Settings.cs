@@ -182,12 +182,13 @@ namespace P06X
                 this.Log("Wall jump only on tall walls " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
             }, true);
             this.Moveset_DriftShoesHideBehindWalls = new XValue<bool>(delegate (bool on) { }, false);
-            // Gold Runes by default, with no Sole Echoes (author 23 Dec 17:40: "make the gold sole the default but with the echo switched off");
-            // both rows are saved under new keys, so files that hold Off (menuRC3p) or 6 echoes start from these defaults
+            // Gold Runes by default (author 23 Dec 17:40: "make the gold sole the default"), with 4 Sole Echoes at Tight spacing (author 23 Dec,
+            // after playing it: "2, tight can be the default sure"); both rows are saved under new keys ("Drift Shoes (Gold first)",
+            // "Sole Echoes (4 first)"), so files that hold Off (menuRC3p) or other echo counts start from these defaults
             this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
             {
             }, 1);
-            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 0);
+            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 3); // index 3 of Off / 1 / 2 / 4 / 6: four copies
             this.Moveset_DriftShoeEchoSpacing = new XValue<int>(delegate (int n) { }, 0);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
             {

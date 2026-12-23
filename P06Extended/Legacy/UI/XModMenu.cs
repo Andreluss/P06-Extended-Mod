@@ -44,7 +44,7 @@ namespace P06X
                 .AddItem(new XUIChoice("Drift Shoes (Gold first)", x.Moveset_DriftShoes, "Off", "Gold Runes", "Energy Sole").Title("Drift Shoes")
                     .Describe("Sonic's shoes get an upgrade with the drift: a gold band and rune lines round the sole and an emerald gem on the buckle; or a glowing see-through blue sole, with a ring of light under each shoe and short blue streaks while drifting. Only while the drift is on.")
                     .Under(x.Moveset_Drift, v => v))
-                .AddItem(new XUIChoice("Sole Echoes (Off first)", x.Moveset_DriftShoeEchoes, "Off", "1", "2", "4", "6").Title("Sole Echoes")
+                .AddItem(new XUIChoice("Sole Echoes (4 first)", x.Moveset_DriftShoeEchoes, "Off", "1", "2", "4", "6").Title("Sole Echoes")
                     .Describe("While drifting, faint copies of the shoes' glowing sole outline trail behind each shoe, each one further back, fainter and a little smaller. Off: only the one outline.")
                     .Under(x.Moveset_Drift, v => v).Under(x.Moveset_DriftShoes, v => v != 0))
                 .AddItem(new XUIChoice("Sole Echo Spacing", x.Moveset_DriftShoeEchoSpacing, "Tight", "Medium", "Wide")
