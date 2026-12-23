@@ -19,6 +19,11 @@ namespace P06X
     /// The filter advances once per physics step with the fixed step (the player moves per physics step, with no interpolation).
     /// In the air it is a strict pass-through: the effect fades out over Blend seconds after take-off and back in after landing
     /// (eased), starting from the raw target, so no pop. The player's physics, model and the camera's yaw are not touched.
+    /// Gated (23 Dec, after botCAMS_L): on smooth curved ground the game's own aim is already smooth and the filter only added lag
+    /// and overshoot (route A got worse while the stepped route B got better). So the filter acts only around a JUMP in the ground:
+    /// the player's up turning faster than NormalRate deg/s or his vertical speed changing faster than VyRate m/s² in one physics
+    /// step. It then holds for ActHold s and fades out over ActFade s; the rest of the time the aim is the game's own, and the filter
+    /// state rides along with it, so the next jump starts from where the camera already aims (no pop either way).
     /// </summary>
     internal static class CameraNormalSmooth
     {
@@ -27,6 +32,10 @@ namespace P06X
         private const float YTime = 0.08f;    // s: spring time of the height
         private const float MaxLag = 0.6f;    // m
         private const float Blend = 0.15f;    // s: fade out after take-off, in after landing
+        private const float NormalRate = 150f; // deg/s: the up turning faster than this in one step is a facet edge, not a curve
+        private const float VyRate = 80f;      // m/s²: the vertical speed changing faster than this is a step, not a slope
+        private const float ActHold = 0.25f, ActFade = 0.2f; // s
+        private static Vector3 lastPu = Vector3.up; private static float lastVy, sinceJump = 99f;
 
         private static Vector3 up = Vector3.up, upV;
         private static float y, yv, vf, wgt, lastFixed;
@@ -57,10 +66,19 @@ namespace P06X
                 {
                     have = true; who = __instance; up = pu; upV = Vector3.zero; y = raw.y; yv = 0f; wgt = grounded ? 1f : 0f; last = raw; lastFixed = Time.fixedTime;
                     vf = __instance._Rigidbody ? __instance._Rigidbody.velocity.y : 0f;
+                    lastPu = pu; lastVy = vf; sinceJump = 99f;
                     return;
                 }
                 last = raw; lastFixed += steps * dt;
                 float vy = __instance._Rigidbody ? __instance._Rigidbody.velocity.y : 0f;
+                if (steps > 0)
+                {
+                    float span = steps * dt;
+                    if (grounded && (Vector3.Angle(pu, lastPu) / span > NormalRate || Mathf.Abs(vy - lastVy) / span > VyRate)) sinceJump = 0f;
+                    else sinceJump += span;
+                    lastPu = pu; lastVy = vy;
+                }
+                float act = sinceJump < ActHold ? 1f : Mathf.Clamp01(1f - (sinceJump - ActHold) / ActFade);
                 for (int i = 0; i < steps; i++)
                 {
                     wgt = Mathf.MoveTowards(wgt, grounded ? 1f : 0f, dt / Blend);
@@ -73,7 +91,8 @@ namespace P06X
                     if (y < target - MaxLag) { y = target - MaxLag; yv = Mathf.Max(yv, 0f); } else if (y > target + MaxLag) { y = target + MaxLag; yv = Mathf.Min(yv, 0f); }
                 }
                 if (wgt <= 0f) return; // strict pass-through
-                float w = Mathf.SmoothStep(0f, 1f, wgt);
+                if (act <= 0f) { up = pu; upV = Vector3.zero; y = raw.y; yv = vf; return; } // smooth ground: the game's own aim, the filter rides along
+                float w = Mathf.SmoothStep(0f, 1f, wgt) * Mathf.SmoothStep(0f, 1f, act);
                 Vector3 p = raw + (up - pu) * (0.35f * w);
                 p.y = Mathf.Lerp(raw.y, y, w);
                 t.position = p;
