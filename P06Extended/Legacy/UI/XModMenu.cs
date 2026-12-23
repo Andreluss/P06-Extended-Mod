@@ -183,11 +183,12 @@ namespace P06X
             // The tunnel fight is not released: its tuning rows (Chase Checkpoints, Quick Chase Camera, More Mephiles Attacks,
             // Falls Cost Rings in the Chase) are out of the menu; their fields stay, so the levels DLL keeps their defaults.
             this.Menu.AddSection(new XUISection("Mephiles"))
-                .AddItem(new XUIChoice("Mephiles Ending", x.Levels_MephilesEndingChoice, "Cliffhanger", "None")
-                    .Describe("How the Hidden Palace ends. Cliffhanger: Mephiles is revealed, then the result screen. None: no Mephiles; the route ends at the goal ring. Next level load."))
+                // saved as "Mephiles Ending (None first)" since 23 Dec 04:00, so a Cliffhanger stored by earlier builds is not loaded
+                .AddItem(new XUIChoice("Mephiles Ending (None first)", x.Levels_MephilesEndingChoice, "None", "Cliffhanger").Title("Mephiles Ending")
+                    .Describe("None: the level ends at the goal ring. Cliffhanger: Mephiles appears at the end and the screen goes to a 'TO BE CONTINUED' card."))
                 .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
                     .Describe("Press {A} to skip the Mephiles cutscene. Off: it always plays in full.")
-                    .Title("Skip Mephiles Cutscene"));
+                    .Title("Skip Mephiles Cutscene").Under(x.Levels_MephilesEndingChoice, v => v == 1));
 
             this.Menu.AddSection(new XUISection("Levels: Safety"))
                 .AddItem(new XUIToggleButton("Push Free When Stuck", x.Levels_Unpin)
