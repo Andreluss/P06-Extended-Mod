@@ -323,6 +323,8 @@ namespace P06X
 
         public XValue<bool> Levels_RailHoming;
 
-        public XValue<int> Levels_PalaceMusic;
+        public XValue<int> Levels_PalaceMusic;       // read by the levels DLL: 0 the stage's music, 1 Sonic Appears, 2 His World, 3 All Hail Shadow
+        public XValue<int> Levels_PalaceMusicChoice; // the F12 row "Hidden Palace Music": index into PalaceMusicIds (only the songs whose file exists)
+        public int[] PalaceMusicIds = { 0, 1, 2, 3 };
     }
 }

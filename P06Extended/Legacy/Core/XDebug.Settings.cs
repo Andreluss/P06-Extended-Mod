@@ -344,6 +344,12 @@ namespace P06X
             this.Levels_PalaceMusic = new XValue<int>(delegate (int song)
             {
             }, 0);
+            // a saved choice past the songs that ship (or no row at all) falls back to the stage's own music
+            this.Levels_PalaceMusicChoice = new XValue<int>(delegate (int i)
+            {
+                int[] ids = this.PalaceMusicIds;
+                this.Levels_PalaceMusic.Value = ids != null && i >= 0 && i < ids.Length ? ids[i] : 0;
+            }, 0);
             this.Moveset_Boost = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Boost " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
