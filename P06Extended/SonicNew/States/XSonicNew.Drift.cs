@@ -477,7 +477,8 @@ namespace P06X
         {
             if (Drift.FovKick != 0f && XPlayerBase.I != null && XPlayerBase.I.Camera != null)
             {
-                SetCameraFov(XPlayerBase.I.Camera, 0f);
+                // at quit the game's Settings are already gone and FovY throws: nothing to reset then
+                try { SetCameraFov(XPlayerBase.I.Camera, 0f); } catch (System.Exception) { }
             }
         }
 
