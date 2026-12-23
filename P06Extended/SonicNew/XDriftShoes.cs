@@ -11,8 +11,8 @@
     /// The red shoe, white strap and gold buckle stay as they are. The sole is its own part of the shoe mesh (the "cloth"
     /// material's second slot), so a copy of that material gets a painted copy of the shoe texture, made once:
     ///  Gold Runes (style 2): a polished gold sole with a bright top edge and engraved runes (mirror-symmetric ones, as the right
-    ///    shoe is the left one mirrored) glowing amber, a warm glow on the whole wall, bronze tread, a small emerald on the buckle;
-    ///    gold dust off the heels while drifting;
+    ///    shoe is the left one mirrored) glowing amber, a warm glow on the whole wall, bronze tread, a small emerald on the buckle
+    ///    (no dust: left behind in the world, it read as gold marks apart from the foot; the drift's scrape and sparks do that job);
     ///  Energy Sole (style 3): a blue sole with a glowing cyan top edge and line of light and a soft blue glow on the whole sole,
     ///    dark blue tread; short blue streaks and a ring of light on the floor while drifting.
     /// The glow is the sole again, skinned to the same bones and drawn additive on the effects layer (front faces only, behind a
@@ -644,7 +644,7 @@
                 if (f.Gem) { var t = f.Gem.transform; t.localPosition = gemAt[k]; t.localRotation = Quaternion.LookRotation(f.GemNormal, Vector3.right) * Quaternion.Euler(0, 0, 45); t.localScale = new Vector3(.013f, .013f, .005f); }
                 var heelAt = f.Bone.TransformPoint(f.Heel);
                 if (f.Gem) f.Gem.gameObject.SetActive(seen > .5f);
-                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting && seen > .5f ? (style == 2 ? 45 : 30) : 0; }
+                if (f.Dust) { f.Dust.transform.position = heelAt; var em = f.Dust.emission; em.rateOverTime = drifting && seen > .5f && style == 3 ? 30 : 0; }
                 if (f.Trail) { f.Trail.transform.position = heelAt; f.Trail.emitting = drift > .5f && seen > .5f; }
                 if (f.Ring)
                 {
