@@ -182,23 +182,14 @@ namespace P06X
                 .AddItem(new XUIChoice("Hidden Palace Music", x.Levels_PalaceMusic, "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow")
                     .Describe("The song in the Hidden Palace bonus level. Click the arrows, or press left and right on the pad, to pick one."));
 
-            this.Menu.AddSection(new XUISection("Mephiles Chase"))
+            // The tunnel fight is not released: its tuning rows (Chase Checkpoints, Quick Chase Camera, More Mephiles Attacks,
+            // Falls Cost Rings in the Chase) are out of the menu; their fields stay, so the levels DLL keeps their defaults.
+            this.Menu.AddSection(new XUISection("Mephiles"))
                 .AddItem(new XUIChoice("Mephiles Ending", x.Levels_MephilesEndingChoice, "Cliffhanger", "None")
                     .Describe("How the Hidden Palace ends. Cliffhanger: Mephiles is revealed, then the result screen. None: no Mephiles; the route ends at the goal ring. Next level load."))
-                .AddItem(new XUIToggleButton("Chase Checkpoints", x.Levels_ChaseCheckpoints)
-                    .Describe("A fall in the Mephiles chase puts you back at the last checkpoint. Off: back to the start of the chase.")
-                    .Title("Checkpoints"))
                 .AddItem(new XUIToggleButton("Skip Chase Cutscenes", x.Levels_ChaseIntroSkip)
-                    .Describe("Press {A} to skip the Mephiles cutscenes; they skip themselves on a retry.")
-                    .Title("Skip Cutscenes"))
-                .AddItem(new XUIToggleButton("Quick Chase Camera", x.Levels_ChaseQuickCamera)
-                    .Describe("The camera turns with Sonic around the tube much faster.")
-                    .Title("Quick Camera"))
-                .AddItem(new XUIToggleButton("More Mephiles Attacks", x.Levels_ChaseMoreAttacks)
-                    .Describe("Mephiles attacks twice as often, with shards and a ring of fire. Off: his usual attacks."))
-                .AddItem(new XUIToggleButton("Falls Cost Rings in the Chase", x.Levels_ChaseFallCostsRings)
-                    .Describe("Falling out of the tube scatters some rings. Off: falls are free.")
-                    .Title("Falls Cost Rings"));
+                    .Describe("Press {A} to skip the Mephiles cutscene. Off: it always plays in full.")
+                    .Title("Skip Mephiles Cutscene"));
 
             this.Menu.AddSection(new XUISection("Levels: Safety"))
                 .AddItem(new XUIToggleButton("Void Net (return from falls behind walls)", x.Levels_VoidNet)
