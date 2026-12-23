@@ -304,19 +304,21 @@
             }
             catch (Exception e) { Note("depth mesh: " + e.Message); }
             // Sonic's body (sonic_Root: legs, arms, head; the shoes and cuffs are sonic_normal_Root above), depth only, on the same
-            // layer but drawn after everything else there (queue 3650) and just before the Sole Echoes (3660): so a leg or the other
-            // shoe in front hides the echo copies behind it (author 23 Dec: the chain was drawn across the near leg), while the glow
-            // shell, the sparks and the game's own effects (all drawn earlier) are untouched. Only on while echoes are drawn.
+            // layer, drawn after the game's own effects there (queue 3590) and before every piece of the drift shoes (the glow shell,
+            // gem and dust at 3600, the Sole Echoes at 3660): so a leg, an arm or the chest in front hides the glow of a sole behind
+            // it (author 23 Dec: the chain was drawn across the near leg; then "these effects cover Sonic, they should be behind him"),
+            // while pieces in front of him still show. On only while drifting or while echoes are drawn, so standing, running, Sole
+            // Echoes 0 outside a drift and Drift Shoes off cost nothing.
             try
             {
-                if (glowR && glowCull && echoMesh != null)
+                if (glowR && glowCull)
                 {
                     bodySrc = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(q => q.name == "sonic_Root");
                     if (bodySrc && bodySrc.sharedMesh)
                     {
                         var go = new GameObject("X_DriftBodyDepth"); go.transform.SetParent(bodySrc.transform.parent, false); go.transform.localPosition = bodySrc.transform.localPosition; go.transform.localRotation = bodySrc.transform.localRotation; go.transform.localScale = bodySrc.transform.localScale;
                         bodyDepthR = go.AddComponent<SkinnedMeshRenderer>(); bodyDepthR.sharedMesh = bodySrc.sharedMesh; bodyDepthR.bones = bodySrc.bones; bodyDepthR.rootBone = bodySrc.rootBone; bodyDepthR.localBounds = bodySrc.localBounds; bodyDepthR.updateWhenOffscreen = true;
-                        var bm = new Material(Shader.Find("Particles/Standard Unlit")) { renderQueue = 3650 };
+                        var bm = new Material(Shader.Find("Particles/Standard Unlit")) { renderQueue = BodyDepthQueue };
                         bm.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.Zero); bm.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One); bm.SetFloat("_ZWrite", 1); bm.SetFloat("_Cull", 2);
                         bodyDepthR.sharedMaterials = Enumerable.Repeat(bm, bodySrc.sharedMesh.subMeshCount).ToArray(); bodyDepthR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; bodyDepthR.receiveShadows = false; go.layer = effectsLayer;
                         bodyDepthR.enabled = false;
@@ -481,7 +483,8 @@
         // The copies are rigid per foot (the sole in its foot bone's space, from the build pose) and drawn with Graphics.DrawMesh on
         // the effects layer: no skinning, no per-frame allocations, nothing at all while the echoes, the shoes or the drift are off.
         Mesh[] echoMesh; Vector3[] echoCentre; Material echoMat; MaterialPropertyBlock echoProps; Camera effCam, mainCam; Rigidbody body; bool echoLogged, echoDrawn;
-        SkinnedMeshRenderer bodyDepthR, bodySrc; // the body's depth for the echoes, on only while they are drawn
+        SkinnedMeshRenderer bodyDepthR, bodySrc; // the body's depth for every piece of the shoes, on only while drifting or drawing echoes
+        public static int BodyDepthQueue = 3590; public static bool BodyDepthOnlyEchoes; // tests: BodyDepthOnlyEchoes = the RC3k rule
         public static float EchoShrink = .04f, EchoMaxBack = .15f;
         // F12 "Sole Echo Spacing" (Moveset_DriftShoeEchoSpacing): the distance between copies, the same at any speed and frame rate
         // (author 23 Dec: "echo copies may stay behind slightly"; a fixed time delay stretched six copies to metres at 50 m/s)
@@ -538,7 +541,7 @@
                 var m = new Mesh { name = "X_DriftSoleEcho" }; m.SetVertices(vs); m.SetUVs(0, us); m.colors = Enumerable.Repeat(Color.white, vs.Count).ToArray(); m.SetTriangles(ts, 0); m.RecalculateBounds();
                 echoMesh[k] = m; echoCentre[k] = m.bounds.center;
             }
-            echoMat = new Material(glowR.sharedMaterial) { renderQueue = 3660 }; echoProps = new MaterialPropertyBlock(); // after the body's depth (3650)
+            echoMat = new Material(glowR.sharedMaterial) { renderQueue = 3660 }; echoProps = new MaterialPropertyBlock(); // after the body's depth (BodyDepthQueue)
             effCam = Camera.allCameras.FirstOrDefault(cm => cm.name == "EffectsCamera"); var pb = GetComponent<PlayerBase>(); body = pb ? pb._Rigidbody : null;
             Note("echoes built: " + string.Join(", ", echoMesh.Select(m => m ? m.vertexCount + " verts" : "none").ToArray()) + ", effects camera " + (effCam ? "found" : "missing"));
         }
@@ -631,7 +634,7 @@
                 glowR.sharedMaterial.SetColor(glowCull ? "_Color" : "_TintColor", glowCull ? new Color(k, k, k, 1) : new Color(k * .5f, k * .5f, k * .5f, 1));
             }
             DrawEchoes(seen);
-            if (bodyDepthR) { bool want = echoDrawn && bodySrc && bodySrc.enabled; if (bodyDepthR.enabled != want) bodyDepthR.enabled = want; }
+            if (bodyDepthR) { bool want = bodySrc && bodySrc.enabled && (echoDrawn || !BodyDepthOnlyEchoes && drift > 0f && glowR && glowR.enabled); if (bodyDepthR.enabled != want) bodyDepthR.enabled = want; }
             // the painted sole itself a little over-bright (the shader takes colours over 1), more while drifting
             if (solePaint && solePaint.HasProperty("_Color")) { float l = Mathf.Lerp(LitIdle, LitDrift, drift); solePaint.SetColor("_Color", new Color(l, l, l, 1)); }
             if (solePaint && hasGlow) { float b = Mathf.Lerp(GlowIdle, GlowDrift, drift) * GlowScale * (1 - .12f * drift + .12f * drift * Mathf.Sin(Time.time * 9)); solePaint.SetColor("_GlowColor", new Color(b, b, b, 1)); }
