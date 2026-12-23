@@ -315,6 +315,9 @@ namespace P06X
             this.Levels_ShadowWakeSeen = new XValue<int>(delegate (int n) { }, 35);
             this.Levels_ShadowWakeSeenF = new XValue<float>(delegate (float f) { this.Levels_ShadowWakeSeen.Value = Mathf.Clamp(Mathf.RoundToInt(f), 16, 50); }, 35f);
             this.Levels_MirrorNearHidden = new XValue<bool>(delegate (bool on) { }, true);
+            const int FlowMirrorRateDefault = 30; // River Reflection Rate: the measured default goes here
+            this.Levels_FlowMirrorRate = new XValue<int>(delegate (int n) { }, FlowMirrorRateDefault);
+            this.Levels_FlowMirrorRateF = new XValue<float>(delegate (float f) { this.Levels_FlowMirrorRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 5, 30); }, FlowMirrorRateDefault);
             this.Levels_MirrorFarRate = new XValue<int>(delegate (int n) { }, 10);
             this.Levels_MirrorFarRateF = new XValue<float>(delegate (float f) { this.Levels_MirrorFarRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 2, 30); }, 10f);
             this.Levels_MirrorLean = new XValue<bool>(delegate (bool on) { }, false);
