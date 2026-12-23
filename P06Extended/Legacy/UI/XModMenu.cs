@@ -177,7 +177,9 @@ namespace P06X
                 // "Press Shadows" (Levels_PressShadows) is out of the 3.0 menu: the Hidden Palace has no stone presses; the field keeps its default
                 .AddItem(new XUIToggleButton("Aggressive Shadows", x.Levels_AggressiveShadows)
                     .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode.")
-                    .Title("Aggressive Shadow Enemies"));
+                    .Title("Aggressive Shadow Enemies"))
+                .AddItem(new XUIToggleButton("Opening Dialogue", x.Levels_OpeningDialogue)
+                    .Describe("Plays the longer opening with Knuckles and Sonic talking. Off is the short opening. Changes when the level loads again."));
             AddPalaceMusicRow(palace, x);
 
             // The tunnel fight is not released: its tuning rows (Chase Checkpoints, Quick Chase Camera, More Mephiles Attacks,
