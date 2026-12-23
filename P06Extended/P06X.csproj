@@ -197,6 +197,7 @@
     <Compile Include="XKnuckles.cs" />
     <Compile Include="XMenuOptions.cs" />
     <Compile Include="XFdtSpinDash.cs" />
+    <Compile Include="XFdtSlopes.cs" />
     <Compile Include="XSharedStates.cs" />
     <Compile Include="PlayerBase\XPlayerBase.cs" />
     <Compile Include="SonicNew\XSonicNew.cs" />
