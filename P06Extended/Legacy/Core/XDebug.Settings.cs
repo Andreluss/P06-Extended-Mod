@@ -627,6 +627,12 @@ namespace P06X
             this.Dump(settingsDict);
             // 2.x called "LB/RB Camera" "Old Camera Controls"
             if (!settingsDict.ContainsKey("LB/RB Camera") && settingsDict.ContainsKey("Old Camera Controls")) settingsDict["LB/RB Camera"] = settingsDict["Old Camera Controls"];
+            // 23 Dec: "Any Tall Wall" (Wall Run = 2) moved to the Developer switch "Wall Run on Any Tall Wall"; the row would read 2 as Off
+            if (settingsDict.ContainsKey("Wall Run") && settingsDict["Wall Run"] is int wr && wr > 1)
+            {
+                settingsDict["Wall Run"] = 1;
+                if (!settingsDict.ContainsKey("Wall Run on Any Tall Wall")) settingsDict["Wall Run on Any Tall Wall"] = true;
+            }
             foreach (XUISection xuisection in Singleton<XModMenu>.Instance.Menu.Sections)
             {
                 if (settingsDict.ContainsKey("[is_collapsed]" + xuisection.gameObject.name))
