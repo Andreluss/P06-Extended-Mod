@@ -449,18 +449,23 @@
             return seenK;
         }
         // ---- Sole Echoes (F12 "Sole Echoes" under Drift Shoes, Moveset_DriftShoeEchoes: Off / 1 / 2 / 4 / 6) ----
-        // While drifting, today's glow shell shows as a pale outline just off the shoe: the effects camera that draws it does not get
-        // the drift's FOV kick and roll (they go to the main, skybox and outline cameras only), so it projects the sole a little
-        // further out from the screen centre. That offset is intended (the author likes it) and stays. The echoes continue it: copy i
-        // is the sole outline mapped i more times by the same screen mapping (scale and roll about the screen centre, measured each
-        // frame from the two cameras at the feet's depth), so shoe, outline, echo 1, echo 2... read as one evenly spaced fan, each
-        // copy fainter and 8% smaller. On top of that each copy is the sole where it was EchoDelay (9 ms) earlier per step, blended
-        // between the recorded frames (the foot bones' recent poses are kept), so at drift speed the copies trail behind the shoe
-        // about 20 cm apart and follow the legs' motion instead of collapsing onto the shoe when the two cameras agree.
+        // The glow shell (the outline) is skinned on the shoe's own bones and drawn by the effects camera. Until 23 Dec that camera
+        // did not get the drift/boost FOV kick, so the outline sat a little outward from the screen centre, which read as the outline
+        // trailing behind the shoe (author: "it shouldn't happen"); XSonicNew.SetCameraFov now kicks the effects camera too, so the
+        // outline sits on the sole. The echoes: copy i is the sole where the foot was EchoSpacing() * i metres ago along his path
+        // (its recorded pose then, blended between frames, so the copies follow the legs), each fainter and 8% smaller: a tight fan
+        // close behind the shoe whose length does not depend on speed or frame rate. If the two cameras still differ (a mod, a
+        // setting), copy i is also mapped i times by the screen mapping between them (scale and roll about the screen centre).
         // The copies are rigid per foot (the sole in its foot bone's space, from the build pose) and drawn with Graphics.DrawMesh on
         // the effects layer: no skinning, no per-frame allocations, nothing at all while the echoes, the shoes or the drift are off.
         Mesh[] echoMesh; Vector3[] echoCentre; Material echoMat; MaterialPropertyBlock echoProps; Camera effCam, mainCam; Rigidbody body; bool echoLogged;
-        public static float EchoShrink = .08f, EchoSpacingTime = .0063f, EchoMaxSpacing = .3f, EchoDelay = .009f;
+        public static float EchoShrink = .08f, EchoMaxBack = .15f;
+        // F12 "Sole Echo Spacing" (Moveset_DriftShoeEchoSpacing): the distance between copies, the same at any speed and frame rate
+        // (author 23 Dec: "echo copies may stay behind slightly"; a fixed time delay stretched six copies to metres at 50 m/s)
+        static readonly float[] EchoGap = { .07f, .12f, .2f };
+        static float EchoSpacing() { var v = XDebug.Instance?.Moveset_DriftShoeEchoSpacing; int i = v == null ? 0 : Mathf.Clamp(v.Value, 0, EchoGap.Length - 1); return EchoGap[i]; }
+        // for the bots: the last drawn tail (first copy to last, metres) and how far the outline sits from the sole on screen (pixels)
+        public static float LastTail, LastOutlinePx;
         const int EchoHist = 40; Matrix4x4[][] echoPose; float[] echoPoseT; int echoPoseHead, echoPoseN;
         void RecordEchoPoses()
         {
@@ -537,7 +542,9 @@
             }
             float lamAll = Mathf.Sqrt(zr * zr + zi * zi), turn = Mathf.Atan2(zi, zr) * Mathf.Rad2Deg;
             Vector3 vel = body ? body.velocity : Vector3.zero; float sp = vel.magnitude;
+            if (mainCam && effCam && feet[0].Bone) { Vector3 c0 = feet[0].Bone.TransformPoint(echoCentre[0]); var a0 = mainCam.WorldToScreenPoint(c0); var b0 = effCam.WorldToScreenPoint(c0); a0.z = b0.z = 0; LastOutlinePx = (a0 - b0).magnitude; }
             if (!screen && sp < 3f) return;
+            float gap = EchoSpacing(); Vector3 first = Vector3.zero, lastC = Vector3.zero;
             Color baseC = glowR.sharedMaterial.GetColor(glowCull ? ColorId : TintId);
             for (int k = 0; k < feet.Length; k++)
             {
@@ -550,16 +557,19 @@
                 for (int i = 1; i <= n; i++)
                 {
                     float lam = screen ? Mathf.Pow(lamAll, i) : 1, s = Mathf.Max(.2f, 1 - EchoShrink * i) / lam, a = drift * (1 - i / (float)(n + 1));
-                    Matrix4x4 then; bool past = EchoPose(k, EchoDelay * i, out then);
+                    // copy i is the foot where it was gap * i metres ago along his path (its pose then, so the copies follow the legs)
+                    Matrix4x4 then = bone; bool past = sp > 3f && EchoPose(k, Mathf.Min(gap * i / sp, EchoMaxBack), out then);
                     Matrix4x4 m = (past ? then : bone) * Matrix4x4.Translate(cl) * Matrix4x4.Scale(new Vector3(s, s, s)) * Matrix4x4.Translate(-cl);
                     float want = onGround ? Mathf.Max(LowestOver(mesh, m, gh), EchoLift) : 0f;
                     if (screen) m = effCam.cameraToWorldMatrix * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, turn * i), new Vector3(lam, lam, 1)) * effCam.worldToCameraMatrix * m;
-                    if (!past && sp > .1f) m = Matrix4x4.Translate(-vel / sp * Mathf.Min(sp * EchoSpacingTime, EchoMaxSpacing) * i) * m;
+                    if (!past && sp > .1f) m = Matrix4x4.Translate(-vel / sp * gap * i) * m;
                     if (onGround) { float was = LowestOver(mesh, m, gh); m = Matrix4x4.Translate(gh.normal * (want - was)) * m; if (i == n && k == 0 && liftLogs < 3 && drift > .9f) { liftLogs++; Note("echoes on the ground: last copy (" + n + ") lowest point " + (was * 100).ToString("0.0") + " cm over the floor, now " + (want * 100).ToString("0.0") + " cm"); } }
                     echoProps.SetColor(glowCull ? ColorId : TintId, new Color(baseC.r * a, baseC.g * a, baseC.b * a, baseC.a));
                     Graphics.DrawMesh(mesh, m, echoMat, effectsLayer, null, 0, echoProps, false, false);
+                    if (k == 0) { var cc = m.MultiplyPoint3x4(cl); if (i == 1) first = cc; if (i == n) lastC = cc; }
                 }
             }
+            if (feet[0].Bone) LastTail = (lastC - feet[0].Bone.TransformPoint(echoCentre[0])).magnitude;
         }
         public static float EchoLift = .025f; int liftLogs;
         // the height of the mesh's lowest bounding-box corner over the ground plane at h (negative: under it)

@@ -42,7 +42,10 @@ namespace P06X
                     .Under(x.Moveset_Drift, v => v))
                 .AddItem(new XUIChoice("Sole Echoes", x.Moveset_DriftShoeEchoes, "Off", "1", "2", "4", "6")
                     .Describe("While drifting, faint copies of the shoes' glowing sole outline trail behind each shoe, each one further back, fainter and a little smaller. Off: only the one outline.")
-                    .Under(x.Moveset_Drift, v => v).Under(x.Moveset_DriftShoes, v => v != 0)));
+                    .Under(x.Moveset_Drift, v => v).Under(x.Moveset_DriftShoes, v => v != 0))
+                .AddItem(new XUIChoice("Sole Echo Spacing", x.Moveset_DriftShoeEchoSpacing, "Tight", "Medium", "Wide")
+                    .Describe("How far apart the sole echoes trail behind the shoe: Tight 7 cm, Medium 12 cm, Wide 20 cm between copies, the same at any speed.")
+                    .Under(x.Moveset_Drift, v => v).Under(x.Moveset_DriftShoes, v => v != 0).Under(x.Moveset_DriftShoeEchoes, v => v != 0)));
 
             this.moveSections.Add(this.Menu.AddSection(new XUISection("Moves"))
                 .AddItem(new XUIToggleButton("Side Dodge", x.Moveset_Dodge)
