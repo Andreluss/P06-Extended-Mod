@@ -25,7 +25,7 @@ namespace P06X
                     .Hint("Sonic can only boost with no gem selected. {LT} and {RT} together reset the camera."))
                 .AddItem(new XUIChoice("Boost Style", x.Boost_Style, "Default", "Unleashed", "Turbo", "Custom")
                     .SkipWhenCycling(BoostStyle.Custom)
-                    .Describe("How fast the boost is. Default is the Adventure style boost the Hidden Palace was tested with. Unleashed is one flat fast boost. Turbo has no speed limit, like the older versions of the mod. Custom means you changed the numbers yourself in Advanced.")
+                    .Describe("How fast the boost is. Default is the Adventure style boost the Hidden Palace was made for. Unleashed is one flat fast boost. Turbo has no speed limit, like the older versions of the mod. Custom means you changed the numbers yourself in Advanced.")
                     .Under(x.Moveset_Boost, v => v))
                 .AddItem(new XUIToggleButton("Boost Hugs Curved Ground", x.Moveset_BoostCurveStick)
                     .Describe("While boosting, ground that curves up into you (a loop, a half-pipe, a banked wall) holds you on it, harder the faster you go. Flat ground, ramp tops and crests are not changed, so you still launch off them.")
@@ -207,16 +207,16 @@ namespace P06X
                     .Describe("In the Hidden Palace, a fall into nothing (out behind a wall or through a gap) is undone and you are put back where you left the level; the level's designed pits still count. Changes when the level loads again or you retry. Off: such falls are only logged.")
                     .Title("Void Net"))
                 .AddItem(new XUIToggleButton("Void Net: Fade and Ring Cost", x.Levels_VoidNetCost)
-                    .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free. Works with the levels update from 23 December.")
+                    .Describe("With the void net on, being put back comes with a short dark fade and costs up to 10 rings, scattered like a hit (with no rings you lose nothing). Off: instant and free.")
                     .Title("Fade and Ring Cost")
                     .Under(x.Levels_VoidNet, v => v))
                 .AddItem(new XUIToggleButton("Floor Guard", x.Levels_FloorGuard)
                     .Describe("Master switch for the Hidden Palace's floor checks: off switches the floor and wall rescues below off as well. Off: no rescue."))
                 .AddItem(new XUIToggleButton("Floor Rescue", x.Levels_FloorRescue)
-                    .Describe("If you slip through a floor in the Hidden Palace, you are put back on top of it. Off: it is only logged. Works with the levels update from 23 December.")
+                    .Describe("If you slip through a floor in the Hidden Palace, you are put back on top of it. Off: it is only logged.")
                     .Under(x.Levels_FloorGuard, v => v))
                 .AddItem(new XUIToggleButton("Wall Rescue", x.Levels_WallRescue)
-                    .Describe("If you step through a wall in the Hidden Palace with nothing under you, you are put back on the floor next to it. Off: it is only logged. Works with the levels update from 23 December.")
+                    .Describe("If you step through a wall in the Hidden Palace with nothing under you, you are put back on the floor next to it. Off: it is only logged.")
                     .Under(x.Levels_FloorGuard, v => v));
 
             this.Menu.AddSection(new XUISection("Display and Controls"))
@@ -330,7 +330,7 @@ namespace P06X
                 .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Experimental)")
                     .Describe("Lets the Wall Run hold on to any wall at least 2.5 m taller than Sonic, not only the walls a level marks. On walls no level was made for, he may stop oddly or end up behind a wall.")
                     .Under(x.Moveset_WallRunMode, v => v > 0))
-                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. Press Enter, then Teleport."))
+                .AddItem(new XUIStringInput("Teleport location", x.TeleportLocation).Title("Teleport To").Describe("The name of a level section, for example wvo_a_sn. These are the game's internal stage names. Press Enter, then Teleport."))
                 .AddItem(new XUIFunctionButton("TELEPORT", () => x.TeleportToSection(x.TeleportLocation.Value)).Title("Teleport").Describe("Loads the section above."))
                 .AddItem(new XUIFunctionButton("Edit drift pose", delegate
                 {
@@ -398,7 +398,7 @@ namespace P06X
         // "Hidden Palace Music" lists only the songs whose file ships in Mods/P06X-Levels/palace (the open package has none of the
         // three extra songs; the stage's own music is always there). No extra song: no row, and the palace plays music.ogg.
         static readonly string[] PalaceSongFiles = { null, "music_appears.ogg", "music_hisworld.ogg", "music_shadow.ogg" };
-        static readonly string[] PalaceSongNames = { "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow" };
+        static readonly string[] PalaceSongNames = { "Hidden Palace Remix", "Sonic Appears", "His World", "All Hail Shadow" };
         void AddPalaceMusicRow(XUISection section, XDebug x)
         {
             var ids = new System.Collections.Generic.List<int> { 0 };
