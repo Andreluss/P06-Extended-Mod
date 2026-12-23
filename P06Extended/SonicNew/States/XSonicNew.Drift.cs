@@ -463,6 +463,7 @@ namespace P06X
             }
         }
 
+        private static Camera effectsCam;
         private static void SetCameraFov(PlayerCamera camera, float kick)
         {
             float fov = camera.InvokeFunc<float>("FovY") + kick;
@@ -471,6 +472,15 @@ namespace P06X
                 Camera target = camera.Get<Camera>(field);
                 if (target != null) target.fieldOfView = fov;
             }
+            // the effects camera draws the shoes' glowing sole outline (and the game's effects); without the same kick the outline
+            // was projected a little outward from the screen centre while drifting or boosting, which read as the outline trailing
+            // behind the shoe (author, 23 Dec: "the sole outline seems to trail AFTER the shoe")
+            if (effectsCam == null)
+            {
+                effectsCam = null;
+                foreach (var c in camera.GetComponentsInChildren<Camera>(true)) if (c.name == "EffectsCamera") { effectsCam = c; break; }
+            }
+            if (effectsCam != null) effectsCam.fieldOfView = fov;
         }
 
         private void ResetDriftCamera()
