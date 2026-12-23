@@ -8,7 +8,7 @@
     using UnityEngine;
 
     /// <summary>
-    /// Playtest aid (Debug_PosTrace, code only, on when missing for now; off for the release): once per second of stage time
+    /// Playtest aid (Debug_PosTrace, code only, off by default and when missing; F12 Developer > Position Trace Log): once per second of stage time
     /// one line goes to pos_trace.log in the game folder: the stage timer as the HUD shows it, the player's position and,
     /// in a P06X level, the nearest route way. A new stage starts a new file; the one before is kept as pos_trace_prev.log.
     /// So a bug screenshot that only shows the timer can be found in the level.
@@ -22,7 +22,7 @@
         private static readonly System.Reflection.FieldInfo fTarget = AccessTools.Field(typeof(PlayerCamera), "Target");
         private static List<Vector3> way; private static bool lookedForWay;
 
-        private static bool On => XDebug.Instance == null || XDebug.Instance.Debug_PosTrace == null || XDebug.Instance.Debug_PosTrace.Value;
+        private static bool On => XDebug.Instance != null && XDebug.Instance.Debug_PosTrace != null && XDebug.Instance.Debug_PosTrace.Value;
 
         private static void Paths()
         {
