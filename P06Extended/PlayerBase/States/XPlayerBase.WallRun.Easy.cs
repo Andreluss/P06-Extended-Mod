@@ -229,7 +229,10 @@
             }
             else if (!got)
             {
-                w.Miss += dt;
+                // the first 0.5 s after contact, low over a floor (under 0.6 m) with the wall plane still near: keep the hold instead of
+                // counting misses (helix top, deg 200-241: a slab under his feet and the wall lost for a moment right after contact)
+                bool settle = t < 0.5f && Vector3.Dot(pos - w.Plane, w.Normal) < w.Lane + 1.2f && Physics.Raycast(cur + Vector3.up * 0.3f, Vector3.down, 0.9f, mask, QueryTriggerInteraction.Ignore);
+                if (!settle) w.Miss += dt;
                 if (w.Miss > EasyGrace) { RaycastHit gg; float fh = Physics.Raycast(cur + Vector3.up * 0.5f, Vector3.down, out gg, 20f, mask, QueryTriggerInteraction.Ignore) ? cur.y - gg.point.y : -1f; w.LastEndInfo = "lane " + w.Lane.ToString("0.00") + " bulge " + w.Bulge.ToString("0.00") + " over floor " + fh.ToString("0.00") + " vy " + w.Vy.ToString("0.0") + " last wall " + (w.Wall ? w.Wall.name : "-") + " plane dist " + Vector3.Dot(pos - w.Plane, w.Normal).ToString("0.00"); EndWallRun("wall ended"); return; }
             }
             w.Dir = Flat(Vector3.ProjectOnPlane(w.Dir, w.Normal)); if (w.Dir == Vector3.zero) { EndWallRun("wall ended"); return; }
