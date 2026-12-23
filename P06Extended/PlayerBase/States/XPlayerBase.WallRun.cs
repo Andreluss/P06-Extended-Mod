@@ -36,7 +36,7 @@
             public float Speed, Vy, StartTime, EndTime = -1f;
             public Collider Wall, LastWall;
             public int Runs; public float Longest; // for tests
-            public string LastEnd = "";
+            public string LastEnd = "", LastEndInfo = ""; // LastEndInfo: what the rays saw when it ended (tests)
             // Easy Wall Run (XPlayerBase.WallRun.Easy.cs)
             public bool Easy, Books, FromGround, Leaving;
             public Vector3 Plane;

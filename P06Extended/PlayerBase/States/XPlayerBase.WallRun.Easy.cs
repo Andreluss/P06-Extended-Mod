@@ -230,7 +230,7 @@
             else if (!got)
             {
                 w.Miss += dt;
-                if (w.Miss > EasyGrace) { EndWallRun("wall ended"); return; }
+                if (w.Miss > EasyGrace) { RaycastHit gg; float fh = Physics.Raycast(cur + Vector3.up * 0.5f, Vector3.down, out gg, 20f, mask, QueryTriggerInteraction.Ignore) ? cur.y - gg.point.y : -1f; w.LastEndInfo = "lane " + w.Lane.ToString("0.00") + " bulge " + w.Bulge.ToString("0.00") + " over floor " + fh.ToString("0.00") + " vy " + w.Vy.ToString("0.0") + " last wall " + (w.Wall ? w.Wall.name : "-") + " plane dist " + Vector3.Dot(pos - w.Plane, w.Normal).ToString("0.00"); EndWallRun("wall ended"); return; }
             }
             w.Dir = Flat(Vector3.ProjectOnPlane(w.Dir, w.Normal)); if (w.Dir == Vector3.zero) { EndWallRun("wall ended"); return; }
 
@@ -246,7 +246,7 @@
                 {
                     RaycastHit h; Vector3 from = onPlane + w.Normal * (0.25f + o) + Vector3.up * up;
                     if (Physics.Raycast(from, w.Dir, out h, look, mask, QueryTriggerInteraction.Ignore) && Mathf.Abs(h.normal.y) < 0.7f && Vector3.Angle(Flat(h.normal), w.Normal) > 50f)
-                    { block = true; nearest = Mathf.Min(nearest, h.distance); }
+                    { block = true; if (h.distance < nearest) { nearest = h.distance; w.LastEndInfo = "across: " + h.collider.name + " at " + h.point.ToString("F1") + " normal " + Flat(h.normal).ToString("F2") + " " + Vector3.Angle(Flat(h.normal), w.Normal).ToString("0") + " deg off, out " + o.ToString("0.00") + " up " + up.ToString("0.00"); } }
                 }
                 if (!block) { need = o > 0f ? o + 0.05f : 0f; break; }
             }
