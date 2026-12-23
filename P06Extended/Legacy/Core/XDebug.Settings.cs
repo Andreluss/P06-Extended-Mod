@@ -294,9 +294,8 @@ namespace P06X
             this.Levels_ReflectionTrim = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_ZoneGateActors = new XValue<bool>(delegate (bool on) { }, false); // off: the look check failed (fallen pillar at way 268 removed)
             this.Levels_ShadowStuckFix = new XValue<bool>(delegate (bool on) { }, true);
-            this.Levels_FlowBuildAtLoad = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_FlowBuildAtLoad = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_DarkLampsOff = new XValue<bool>(delegate (bool on) { }, false);
-            this.Levels_LampRangeMax = new XValue<bool>(delegate (bool on) { }, false);
             this.Levels_SettleHold = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Finish loading before play " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>") + " (next load)", 1.5f, 16f);

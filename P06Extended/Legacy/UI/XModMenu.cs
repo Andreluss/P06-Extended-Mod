@@ -259,6 +259,10 @@ namespace P06X
 
             // Hidden Palace performance (levels DLL rc5): each takes effect from the next level load
             this.Menu.AddSection(new XUISection("Performance (Hidden Palace)"))
+                // a new saved name (the row was the Developer switch "Build Water Flow at Load", default off): a stored off does not
+                // carry over, so the new default on applies everywhere once
+                .AddItem(new XUIToggleButton("Build the River While Loading", x.Levels_FlowBuildAtLoad)
+                    .Describe("The river is built while the loading screen plays, so the short freeze a few seconds into play is gone. Loading takes about a second longer. Off: it is built after play starts."))
                 .AddItem(new XUIToggleButton("Particle Budget", x.Levels_ParticleBudget)
                     .Describe("Far dust, mist and sparkle effects are thinned out or paused, near ones play in full. Off: every effect plays everywhere. Next level load."))
                 .AddItem(new XUIToggleButton("Far Water Reflection Trim", x.Levels_ReflectionTrim)
@@ -316,12 +320,8 @@ namespace P06X
                     .Describe("Hidden Palace test (it can remove level pieces such as a fallen pillar): enemies far from you sleep until you come near. Off: every enemy is awake from the start. Next level load."))
                 .AddItem(new XUIToggleButton("Shadow Stuck Fix", x.Levels_ShadowStuckFix)
                     .Describe("Hidden Palace: a light's shadow that stops updating is set going again. Off: the levels DLL leaves shadows as they are. Next level load."))
-                .AddItem(new XUIToggleButton("Build Water Flow at Load", x.Levels_FlowBuildAtLoad)
-                    .Describe("Hidden Palace test: the water flow is built while loading instead of on first sight. Next level load."))
                 .AddItem(new XUIToggleButton("Dark Lamps Off", x.Levels_DarkLampsOff)
                     .Describe("Hidden Palace test: lamps that add almost no light are switched off. Next level load."))
-                .AddItem(new XUIToggleButton("Lamp Range Cap", x.Levels_LampRangeMax)
-                    .Describe("Hidden Palace test: every lamp's reach is capped. Next level load."))
                 .AddItem(new XUIToggleButton("Preload Boost Effect", x.Effects_PreloadBoost)
                     .Describe("The boost's speed streaks are made and drawn once, invisibly, when the stage starts, so the first boost stutters less. Off: they are made on the first boost."))
                 .AddItem(new XUIToggleButton("Boost Trace Log", x.Debug_BoostTrace)

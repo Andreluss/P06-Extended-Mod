@@ -283,9 +283,8 @@ namespace P06X
         public XValue<bool> Levels_ReflectionTrim;  // F12 "Far Water Reflection Trim" (on)
         public XValue<bool> Levels_ZoneGateActors;  // F12 Developer "Sleep Far Enemies" (off)
         public XValue<bool> Levels_ShadowStuckFix;  // F12 Developer "Shadow Stuck Fix" (on)
-        public XValue<bool> Levels_FlowBuildAtLoad; // F12 Developer (off)
+        public XValue<bool> Levels_FlowBuildAtLoad; // F12 "Build the River While Loading" (on; saved under that new name since 23 Dec)
         public XValue<bool> Levels_DarkLampsOff;    // F12 Developer (off)
-        public XValue<bool> Levels_LampRangeMax;    // F12 Developer (off)
         public XValue<bool> Effects_PreloadBoost;
         public XValue<bool> Levels_SafeBlocks;
         public XValue<bool> Levels_ConsistentCrystals;
