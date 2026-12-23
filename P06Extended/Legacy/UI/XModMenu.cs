@@ -163,7 +163,8 @@ namespace P06X
                     .Describe("Being tested. On stairs, kerbs, small ramps and joints in the ground the camera's aim glides over the change instead of snapping or shaking. Only on the ground; in the air the camera is the game's. Off: the game's camera.")
                     .Title("Smooth Camera on Slopes and Steps"));
 
-            this.Menu.AddSection(new XUISection("Hidden Palace"))
+            XUISection palace = this.Menu.AddSection(new XUISection("Hidden Palace"));
+            palace
                 .AddItem(new XUIToggleButton("Fast Respawn in Bonus Levels", x.Levels_FastRespawn)
                     .Describe("After a death or retry in the Hidden Palace, the level is reused instead of being built again, so there is no long freeze. Off: it is rebuilt every time.")
                     .Title("Fast Respawn"))
@@ -176,9 +177,8 @@ namespace P06X
                 // "Press Shadows" (Levels_PressShadows) is out of the 3.0 menu: the Hidden Palace has no stone presses; the field keeps its default
                 .AddItem(new XUIToggleButton("Aggressive Shadows", x.Levels_AggressiveShadows)
                     .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode.")
-                    .Title("Aggressive Shadow Enemies"))
-                .AddItem(new XUIChoice("Hidden Palace Music", x.Levels_PalaceMusic, "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow")
-                    .Describe("The song in the Hidden Palace. Click the arrows, or press left and right on the pad, to pick one."));
+                    .Title("Aggressive Shadow Enemies"));
+            AddPalaceMusicRow(palace, x);
 
             // The tunnel fight is not released: its tuning rows (Chase Checkpoints, Quick Chase Camera, More Mephiles Attacks,
             // Falls Cost Rings in the Chase) are out of the menu; their fields stay, so the levels DLL keeps their defaults.
@@ -337,6 +337,25 @@ namespace P06X
         }
 
         // Every row of the Advanced section, in load order: the global multiplier has to stay above the others, it sets all of them, also while the settings are loaded
+
+        // "Hidden Palace Music" lists only the songs whose file ships in Mods/P06X-Levels/palace (the open package has none of the
+        // three extra songs; the stage's own music is always there). No extra song: no row, and the palace plays music.ogg.
+        static readonly string[] PalaceSongFiles = { null, "music_appears.ogg", "music_hisworld.ogg", "music_shadow.ogg" };
+        static readonly string[] PalaceSongNames = { "hp12 (P-06X)", "Sonic Appears", "His World", "All Hail Shadow" };
+        void AddPalaceMusicRow(XUISection section, XDebug x)
+        {
+            var ids = new System.Collections.Generic.List<int> { 0 };
+            try
+            {
+                string dir = System.IO.Path.Combine(System.IO.Path.Combine(MelonLoader.MelonHandler.ModsDirectory, "P06X-Levels"), "palace");
+                for (int i = 1; i < PalaceSongFiles.Length; i++) if (System.IO.File.Exists(System.IO.Path.Combine(dir, PalaceSongFiles[i]))) ids.Add(i);
+            }
+            catch (System.Exception) { }
+            x.PalaceMusicIds = ids.ToArray();
+            if (ids.Count < 2) return;
+            section.AddItem(new XUIChoice("Hidden Palace Music", x.Levels_PalaceMusicChoice, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(ids, i => PalaceSongNames[i])))
+                .Describe("The song in the Hidden Palace. Click the arrows, or press left and right on the pad, to pick one."));
+        }
         private static void AddAdvancedRows(XUISection s, XDebug x)
         {
             s
