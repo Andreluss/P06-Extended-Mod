@@ -208,16 +208,23 @@
             // anything nearer than the lane beside him is something sticking out, not the wall
             RaycastHit any; float beside = 0f;
             if (Physics.Raycast(pos, -w.Normal, out any, w.Lane + 0.5f, mask, QueryTriggerInteraction.Ignore) && any.distance < w.Lane - 0.12f) beside = w.Lane - any.distance;
-            if (got && !(beside > 0f && hit.distance < w.Lane - 0.12f))
+            bool sticking = beside > 0f && hit.distance < w.Lane - 0.12f;
+            if (got && !sticking)
             {
                 Vector3 rn = Flat(hit.normal);
-                // a face more than 50 degrees off the wall he runs on is the side of a pilaster or a jamb, not the wall turning:
-                // following it swung the run (and "away from the wall") round by up to 90 degrees on the helix (deg ~300)
-                if (rn != Vector3.zero && Vector3.Angle(rn, w.Normal) <= 50f)
+                if (rn != Vector3.zero)
                 {
                     w.Normal = Flat(Vector3.RotateTowards(w.Normal, rn, EasyTurnRate * Mathf.Deg2Rad * dt, 0f));
                     w.Plane = hit.point; w.Wall = hit.collider;
                 }
+                w.Miss = 0f;
+            }
+            else if (got && Vector3.Angle(Flat(hit.normal), w.Normal) < 25f)
+            {
+                // nearer than the lane, but facing the same way: on a curved wall that is the wall itself coming closer because
+                // the run went straight. Keep turning the normal with it (not the plane); before, the normal froze here and the run
+                // drifted up to 90 degrees off the helix wall until holding along the helix read as "away" (helix v5/v6, deg ~290)
+                w.Normal = Flat(Vector3.RotateTowards(w.Normal, Flat(hit.normal), EasyTurnRate * Mathf.Deg2Rad * dt, 0f));
                 w.Miss = 0f;
             }
             else if (!got)
