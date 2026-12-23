@@ -290,6 +290,30 @@ namespace P06X
             // Far Lamps Simplified: default 4 nearest at full quality off: the look check failed (walls change at ways 100 and 293); 2 = four nearest at full quality
             int lampDefaultIndex = 0; this.Levels_LampVertex = new XValue<int>(delegate (int n) { }, LampVertexCounts[lampDefaultIndex]);
             this.Levels_LampVertexChoice = new XValue<int>(delegate (int i) { this.Levels_LampVertex.Value = LampVertexCounts[Mathf.Clamp(i, 0, LampVertexCounts.Length - 1)]; }, lampDefaultIndex);
+            // Hidden Palace performance (rc9+). Outline Distance's default may become 0 (the game's own): change OutlineFarDefault.
+            const int OutlineFarDefault = 120;
+            this.Levels_MirrorMainOnly = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_MirrorRange = new XValue<int>(delegate (int n) { }, 40);
+            this.Levels_MirrorRangeF = new XValue<float>(delegate (float f) { this.Levels_MirrorRange.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 200); }, 40f);
+            this.Levels_MirrorThrottle = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_OutlineFar = new XValue<int>(delegate (int n) { }, OutlineFarDefault);
+            this.Levels_OutlineFarF = new XValue<float>(delegate (float f) { this.Levels_OutlineFar.Value = Mathf.Clamp(Mathf.RoundToInt(f), 0, 1000); }, OutlineFarDefault);
+            this.Levels_ShadowResleep = new XValue<bool>(delegate (bool on) { }, true);
+            this.Levels_LateShadows = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_MirrorFarRate = new XValue<int>(delegate (int n) { }, 10);
+            this.Levels_MirrorFarRateF = new XValue<float>(delegate (float f) { this.Levels_MirrorFarRate.Value = Mathf.Clamp(Mathf.RoundToInt(f), 2, 30); }, 10f);
+            this.Levels_MirrorLean = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_MirrorFar = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_MirrorFarF = new XValue<float>(delegate (float f) { this.Levels_MirrorFar.Value = Mathf.Max(0, Mathf.RoundToInt(f)); }, 0f);
+            this.Levels_MirrorSkip = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_OutlineOff = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_LateLampShadows = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_LateReflections = new XValue<bool>(delegate (bool on) { }, false);
+            this.Levels_LateLampKeep = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_LateLampKeepF = new XValue<float>(delegate (float f) { this.Levels_LateLampKeep.Value = Mathf.Max(0, Mathf.RoundToInt(f)); }, 0f);
+            this.Levels_LatePixelLights = new XValue<int>(delegate (int n) { }, 0);
+            this.Levels_LatePixelLightsF = new XValue<float>(delegate (float f) { this.Levels_LatePixelLights.Value = Mathf.Max(0, Mathf.RoundToInt(f)); }, 0f);
+            this.Levels_OutlineLights = new XValue<bool>(delegate (bool on) { }, false);
             this.Levels_ParticleBudget = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_ReflectionTrim = new XValue<bool>(delegate (bool on) { }, true);
             this.Levels_ZoneGateActors = new XValue<bool>(delegate (bool on) { }, false); // off: the look check failed (fallen pillar at way 268 removed)

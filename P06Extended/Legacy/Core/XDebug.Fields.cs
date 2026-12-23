@@ -279,6 +279,31 @@ namespace P06X
         public XValue<int> Levels_MephilesEndingChoice; // the F12 row "Mephiles Ending" (0 None / 1 Cliffhanger; saved as "Mephiles Ending (None first)"); sets Levels_MephilesEnding
         public XValue<int> Levels_LampVertex;       // F12 "Far Lamps Simplified": 0 off, else lamps beyond the N nearest (2 / 4 / 8) use simple per-vertex light (0, Developer)
         public XValue<int> Levels_LampVertexChoice; // the menu row's index (Off / 2 / 4 / 8); sets Levels_LampVertex
+        // Hidden Palace performance, read by the levels DLL by field name (rc9+); a missing field falls back to the same default.
+        // An int shown as a number row is set from a float twin (…F), which is what the menu row edits and saves.
+        public XValue<bool> Levels_MirrorMainOnly;    // "Draw Water Reflection Once" (on)
+        public XValue<int> Levels_MirrorRange;        // "Water Reflection Only Near Water", metres 0-200 (40)
+        public XValue<float> Levels_MirrorRangeF;
+        public XValue<bool> Levels_MirrorThrottle;    // "Reflection Refresh Budget" (on)
+        public XValue<int> Levels_OutlineFar;         // "Outline Distance", metres 0-1000, 0 = the game's own (120)
+        public XValue<float> Levels_OutlineFarF;
+        public XValue<bool> Levels_ShadowResleep;     // "Far Shadows Rest" (on)
+        public XValue<int> Levels_LateShadows;        // "Late Halls: Shadows" 0 as set / 1 shorter / 2 off (0)
+        // advanced section, all off / 0
+        public XValue<int> Levels_MirrorFarRate;      // "Far Water Refresh Rate", 2-30 a second (10)
+        public XValue<float> Levels_MirrorFarRateF;
+        public XValue<bool> Levels_MirrorLean;        // "Simple Reflection" (off)
+        public XValue<int> Levels_MirrorFar;          // "Reflection Distance", metres, 0 = everything (0)
+        public XValue<float> Levels_MirrorFarF;
+        public XValue<int> Levels_MirrorSkip;         // "Reflection Every N Frames", 0-4 (0)
+        public XValue<bool> Levels_OutlineOff;        // "Outlines Off" (off)
+        public XValue<bool> Levels_LateLampShadows;   // "Late Halls: Lamp Shadows Off" (off)
+        public XValue<bool> Levels_LateReflections;   // "Late Halls: Reflections Off" (off)
+        public XValue<int> Levels_LateLampKeep;       // "Late Halls: Lamp Limit", 0 = no limit (0)
+        public XValue<float> Levels_LateLampKeepF;
+        public XValue<int> Levels_LatePixelLights;    // "Late Halls: Bright Lamp Limit", 0 = the game's setting (0)
+        public XValue<float> Levels_LatePixelLightsF;
+        public XValue<bool> Levels_OutlineLights;     // no row (measured, no gain); off
         public XValue<bool> Levels_ParticleBudget;  // F12 "Particle Budget" (on)
         public XValue<bool> Levels_ReflectionTrim;  // F12 "Far Water Reflection Trim" (on)
         public XValue<bool> Levels_ZoneGateActors;  // F12 Developer "Sleep Far Enemies" (off)
