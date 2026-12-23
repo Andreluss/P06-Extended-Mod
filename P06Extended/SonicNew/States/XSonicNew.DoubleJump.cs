@@ -139,7 +139,7 @@
             private static readonly string[] StyleStates = { null, null, "Grind Trick", "Rainbow Trick", "Spring Jump" };
             private static void PlayStyle(SonicNew sonic)
             {
-                var sw = XDebug.Instance?.Moveset_DoubleJumpStyle; int style = sw == null ? 0 : sw.Value;
+                var sw = XDebug.Instance?.Moveset_DoubleJumpStyle; int style = sw == null ? 1 : sw.Value;
                 string env = System.Environment.GetEnvironmentVariable("P06X_DJ_STYLE"); int e;
                 if (!string.IsNullOrEmpty(env) && int.TryParse(env, out e)) style = e;
                 if (style == 1) { AirTrick.Play(sonic, AirTrick.Twist, 0.8f); return; }

@@ -185,7 +185,7 @@ namespace P06X
             this.Moveset_DriftShoes = new XValue<int>(delegate (int style)
             {
             }, 1);
-            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 3);
+            this.Moveset_DriftShoeEchoes = new XValue<int>(delegate (int n) { }, 4);
             this.Moveset_WallJumpStyle = new XValue<int>(delegate (int style)
             {
             }, 0);
@@ -381,7 +381,7 @@ namespace P06X
                 SetFocusOnly(on);
                 this.Log("Input in the background " + (on ? "<color=#ee0000>disabled</color>" : "<color=#00ee00>enabled</color>"), 1.5f, 16f);
             }, true);
-            this.Moveset_DoubleJumpStyle = new XValue<int>(delegate (int n) { }, 0);
+            this.Moveset_DoubleJumpStyle = new XValue<int>(delegate (int n) { }, 1);
             this.Moveset_DoubleJump = new XValue<bool>(delegate (bool on)
             {
                 this.Log("Double Jump " + (on ? "<color=#00ee00>enabled</color>" : "<color=#ee0000>disabled</color>"), 1.5f, 16f);
