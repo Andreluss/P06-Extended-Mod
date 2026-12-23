@@ -301,6 +301,7 @@ namespace P06X
         public XValue<int> Levels_FlowMirrorRate;     // "River Reflection Rate", river reflection renders a second while moving, 0-30, 0 = holds still while moving (levels DLL rc9d+; its fallback 30)
         public XValue<float> Levels_FlowMirrorRateF;
         public XValue<bool> Camera_SkipMoveCinematic; // "Skip Special Move Camera" (off): XSkipMoveCinematic.cs drops those two camera pans
+        public XValue<bool> Levels_StartRunIn;       // "Run In at the Start" (on); levels DLL rc9l+ reads it (Switches.Get, missing = on): Sonic runs in over the dash panel on a restart
         public XValue<bool> Levels_OpeningDialogue;   // "Opening Dialogue" (off = the short wordless opening); levels DLL rc9k+ reads it at level load
         public XValue<bool> Levels_FlowRiverMirror;   // "River Reflection" (on); levels DLL rc9f+ reads it at level load (Switches.Get, its fallback on)
         // advanced section, all off / 0

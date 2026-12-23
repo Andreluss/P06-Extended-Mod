@@ -185,7 +185,9 @@ namespace P06X
                     .Describe("Mephiles' shadows in the Hidden Palace come for you and attack, glowing red-white just before they lunge or shoot. Off: they only float, as in the base game's chase mode.")
                     .Title("Aggressive Shadow Enemies"))
                 .AddItem(new XUIToggleButton("Opening Dialogue", x.Levels_OpeningDialogue)
-                    .Describe("Plays the longer opening with Knuckles and Sonic talking. Off is the short opening. Changes when the level loads again."));
+                    .Describe("Plays the longer opening with Knuckles and Sonic talking. Off is the short opening. Changes when the level loads again."))
+                .AddItem(new XUIToggleButton("Run In at the Start", x.Levels_StartRunIn)
+                    .Describe("When you restart the Hidden Palace, Sonic runs in instead of standing at the back wall. Off: you start standing still."));
             AddPalaceMusicRow(palace, x);
 
             // The tunnel fight is not released: its tuning rows (Chase Checkpoints, Quick Chase Camera, More Mephiles Attacks,
