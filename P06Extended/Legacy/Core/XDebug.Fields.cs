@@ -288,7 +288,14 @@ namespace P06X
         public XValue<int> Levels_OutlineFar;         // "Outline Distance", metres 0-1000, 0 = the game's own (120)
         public XValue<float> Levels_OutlineFarF;
         public XValue<bool> Levels_ShadowResleep;     // "Far Shadows Rest" (on)
-        public XValue<int> Levels_LateShadows;        // "Late Halls: Shadows" 0 as set / 1 shorter / 2 off (0)
+        public XValue<int> Levels_LateShadows;        // "Late Halls: Shadows" 0 as set / 1 shorter / 2 off (1)
+        public XValue<int> Levels_FarEnemyHide;       // "Hide Far Enemies", metres, 0 = draw them all (90)
+        public XValue<float> Levels_FarEnemyHideF;
+        public XValue<int> Levels_LateFoes;           // 0 every foe as placed / 1 fewer (0); read with Switches.Int
+        public XValue<bool> Levels_LateFoesOn;        // "Fewer Late Enemies" toggle (off); sets Levels_LateFoes
+        public XValue<int> Levels_ShadowWakeSeen;     // "Enemy Wake Distance", metres 16-50 (50)
+        public XValue<float> Levels_ShadowWakeSeenF;
+        public XValue<bool> Levels_MirrorNearHidden;  // "Skip Hidden Near Water" (on)
         // advanced section, all off / 0
         public XValue<int> Levels_MirrorFarRate;      // "Far Water Refresh Rate", 2-30 a second (10)
         public XValue<float> Levels_MirrorFarRateF;

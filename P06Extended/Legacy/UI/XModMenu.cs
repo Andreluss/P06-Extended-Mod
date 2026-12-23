@@ -272,7 +272,7 @@ namespace P06X
                     .Describe("Water far from you skips its live reflection. Off: every pool reflects all the time. Next level load."))
                 .AddItem(new XUIToggleButton("Draw Water Reflection Once", x.Levels_MirrorMainOnly)
                     .Describe("The pool reflection is drawn once per frame instead of twice. The picture stays the same."))
-                .AddItem(new XUIFloatAdjuster("Water Reflection Only Near Water", x.Levels_MirrorRangeF, -10f, 10f, 0, 0f, 200f)
+                .AddItem(new XUIFloatAdjuster("Water Reflection Only Near Water", x.Levels_MirrorRangeF, -10f, 10f, 0, 0f, 200f).Title("Reflection Only Near Water")
                     .Describe("Pools within this many metres refresh their reflection every frame. Farther pools refresh less often, and hidden pools do not refresh. 0 turns this off."))
                 .AddItem(new XUIToggleButton("Reflection Refresh Budget", x.Levels_MirrorThrottle)
                     .Describe("Near pools refresh their reflection 30 times a second while you move and 5 times while you stand still."))
@@ -280,6 +280,10 @@ namespace P06X
                     .Describe("Glow outlines are drawn up to this many metres away. 0 uses the game's own distance."))
                 .AddItem(new XUIToggleButton("Far Shadows Rest", x.Levels_ShadowResleep)
                     .Describe("Shadows you have left far behind stop hunting you until you come back."))
+                .AddItem(new XUIFloatAdjuster("Hide Far Enemies", x.Levels_FarEnemyHideF, -10f, 10f, 0, 0f, 500f)
+                    .Describe("Sleeping enemies farther away than this many metres are not drawn. 0 draws them all."))
+                .AddItem(new XUIToggleButton("Fewer Late Enemies", x.Levels_LateFoesOn)
+                    .Describe("Leaves out three enemies near the end of the palace. Takes effect after a restart."))
                 .AddItem(new XUIChoice("Late Halls: Shadows", x.Levels_LateShadows, "As Set in the Game", "Shorter", "Off")
                     .Describe("Shadows in the last halls: as set in the game, shorter, or off."));
 
@@ -302,7 +306,11 @@ namespace P06X
                 .AddItem(new XUIFloatAdjuster("Late Halls: Lamp Limit", x.Levels_LateLampKeepF, -1f, 1f, 0, 0f, 64f)
                     .Describe("At most this many lamps shine at once in the last halls, and the nearest stay on. 0 means no limit."))
                 .AddItem(new XUIFloatAdjuster("Late Halls: Bright Lamp Limit", x.Levels_LatePixelLightsF, -1f, 1f, 0, 0f, 16f)
-                    .Describe("At most this many lamps light a surface in full detail in the last halls. 0 leaves the game's setting."));
+                    .Describe("At most this many lamps light a surface in full detail in the last halls. 0 leaves the game's setting."))
+                .AddItem(new XUIFloatAdjuster("Enemy Wake Distance", x.Levels_ShadowWakeSeenF, -2f, 2f, 0, 16f, 50f)
+                    .Describe("A sleeping enemy in view wakes when you come within this many metres."))
+                .AddItem(new XUIToggleButton("Skip Hidden Near Water", x.Levels_MirrorNearHidden)
+                    .Describe("Water close by that is hidden behind floors or walls refreshes its reflection only twice a second."));
 
             this.Menu.AddSection(new XUISection("Developer"))
                 .AddItem(new XUIToggleButton("Wall Run on Any Tall Wall", x.Moveset_WallRunAnyWall).Title("Wall Run on Any Tall Wall (Untested)")
